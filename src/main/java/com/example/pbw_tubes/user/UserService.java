@@ -16,7 +16,7 @@ public class UserService {
   private PasswordEncoder passwordEncoder;
 
   public User login(String username, String password) {
-    Optional<User> uname = userRepository.findByUsername(username);
+    Optional<User> uname = userRepository.getUserByUsername(username);
     if (uname.isPresent()) {
       User user = uname.get();
 
