@@ -1,6 +1,6 @@
 package com.example.pbw_tubes.user;
 
-import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository {
@@ -13,7 +13,7 @@ public interface UserRepository {
   void disableUser(User user) throws Exception;
 
   // query dql (select select)
-  ArrayList<User> getAllUser();
+  List<User> getAllUser();
 
   Optional<User> getUserByUsername(String username);
 }

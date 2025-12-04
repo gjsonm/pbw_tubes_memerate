@@ -15,6 +15,15 @@ public class UserService {
   @Autowired
   private PasswordEncoder passwordEncoder;
 
+  // method untuk login, passwordnya di encode dulu baru dimasukkin ke db
+  public boolean register(User user) throws Exception {
+    user.setPassword(passwordEncoder.encode(user.getPassword()));
+    userRepository.addUser(user);
+    return true;
+  }
+
+  // service buat user login, kalo misal ketemu username nya di db, cek password,
+  // kalo salah return null;
   public User login(String username, String password) {
     Optional<User> uname = userRepository.getUserByUsername(username);
     if (uname.isPresent()) {
