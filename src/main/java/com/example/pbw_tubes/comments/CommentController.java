@@ -7,12 +7,21 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 @RestController
 @RequestMapping("/api/comments")
 public class CommentController {
     @Autowired
     private CommentService commentService;
+
+    @GetMapping
+    public String index() {
+        return new String("Halo, dari ini Comments");
+    }
+    
 
     // tampilin komen yg diurutkan bedasarkan waktu komen, yang paling lama di
     // paling bawah

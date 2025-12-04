@@ -38,7 +38,7 @@ public class CommentService {
     }
 
     public Comment addComment(Integer userId, Integer memeId, String content, MultipartFile file) {
-        //komen harus ada isinya antara teks aja atau aset (gif/img) aja ato ada 22nya 
+        // komen harus ada isinya antara teks aja atau aset (gif/img) aja ato ada 22nya
         boolean hasContent = (content != null && !content.trim().isEmpty());
         boolean hasFile = (file != null && !file.isEmpty());
 
@@ -52,30 +52,35 @@ public class CommentService {
         comment.setContent(content);
         comment.setActive(true);
 
-        //kalo ada asset (gif/gambar) 
+        // kalo ada asset (gif/gambar)
         if (hasFile) {
             try {
-                //file.getOriginFilename untuk ambil nama aseli file
-                  // object.requireNonNull( ) untuk memastikan namanya ga kosong / null, kalo null return null pointer exception
-                // StringUtils.cleanPath = buat keamanan, ngehapus .. dan / biar ga bisa ngacak ngacak server 
+                // file.getOriginFilename untuk ambil nama aseli file
+                // object.requireNonNull( ) untuk memastikan namanya ga kosong / null, kalo null
+                // return null pointer exception
+                // StringUtils.cleanPath = buat keamanan, ngehapus .. dan / biar ga bisa ngacak
+                // ngacak server
                 String originalFileName = StringUtils.cleanPath(Objects.requireNonNull(file.getOriginalFilename()));
                 String fileExtension = "";
                 int i = originalFileName.lastIndexOf('.');
                 if (i > 0)
                     fileExtension = originalFileName.substring(i);
-                //ganti nama file jadi nama unique biar ga duplikat namanya / overwrite pas orang upload dgn nama sama
+                // ganti nama file jadi nama unique biar ga duplikat namanya / overwrite pas
+                // orang upload dgn nama sama
                 String uniqueFileName = UUID.randomUUID().toString() + fileExtension;
-                //nentuin file path tujuan (relative soalnya fileStorageLocationnya juga relative )
+                // nentuin file path tujuan (relative soalnya fileStorageLocationnya juga
+                // relative )
                 Path targetLocation = this.fileStorageLocation.resolve(uniqueFileName);
-                //copy dari input stream ke target lokasi dan replace yang udah pernah ada (tapi ya keknya ga mungkin soalnya ada UUID yg buat nama unik) 
+                // copy dari input stream ke target lokasi dan replace yang udah pernah ada
+                // (tapi ya keknya ga mungkin soalnya ada UUID yg buat nama unik)
                 Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
 
                 // TODO : PASTIIN RESOURCE HANDLER DI KONFIGURASI BIAR BISA DIAKSES BROWSER
-                //save dulu path di server (lokal) dan URL publik(di object)
+                // save dulu path di server (lokal) dan URL publik(di object)
                 comment.setMediaFilePath(targetLocation.toString());
                 comment.setMediaFileUrl("/uploads/comments/" + uniqueFileName);
 
-                //pilih enum media type (GIF, ato IMAE aja) pake method helper 
+                // pilih enum media type (GIF, ato IMAE aja) pake method helper
                 String mime = file.getContentType();
                 if (mime != null && mime.startsWith("image/gif")) {
                     comment.setMediaType(Comment.CommentMediaType.GIF);
@@ -99,7 +104,23 @@ public class CommentService {
         return commentRepository.hasUserVoted(userId, commentId);
     }
 
-    public int deleteComment(Integer id) {
-        return commentRepository.delete(id);
+    public String deleteComment(Integer commentId, Integer requesterId, String requesterRole) {
+        //lihat apakah benar komennya ada di db,panggil repo
+        Comment comment = commentRepository.findById(commentId)
+                .orElseThrow(() -> new RuntimeException("Komentar tidak ditemukan"));
+
+        // user hanya bisa hapus komen punya dia sendiri
+        boolean isOwner = comment.getUserId().equals(requesterId);
+
+        //cek apakah yang ingin menghapus moderator / admint bukan
+        boolean isModerator = "MODERATOR".equalsIgnoreCase(requesterRole);
+
+        // 4. Validasi Akhir
+        if (isOwner || isModerator) {
+            commentRepository.delete(commentId); // Soft delete
+            return "Komentar berhasil dihapus.";
+        } else {
+            throw new RuntimeException("AKSES DITOLAK: Anda bukan pemilik komentar ini atau Moderator.");
+        }
     }
 }
