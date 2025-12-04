@@ -19,7 +19,7 @@ public class Meme {
         IMAGE, GIF, VIDEO
     }
 
-    private Long id; // id meme
+    private Integer id; // id meme
 
     @NotNull(message = "User ID tidak boleh kosong")
     private Integer userId; // referensi user yang upload / sedang login
@@ -32,17 +32,29 @@ public class Meme {
 
     private String caption;
 
+    // TODO : BENERIN DDL BIAR KALO DINYALAIN / MATIIN MAKA SEMUA KOLOM KOMENNTAR
+    // TODO : BIKIN QUERY UNTUK SEARCH BAR
+    // TODO BIKIN FILTER BY TAGS / BY CATEGORY
+
+    @NotNull(message = "Status lock tidak boleh kosong")
+    private boolean isLocked = false;
+
+    private boolean isActive = true;
+
     @NotBlank(message = "File path internal tidak boleh kosong")
     private String filePath; // file path di server mis "uploads/meme_xyz.mp4"
 
     @NotBlank(message = "File URL publik tidak boleh kosong")
-    private String fileUrl; // file di URL publik: "/api/files/meme_xyz.mp4"
+    private String fileUrl; // file di URL publik: "/api/files/meme_xyz.mp4", alesannya biar user ga bisa
+                            // "ngacak-ngacak" path file lokal kalo mau liat asset (security)
 
     @NotNull(message = "Tipe media harus ditentukan")
-    private MediaType mediaType;  // tipe media 'images', 'gif', ato 'video'
+    private MediaType mediaType; // tipe media 'images', 'gif', ato 'video'
 
-    private String contentType; // MIME Type , intinya sih tipe apa file extensionnya misal image/png, video/mp4, video/wav
-    private Long fileSize; // Ukuran dalam bytes, biar ga usah baca ukuran file 1 - 1 tapi udah ada datanya di db
+    private String contentType; // MIME Type , intinya sih tipe apa file extensionnya misal image/png,
+                                // video/mp4, video/wav
+    private Long fileSize; // Ukuran dalam bytes, biar ga usah baca ukuran file 1 - 1 tapi udah ada datanya
+                           // di db
 
     // statistik video (biar ga banyak query join, buat mempercepat query
     private Integer upvoteCount = 0;

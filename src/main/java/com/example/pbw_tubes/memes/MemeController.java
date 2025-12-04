@@ -15,13 +15,13 @@ public class MemeController {
     @Autowired
     private MemeRepository memeRepository;
 
-    //homepage
-    @GetMapping("/") 
+    // homepage
+    @GetMapping("/")
     public List<Meme> getAllMemes() {
         return memeRepository.findAll();
     }
 
-    //trending untuk public (guess bisa akses, blm final ini)
+    // trending untuk public (guess bisa akses, blm final ini)
     @GetMapping("/trending")
     public List<Meme> getTrendingMemes() {
         return memeRepository.findTop10Trending();
@@ -29,31 +29,32 @@ public class MemeController {
 
     // ini buat show meme by id (blm fix juga )
     @GetMapping("/{id}")
-    public ResponseEntity<Meme> getMemeById(@PathVariable Long id) {
+    public ResponseEntity<Meme> getMemeById(@PathVariable Integer id) {
         return memeRepository.findById(id)
                 .map(meme -> ResponseEntity.ok().body(meme))
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    //buat logika simpen file nanti keknya harus di service biar ga kecampur campur ini cuma contoh dulu 
-    @PostMapping(consumes = {"multipart/form-data"})
+    // buat logika simpen file nanti keknya harus di service biar ga kecampur campur
+    // ini cuma contoh dulu
+    @PostMapping(consumes = { "multipart/form-data" })
     public ResponseEntity<?> uploadMeme(
             @RequestParam("title") String title,
             @RequestParam("caption") String caption,
             @RequestParam("file") MultipartFile file) {
-        
+
         try {
-            // TODO: 
+            // TODO:
             // save file di folder 'uploads/'
             // ambil path, url, content_type, size dari file yg diuplod tsb
-            // bikin object Meme 
-            
+            // bikin object Meme
+
             // mockup dulu aja blm fix
             Meme newMeme = new Meme();
             newMeme.setTitle(title);
             newMeme.setCaption(caption);
-            newMeme.setUserId(1); 
-            newMeme.setMediaType(Meme.MediaType.IMAGE); 
+            newMeme.setUserId(1);
+            newMeme.setMediaType(Meme.MediaType.IMAGE);
             newMeme.setFilePath("/uploads/dummy.jpg");
             newMeme.setFileUrl("http://localhost:8080/uploads/dummy.jpg");
             newMeme.setContentType(file.getContentType());
@@ -64,13 +65,13 @@ public class MemeController {
 
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                                 .body("Gagal upload: " + e.getMessage());
+                    .body("Gagal upload: " + e.getMessage());
         }
     }
 
     // kalo meme udah dihaous di db maka mapping nya juga dihapus
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteMeme(@PathVariable Long id) {
+    public ResponseEntity<?> deleteMeme(@PathVariable Integer id) {
         int result = memeRepository.delete(id);
         if (result > 0) {
             return ResponseEntity.ok().body("Meme berhasil dihapus");

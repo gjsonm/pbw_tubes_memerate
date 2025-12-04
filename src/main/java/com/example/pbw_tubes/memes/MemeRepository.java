@@ -5,9 +5,9 @@ import java.util.Optional;
 
 public interface MemeRepository {
     List<Meme> findAll();
-    Optional<Meme> findById(Long id);
+    Optional<Meme> findById(Integer id);
     Meme save(Meme meme); 
-    int delete(Long id);
+    int delete(Integer id);
 
     List<Meme> findTop10Trending(); 
     List<Meme> findByUserId(Integer userId);
