@@ -9,85 +9,64 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/memes")
+@RequestMapping("/api/comments")
 public class CommentController {
     @Autowired
-    private CommentRepository commentRepository;
+    private CommentService commentService;
 
+    // tampilin komen yg diurutkan bedasarkan waktu komen, yang paling lama di
+    // paling bawah
     @GetMapping("/meme/{memeId}")
-    public ResponseEntity<List<Comment>> getCommentsByMeme(@PathVariable Integer memeId) {
-        List<Comment> comments = commentRepository.findByMemeId(memeId);
-        return ResponseEntity.ok(comments);
+    public List<Comment> getCommentsByMeme(@PathVariable Integer memeId) {
+        return commentService.getCommentsByMeme(memeId);
     }
 
+    // tampilin komen yg diurutkan bedasarkan top upvotes komen tsb
+    @GetMapping("/meme/{memeId}/top")
+    public List<Comment> getTopCommentsByMeme(@PathVariable Integer memeId) {
+        return commentService.getTopCommentsByMeme(memeId);
+    }
+
+    // buat add add komen
     @PostMapping(consumes = { "multipart/form-data" })
-    public ResponseEntity<?> addComment(
+    public Comment addComment(
             @RequestParam("userId") Integer userId,
             @RequestParam("memeId") Integer memeId,
             @RequestParam(value = "content", required = false) String content,
             @RequestParam(value = "file", required = false) MultipartFile file) {
+        // logika naroh file ada di services
+        return commentService.addComment(userId, memeId, content, file);
+    }
+
+    @PostMapping("/{id}/upvote")
+    public String upvoteComment(@PathVariable Integer id, @RequestParam Integer userId) {
+        // kalo udah pernah upvote komen sebelumnya maka gabisa upvote lagi (diatur di
+        // service)
+        boolean success = commentService.upvoteComment(userId, id);
+        if (success) {
+            return "Upvoted successfully";
+        } else {
+            return "Gagal: Anda sudah like komentar ini.";
+        }
+    }
+
+    // buat bantu front end liatin apakah user pernah upvote komen apa blm
+    @GetMapping("/{id}/hasVoted")
+    public Boolean hasUserVoted(@PathVariable Integer id, @RequestParam Integer userId) {
+        return commentService.hasUserVoted(userId, id);
+    }
+
+    // hapus komen hanya boleh admin atau user yang komen tsb (diatur di service)
+    @DeleteMapping("/{id}")
+    public String deleteComment(
+            @PathVariable Integer id,
+            @RequestParam Integer requesterId, //user yg sedang login dan mengajukan untuk hapus komen 
+            @RequestParam String role) {  //role : admin/user biasa
 
         try {
-            if ((content == null || content.trim().isEmpty()) && (file == null || file.isEmpty())) {
-                return ResponseEntity.badRequest().body("Komentar harus memiliki teks atau media!");
-            }
-
-            Comment newComment = new Comment();
-            newComment.setUserId(userId);
-            newComment.setMemeId(memeId);
-            newComment.setContent(content);
-            newComment.setActive(true);
-
-            // Simulasi upload file
-            if (file != null && !file.isEmpty()) {
-                newComment.setMediaFilePath("/uploads/comments/dummy.gif");
-                newComment.setMediaFileUrl("http://localhost:8080/uploads/comments/dummy.gif");
-                String mime = file.getContentType();
-                if (mime != null && mime.startsWith("image/gif")) {
-                    newComment.setMediaType(Comment.CommentMediaType.GIF);
-                } else {
-                    newComment.setMediaType(Comment.CommentMediaType.IMAGE);
-                }
-            }
-
-            Comment savedComment = commentRepository.save(newComment);
-            return ResponseEntity.status(HttpStatus.CREATED).body(savedComment);
-
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Gagal mengirim komentar: " + e.getMessage());
-        }
-    }
-
-    // UPDATED: Menerima userId untuk validasi one-vote-per-user
-    @PostMapping("/{id}/upvote")
-    public ResponseEntity<?> upvoteComment(
-            @PathVariable Integer id,
-            @RequestParam Integer userId) { // Harus kirim userId (misal dari session/token)
-
-        boolean success = commentRepository.addUpvote(userId, id);
-
-        if (success) {
-            return ResponseEntity.ok("Upvoted successfully");
-        } else {
-            return ResponseEntity.status(HttpStatus.CONFLICT) // 409 Conflict
-                    .body("Anda sudah memberikan like pada komentar ini.");
-        }
-    }
-
-    // Endpoint tambahan untuk UI mengecek status like user
-    @GetMapping("/{id}/hasVoted")
-    public ResponseEntity<Boolean> hasUserVoted(@PathVariable Integer id, @RequestParam Integer userId) {
-        return ResponseEntity.ok(commentRepository.hasUserVoted(userId, id));
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteComment(@PathVariable Integer id) {
-        int result = commentRepository.delete(id);
-        if (result > 0) {
-            return ResponseEntity.ok("Komentar berhasil dihapus");
-        } else {
-            return ResponseEntity.notFound().build();
+            return commentService.deleteComment(id, requesterId, role);
+        } catch (RuntimeException e) {
+            return e.getMessage();
         }
     }
 }
