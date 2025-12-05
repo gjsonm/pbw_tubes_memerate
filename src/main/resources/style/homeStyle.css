@@ -1,0 +1,139 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+}
+
+a { text-decoration: none; color: inherit; }
+
+.sidebar {
+    width: 20%;
+    height: 100%;
+    background-color: #1a1b41;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.logo-area {
+    height: 10%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    margin: 0.5rem 0;
+}
+
+.logo-area img{
+  width: 5rem;
+  height: auto;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    padding: 1.5rem 2rem;
+    color: #b0b0d0;
+    transition: 0.3s;
+    border-radius: 8px;
+    margin-bottom: 5px;
+}
+
+.nav-item i {
+    font-size: 1.2rem;
+    margin-right: 15px;
+}
+
+.nav-item:hover, .nav-item.active {
+    background-color: #292a5d;
+    color: white;
+}
+
+.main-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: #f3f3f1;
+}
+
+header {
+    height: 12%;
+    background-color: #1a1b41;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+    color: white;
+}
+
+.search-bar input {
+  margin-left: 5rem;
+    padding: 8px 15px;
+    border-radius: 20px;
+    border: none;
+    outline: none;
+    width: 30vw;
+}
+
+.header-actions i {
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+/* KONTENT */
+
+/* FEED GRID */
+.content-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2rem;
+}
+
+.feed-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+/* CARD sizes */
+.feed-card {
+  background: #e9ddd6;
+  border-radius: 10px;
+  height: 250px;
+  position: relative;
+}
+
+.feed-card.tall {
+  height: 400px;
+}
+
+.feed-card.small {
+  height: 180px;
+}
+
+/* HEART ICON */
+.heart {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  color: #d44242;
+  font-size: 1.3rem;
+}
+
+/* SCROLL BAR (OPSIONAL) */
+.content-area::-webkit-scrollbar {
+  width: 6px;
+}
+
+.content-area::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 3px;
+}
