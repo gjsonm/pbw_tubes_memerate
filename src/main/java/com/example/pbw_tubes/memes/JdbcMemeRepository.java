@@ -9,17 +9,23 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.PreparedStatement;
 import java.sql.Statement;
+import java.sql.Timestamp; 
+import java.time.LocalDateTime; 
 import java.util.List;
 import java.util.Optional;
 
 @Repository
 public class JdbcMemeRepository implements MemeRepository {
 
+    private final JdbcTemplate jdbcTemplate;
+
     @Autowired
-    private JdbcTemplate jdbcTemplate;
+    public JdbcMemeRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
 
     // mapping dari result set ke object Meme
-    private RowMapper<Meme> memeRowMapper = (rs, rowNum) -> {
+    private final RowMapper<Meme> memeRowMapper = (rs, rowNum) -> {
         Meme meme = new Meme();
         meme.setId(rs.getInt("id"));
         meme.setUserId(rs.getInt("user_id"));
@@ -40,13 +46,18 @@ public class JdbcMemeRepository implements MemeRepository {
         meme.setUpvoteCount(rs.getInt("upvote_count"));
         meme.setDownvoteCount(rs.getInt("downvote_count"));
         meme.setCommentCount(rs.getInt("comment_count"));
-        meme.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
         meme.setLocked(rs.getBoolean("is_locked"));
         meme.setActive(rs.getBoolean("is_active")); // soft delete
 
+        Timestamp createdAt = rs.getTimestamp("created_at");
+        if (createdAt != null) {
+            meme.setCreatedAt(createdAt.toLocalDateTime());
+        }
+
         // updated_at boleh null kalo blm diupdate
-        if (rs.getTimestamp("updated_at") != null) {
-            meme.setUpdatedAt(rs.getTimestamp("updated_at").toLocalDateTime());
+        Timestamp updatedAt = rs.getTimestamp("updated_at");
+        if (updatedAt != null) {
+            meme.setUpdatedAt(updatedAt.toLocalDateTime());
         }
         return meme;
     };
@@ -79,31 +90,45 @@ public class JdbcMemeRepository implements MemeRepository {
     }
 
     private Meme insert(Meme meme) {
-        // sintaks ?:: biar di psotgre tau itu bukan string biasa tapi enum (emang gitu
-        // sintaksnya) misal "IMAGE::media_type", bair ga error
-        String sql = "INSERT INTO memes (user_id, category_id, title, caption, file_path, file_url, media_type, content_type, file_size, is_locked, is_active) "
-                +
-                "VALUES (?, ?, ?, ?, ?, ?, ?::media_type, ?, ?, ?, ?)";
+        LocalDateTime now = LocalDateTime.now();
+        meme.setCreatedAt(now);
+        meme.setUpdatedAt(now);
 
-        // buat ambil primary key setelah query insert tanpa perlu query select lagi
+        // Tambahkan created_at dan updated_at ke query INSERT
+        String sql = "INSERT INTO memes (user_id, category_id, title, caption, file_path, file_url, media_type, content_type, file_size, is_locked, is_active, created_at, updated_at) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?::media_type, ?, ?, ?, ?, ?, ?)";
+
         KeyHolder keyHolder = new GeneratedKeyHolder();
-
-        jdbcTemplate.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-            ps.setInt(1, meme.getUserId());
-            ps.setObject(2, meme.getCategoryId());
-            ps.setString(3, meme.getTitle());
-            ps.setString(4, meme.getCaption());
-            ps.setString(5, meme.getFilePath());
-            ps.setString(6, meme.getFileUrl());
-            ps.setString(7, meme.getMediaType().name());
-            ps.setString(8, meme.getContentType());
-            ps.setLong(9, meme.getFileSize());
-            ps.setBoolean(10, meme.isLocked());
-            ps.setBoolean(11, meme.isActive());
-            return ps;
-        }, keyHolder);
-
+        try {
+            jdbcTemplate.update(connection -> {
+                PreparedStatement ps = connection.prepareStatement(sql, new String[]{"id"});
+                // Debug log    
+                System.out.println("DEBUG INSERT MEME: " + meme.getTitle());
+                
+                ps.setInt(1, meme.getUserId());
+                ps.setObject(2, meme.getCategoryId());
+                ps.setString(3, meme.getTitle());
+                ps.setString(4, meme.getCaption());
+                ps.setString(5, meme.getFilePath());
+                ps.setString(6, meme.getFileUrl());
+                ps.setString(7, meme.getMediaType().name());
+                ps.setString(8, meme.getContentType());
+                ps.setLong(9, meme.getFileSize());
+                ps.setBoolean(10, meme.isLocked());
+                ps.setBoolean(11, meme.isActive());
+                
+                // Set Timestamp manual agar sinkron
+                ps.setTimestamp(12, Timestamp.valueOf(meme.getCreatedAt()));
+                ps.setTimestamp(13, Timestamp.valueOf(meme.getUpdatedAt()));
+                
+                return ps;
+            }, keyHolder);
+        } catch (Exception e) {
+            System.err.println("ERROR SAAT INSERT KE DATABASE:");
+            e.printStackTrace();
+            throw new RuntimeException("Gagal menyimpan ke database: " + e.getMessage());
+        }
+        
         // ambil id yg baru digenerate sama db
         if (keyHolder.getKey() != null) {
             meme.setId(keyHolder.getKey().intValue());
@@ -112,13 +137,14 @@ public class JdbcMemeRepository implements MemeRepository {
     }
 
     // cuma buat update metadata meme (judul/caption/category), update file dll
-    // diatasin di service
     private Meme update(Meme meme) {
-        String sql = "UPDATE memes SET category_id=?, title=?, caption=?, updated_at=CURRENT_TIMESTAMP WHERE id=?";
+        // PERBAIKAN: Menambahkan is_locked agar konsisten dengan insert
+        String sql = "UPDATE memes SET category_id=?, title=?, caption=?, is_locked=?, updated_at=CURRENT_TIMESTAMP WHERE id=?";
         jdbcTemplate.update(sql,
                 meme.getCategoryId(),
                 meme.getTitle(),
                 meme.getCaption(),
+                meme.isLocked(), 
                 meme.getId());
         return meme;
     }
@@ -152,7 +178,6 @@ public class JdbcMemeRepository implements MemeRepository {
     // search bar by upvote
     public List<Meme> searchByTitleOrderByUpvote(String keyword) {
         String sql = "SELECT * FROM memes WHERE LOWER(title) LIKE LOWER(?) AND is_active = TRUE ORDER BY upvote_count DESC";
-
         String searchPattern = "%" + keyword + "%";
         return jdbcTemplate.query(sql, memeRowMapper, searchPattern);
     }
@@ -166,7 +191,6 @@ public class JdbcMemeRepository implements MemeRepository {
     // cari bedasarkan kategori sorted by upvote
     public List<Meme> findByCategoryIdOrderByUpvote(Integer categoryId) {
         String sql = "SELECT * FROM memes WHERE category_id = ? AND is_active = TRUE ORDER BY upvote_count DESC";
-
         return jdbcTemplate.query(sql, memeRowMapper, categoryId);
     }
 
@@ -176,10 +200,10 @@ public class JdbcMemeRepository implements MemeRepository {
         return jdbcTemplate.query(sql, memeRowMapper, tagId);
     }
 
-    public List<Meme> findByTagIdOrderByUpvote(Integer categoryId) {
+    //cari bedasarkan id tp by upvote
+    public List<Meme> findByTagIdOrderByUpvote(Integer tagId) {
         String sql = "SELECT m.* FROM memes m JOIN meme_tags mt ON m.id = mt.meme_id WHERE mt.tag_id = ? AND m.is_active = TRUE ORDER BY m.upvote_count DESC";
-
-        return jdbcTemplate.query(sql, memeRowMapper, categoryId);
+        return jdbcTemplate.query(sql, memeRowMapper, tagId);
     }
 
     // untuk lock kolom komentar oleh admint, gabisa komen lagi
