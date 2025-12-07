@@ -1,0 +1,93 @@
+*{
+    padding: 0;
+    margin: 0;
+}
+
+body{
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #1a1b41;
+}
+
+a{
+    text-decoration: none;
+    color: #1a1b41;
+}
+
+main{
+    width: 60vw;
+    height: 70vh;
+    border: 1px solid;
+    display: flex;
+    background-color: lavender;
+    border-radius: 20px;
+}
+
+.container-left{
+    width: 30vw;
+    height: 70vh;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    color: #1a1b41;
+}
+
+.container-right{
+    width: 30vw;
+    height: 70vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container-right img{
+    width: 30vw;
+}
+
+form{
+    display: flex;
+    justify-content: left;
+    width: 20vw;
+    height: 40vh;
+    flex-direction: column;
+    gap: 1em;
+    margin: 1em 2em 0.2em 2em;
+}
+
+.username-form,
+.password-form,
+.password-confirm{
+    display: flex;
+    flex-direction: column;
+}
+
+
+.password-form #detail-form{
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.5em;
+}
+
+form div input,
+form button{
+    height: 2.5em;
+    border: none;
+    border-radius: 10px;
+    padding-left: 0.5em;
+    box-sizing: border-box;
+    background-color: white;
+}
+
+form button{
+    width: 80%;
+}
+
+.btn-submit{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
