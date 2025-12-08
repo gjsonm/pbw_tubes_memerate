@@ -20,6 +20,7 @@ public class MemeController {
     public List<Meme> getAllMemes() {
         return memeRepository.findAll();
     }
+  }
 
     //trending untuk public (guess bisa akses, blm final ini)
     @GetMapping("/trending")
