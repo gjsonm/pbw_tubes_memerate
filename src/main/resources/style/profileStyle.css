@@ -4,176 +4,222 @@
     box-sizing: border-box;
 }
 
+
+:root {
+    --cream: #EFECE3;
+    --navy: #031224;
+    --blue: #4A70A9;
+    --paper: #F7F5ED;
+}
+
+/* ====== BODY WRAPPER ====== */
 body {
     display: flex;
     height: 100vh;
     width: 100vw;
+    background: var(--paper);
+    background-size:contain;
+    background-position: center;
+    background-attachment: fixed;
     overflow: hidden;
+    font-family: Arial, sans-serif;
 }
 
-a { text-decoration: none; color: inherit; }
-
+/* ====== SIDEBAR ====== */
 .sidebar {
-    width: 20%;
-    height: 100%;
-    background-color: #1a1b41;
+    width: 15vw;
+    height: 100vh;
+    background: var(--blue);
+    padding: 3vh 2vw;
     display: flex;
     flex-direction: column;
     align-items: center;
-    flex-shrink: 0;
+    position: relative;
 }
 
-.logo-area {
-    height: 10%;
+/* ===== LOGO AREA (LOGO NONGOL DI ATAS HEADER) ===== */
+.logo-area img {
+    width: 7vw;
+    height: auto;
+    position: relative;
+    top: -5.5vh;
+    z-index: 9999;
+}
+
+/* ===== NAVIGATION ===== */
+nav {
+    width: 100%;
+    height: 100%;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    border-bottom: 1px solid rgba(255,255,255,0.1);
-    margin: 0.5rem 0;
+    flex-direction: column;
+    justify-content: space-evenly; /* RATA Y-AXIS */
 }
 
-.logo-area img{
-  width: 5rem;
-  height: auto;
-}
 
 .nav-item {
     display: flex;
     align-items: center;
-    padding: 1.5rem 2rem;
-    color: #b0b0d0;
-    transition: 0.3s;
-    border-radius: 8px;
-    margin-bottom: 5px;
+    gap: 1vw;
+    padding: 1vh 0.2vw;
+    border-radius: 1vw;
+    color: var(--paper);
+    font-weight: 500;
+    transition: 0.25s ease;
+    text-decoration: none;
 }
 
 .nav-item i {
-    font-size: 1.2rem;
-    margin-right: 15px;
+    font-size: 0.01vh;
 }
 
-.nav-item:hover, .nav-item.active {
-    background-color: #292a5d;
-    color: white;
+.nav-item:hover,
+.nav-item.active {
+    width: 12vw;
+    color: #4A70A9;
+    height : 7vh;
+    background-color : #F7F5ED;
+    padding: 1vh 1vw;
+
 }
 
+/* ====== MAIN WRAPPER ====== */
 .main-wrapper {
     flex: 1;
     display: flex;
     flex-direction: column;
-    background-color: #f3f3f1;
+    height: 100vh;
+    overflow: hidden;
 }
 
+/* ====== HEADER ====== */
 header {
-    height: 12%;
-    background-color: #1a1b41;
+    width: 100%;
+    height: 12vh;
+    background: var(--navy);
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 0 30px;
-    color: white;
+    justify-content: center;
+    padding: 0 1vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    border-radius: 1vh;
+}
+
+.search-bar {
+    width: 40vw;
+    height:40%;
+    display: flex;
+    justify-content: center;
 }
 
 .search-bar input {
-  margin-left: 5rem;
-    padding: 8px 15px;
-    border-radius: 20px;
+    width: 100%;
+    padding: 1vh 1vw;
+    font-size: 1vh;
+    border-radius: 10vw;
     border: none;
     outline: none;
-    width: 30vw;
 }
 
-.header-actions i {
-    font-size: 1.5rem;
-    cursor: pointer;
+/* HEADER ICON */
+.header-actions {
+    position: absolute;
+    right: 2vw;
+    color: white
 }
 
-/* --- AREA KONTEN (PROFILE) --- */
+
+
+/* ====== CONTENT AREA ====== */
 .content-area {
+    margin-top: 5vh;
+    padding: 10vh;
     flex: 1;
-    overflow-y: auto; /* Agar bisa discroll jika konten panjang */
-    padding: 40px;
+    overflow-y: auto;
 }
 
+/* CENTER WRAPPER */
 .profile-container {
-    max-width: 800px;
-    margin: 0 auto; /* Tengah secara horizontal */
+    max-width: 60vw;
+    margin: 0 auto;
 }
 
-/* Mengatur Layout Foto & Teks agar berdampingan */
+/* ===== PROFILE HEADER ===== */
 .profile-header {
     display: flex;
     align-items: center;
-    gap: 30px;
-    margin-bottom: 40px;
+    gap: 2vh;
+    justify-content: center;
+    margin-bottom: 5vh;
 }
 
-/* Mengatur ukuran foto profil agar tidak raksasa */
 .profile-pic i {
-    font-size: 8rem; /* Ukuran ikon profil */
+    font-size: 25vh;
     color: #ccc;
-    line-height: 1;
-}
-
-/* Jika menggunakan gambar <img>, gunakan ini: */
-.profile-pic img {
-    width: 150px;
-    height: 150px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid #ddd;
 }
 
 .profile-info h2 {
-    font-size: 2rem;
-    color: #333;
+    font-size: 5vh;
+    color: var(--navy);
 }
 
-.profile-info .fullname {
-    color: #666;
-    margin-bottom: 15px;
-    font-weight: 500;
+.fullname {
+    margin-top: 3vh;
+    margin-bottom: 2vh;
+    color: #555;
 }
 
 .btn-edit {
-    padding: 8px 20px;
-    background-color: transparent;
-    border: 1px solid #333;
-    border-radius: 5px;
+    padding: 0.7vh 1vw;
+    background-color:solid var(--cream);
+    border: 0.1vh solid var(--navy);
+    border-radius: 0.5vh;
     cursor: pointer;
-    font-weight: 600;
-    transition: 0.2s;
+    font-weight: bold;
 }
 
 .btn-edit:hover {
-    background-color: #333;
+    background: var(--navy);
     color: white;
 }
 
-/* Tab Post/Like */
+/* ===== TABS ===== */
 .profile-tabs {
     display: flex;
-    gap: 40px;
-    border-top: 1px solid #ccc;
-    padding-top: 15px;
     justify-content: center;
+    gap: 2vw;
+    border-bottom: 0.2vh solid #c8c8c8;
+    padding-bottom: 0.2vh;
+    margin-bottom: 3vh;
 }
 
 .tab {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 0.5vw;
+    color: #777;
+    font-size: 3vh;
     cursor: pointer;
-    color: #888;
-    text-transform: uppercase;
-    font-size: 0.9rem;
-    letter-spacing: 1px;
 }
 
 .tab.active {
-    color: #1a1b41;
-    font-weight: bold;
-    border-top: 2px solid #1a1b41;
-    margin-top: -17px; /* Trick agar garis ada di atas border container */
-    padding-top: 15px;
+    color: var(--navy);
+    border-bottom: 0.5vh solid var(--navy);
+    padding-bottom: 1vh;
+}
+
+/* ===== POSTS GRID ===== */
+.posts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2vw;
+}
+
+.post-item {
+    width: 100%;
+    padding-top: 100%;
+    background: #EEEEEE;
+    border-radius: 1vh
 }
