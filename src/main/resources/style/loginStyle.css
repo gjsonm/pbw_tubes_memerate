@@ -1,95 +1,118 @@
-*{
-    padding: 0;
-    margin: 0;
+:root {
+    /* Palet Warna Netral (Warm/Earth Tones) */
+    --bg-body: #F5F2EB;       /* Warna latar belakang utama (Cream/Beige) */
+    --bg-card: #FFFFFF;       /* Warna kartu putih */
+    --text-primary: #4A403A;  /* Warna teks utama (Cokelat Tua) */
+    --text-secondary: #8C7B6C;/* Warna teks sekunder (Cokelat Muda/Abu) */
+    --accent: #9E8C7A;        /* Warna aksen tombol */
+    --accent-hover: #807060;
+    --border-color: #E0D8D0;
+    
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 12px rgba(74, 64, 58, 0.05);
 }
 
-body{
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Nunito', sans-serif; /* Font yang lembut dan rounded */
+}
+
+body {
     width: 100vw;
     height: 100vh;
+    background-color: var(--bg-body);
+    color: var(--text-primary);
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #1a1b41;
 }
 
 a{
     text-decoration: none;
-    color: #1a1b41;
+    color: var(--text-primary);
 }
 
-main{
-    width: 60vw;
-    height: 70vh;
-    border: 1px solid;
-    display: flex;
-    background-color: lavender;
+.content{
+    width: 35vw;
+    height: 38vw;
     border-radius: 20px;
-}
-
-.container-left{
-    width: 30vw;
-    height: 70vh;
+    border: 1px solid black;
     display: flex;
-    align-items: center;
     flex-direction: column;
     justify-content: center;
-    color: #1a1b41;
+    align-items: center;
+    gap: 1em;
+    border: 2px solid var(--border-color);
+    box-shadow: var(--shadow);
 }
 
-.container-right{
-    width: 30vw;
-    height: 70vh;
+.content .logo{
     display: flex;
     justify-content: center;
     align-items: center;
 }
 
-.container-right img{
-    width: 30vw;
+.content .text{
+    width: 80%;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    /* margin-bottom: 1em; */
+    font-size: large;
+}
+
+.logo img{
+    height: 5rem;
 }
 
 form{
+    width: 30vw;
     display: flex;
-    justify-content: left;
-    width: 20vw;
-    height: 30vh;
     flex-direction: column;
+    align-items: center;
+    justify-content: center;
     gap: 1em;
-    margin: 1em 2em;
 }
 
-.username-form{
+form div{
+    width: 90%;
     display: flex;
+    gap: 0.5em;
     flex-direction: column;
 }
 
-.password-form{
-    display: flex;
-    flex-direction: column;
+form div label{
+    font-weight: bold;
+    font-size: large;
 }
 
-.password-form #detail-form{
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 0.5em;
+#password a{
+    align-self: flex-end;
 }
 
-form div input,
-form button{
+input,
+button{
     height: 2.5em;
+    width: 100%;
     border: none;
     border-radius: 10px;
-    padding-left: 0.5em;
-    box-sizing: border-box;
-    background-color: white;
+    font-size: 1em;
 }
 
-form button{
+input{
+    padding-left: 1em;
+    color: var(--text-primary);
+}
+
+button{
     width: 80%;
+    background-color: #EBE6DE;
 }
 
-.btn-submit{
-    display: flex;
-    justify-content: center;
-    align-items: center;
+#create{
+    margin-top: 1em;
 }
