@@ -1,18 +1,48 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../style/settings.css">
+    <link rel="stylesheet" href="../style/styleGlobal.css">
 </head>
-<body>
-    <div class="main-container">
-        <div class="sidebar">This is a dummy</div>
-        <div class="header">This is a dummy</div>
-        <div class="main-content">
-            <h1 class="page-title">Settings</h1>
 
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <img src="../assets/LogoMemeText.png" alt="">
+            </div>
+            <div class="search-bar">
+                <i class="ri-search-line"></i>
+                <input type="text" placeholder="Search memes...">
+            </div>
+            <div class="nav-icons">
+                <i class="ri-notification-2-line"></i>
+                <i class="ri-add-box-line"></i>
+                <img src="../assets/PP.jpg" alt="User" class="nav-avatar">
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-layout">
+        <aside class="sidebar-left">
+            <ul class="menu-list">
+                <li><a href="#"><i class="ri-home-2-line"></i> Home</a></li>
+                <li><a href="#"><i class="ri-compass-line"></i> Explore</a></li>
+                <li><a href="#"><i class="ri-trophy-line"></i> Leaderboard</a></li>
+                <li><a href="#"><i class="ri-bookmark-line"></i> Saved</a></li>
+                <li><a href="#"><i class="ri-add-large-line"></i> Create</a></li>
+                <li class="active"><a href="#"><i class="ri-user-3-line"></i> Profile</a></li>
+            </ul>
+        </aside>
+
+        <main class="content">
+            <h1 class="page-title">Settings</h1>
             <form class="settings-form">
                 <div class="section">
                     <label class="section-title">Account Preferences</label>
@@ -53,7 +83,27 @@
                     <button type="button" class="btn-delete">Delete Account</button>
                 </div>
             </form>
-        </div>
+        </main>
+
+        <aside class="sidebar-right">
+            <h3>Trending Memes</h3>
+            <div class="trend-item">
+                <img src="../assets/Grandma.jpg" alt="Trend Grandma">
+                <div class="trend-info">
+                    <span>Grandma</span>
+                    <small>12k posts</small>
+                </div>
+            </div>
+            <div class="trend-item">
+                <img src="../assets/Bahlil.jpg" alt="Trend Bahlil">
+                <div class="trend-info">
+                    <span>Bahlil</span>
+                    <small>8k posts</small>
+                </div>
+            </div>
+        </aside>
+
     </div>
 </body>
+
 </html>
