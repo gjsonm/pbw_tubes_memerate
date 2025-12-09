@@ -1,84 +1,179 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profile Page</title>
-    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css" rel="stylesheet" />
-    <link rel="stylesheet" href="../style/profileStyle.css"> </head>
-    <link rel="shortcut icon" href="../assets/LogoPBW.png" type="image/x-icon">
+    <title>MemeRate - Profile</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style/profileStyle.css">
+    <link rel="shortcut icon" href="../assets/LogoPic.png" type="image/x-icon">
+</head>
 <body>
 
-    <aside class="sidebar">
-        <div class="logo-area">
-            <img src="../assets/LogoPBW.png" alt="">
-        </div>
-        <nav>
-            <a href="#" class="nav-item">
-                <i class="ri-home-2-line"></i>
-                <span>Home</span>
-            </a>
-            <a href="#" class="nav-item">
-                <i class="ri-trophy-line"></i>
-                <span>Leaderboard</span>
-            </a>
-            <a href="#" class="nav-item">
-                <i class="ri-notification-2-line"></i>
-                <span>Notifications</span>
-            </a>
-            <a href="#" class="nav-item">
-                <i class="ri-add-line"></i>
-                <span>Create</span>
-            </a>
-            <a href="#" class="nav-item active"> 
-                <i class="ri-user-line"></i>
-                <span>Profile</span>
-            </a>
-            <a href="#" class="nav-item">
-                <i class="ri-settings-line"></i>
-                <span>Settings</span>
-            </a>
-        </nav>
-    </aside>
-
-    <div class="main-wrapper">
-        <header>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <img src="../assets/LogoMemeText.png" alt="">
+            </div>
             <div class="search-bar">
-                <input type="text" placeholder="Search...">
+                <i class="ri-search-line"></i>
+                <input type="text" placeholder="Search memes...">
             </div>
-            <div class="header-actions">
-                <i class="ri-user-line"></i>
+            <div class="nav-icons">
+                <i class="ri-notification-2-line"></i>
+                <i class="ri-add-box-line"></i>
+                <img src="../assets/PP.jpg" alt="User" class="nav-avatar">
             </div>
-        </header>
+        </div>
+    </nav>
 
-        <main class="content-area">
-            <div class="profile-container">
-                <div class="profile-header">
-                    <div class="profile-pic">
-                        <i class="ri-account-circle-fill"></i>
-                        </div>
-                    
-                    <div class="profile-info">
-                        <h2>Username</h2>
-                        <p class="fullname">Nama Lengkap User</p>
+    <div class="main-layout">
+        <aside class="sidebar-left">
+            <ul class="menu-list">
+                <li><a href="#"><i class="ri-home-2-line"></i> Home</a></li>
+                <li><a href="#"><i class="ri-compass-line"></i> Explore</a></li>
+                <li><a href="#"><i class="ri-trophy-line"></i> Leaderboard</a></li>
+                <li><a href="#"><i class="ri-bookmark-line"></i> Saved</a></li>
+                <li><a href="#"><i class="ri-add-large-line"></i> Create</a></li>
+                <li class="active"><a href="#"><i class="ri-user-3-line"></i> Profile</a></li>
+            </ul>
+        </aside>
+
+        <main class="content">
+            <div class="profile-header">
+                <div class="profile-pic">
+                    <img src="../assets/PP.jpg" alt="Meme King">
+                </div>
+                <div class="profile-info">
+                    <div class="profile-top">
+                        <h2>Meme_King</h2>
                         <button class="btn-edit">Edit Profile</button>
+                    </div>
+                    <div class="profile-stats">
+                        <span><strong>142</strong> Posts</span>
+                        <span><strong>15k</strong> Followers</span>
+                        <span><strong>230</strong> Following</span>
+                    </div>
+                    <div class="profile-bio">
+                        <p>Meme connoisseur. Rating the internet, one meme at a time. <br> 📩 Collab: dm@memeking</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-tabs">
+                <div class="tab active">POST</div>
+                <div class="tab">SAVE</div>
+            </div>
+
+            <div class="meme-grid">
+                <div class="meme-card">
+                    <div class="card-header">
+                        <img src="../assets/PP.jpg" class="mini-avatar">
+                        <span>Meme_King</span>
+                        <p>3m ago</p>
+                    </div>
+                    <div class="card-image">
+                        <img src="../assets/Meme1.jpg" alt="Meme">
+                    </div>
+                    <div class="card-footer">
+                        <div class="rating-badge"><i class="fas fa-star"></i> 8.7</div>
+                        <div class="actions">
+                            <i class="far fa-comment"></i>
+                            <i class="far fa-bookmark"></i>
+                        </div>
+                    </div>
+                    <div class="card-desc">
+                        <p>When you realize it's Monday...</p>
                     </div>
                 </div>
 
-                <div class="profile-tabs">
-                    <div class="tab"><i class="ri-layout-grid-line"></i> Posts</div>
-                    <div class="tab active"><i class="ri-heart-3-fill"></i> Likes</div>
+                <div class="meme-card">
+                    <div class="card-header">
+                        <img src="../assets/PP.jpg" class="mini-avatar">
+                        <span>Meme_King</span>
+                        <p>15m ago</p>
+                    </div>
+                    <div class="card-image">
+                        <img src="../assets/Meme2.jpg" alt="Meme">
+                    </div>
+                    <div class="card-footer">
+                        <div class="rating-badge"><i class="fas fa-star"></i> 9.2</div>
+                        <div class="actions">
+                            <i class="far fa-comment"></i>
+                            <i class="far fa-bookmark"></i>
+                        </div>
+                    </div>
+                    <div class="card-desc">
+                        <p>Classic cat logic #relatable</p>
+                    </div>
                 </div>
 
-                <div class="posts-grid">
-                    <div class="post-item"></div>
-                    <div class="post-item"></div>
-                    <div class="post-item"></div>
+                 <div class="meme-card">
+                    <div class="card-header">
+                        <img src="../assets/PP.jpg" class="mini-avatar">
+                        <span>Meme_King</span>
+                        <p>3m ago</p>
+                    </div>
+                    <div class="card-image">
+                        <img src="../assets/Meme3.jpg" alt="Meme">
+                    </div>
+                    <div class="card-footer">
+                        <div class="rating-badge"><i class="fas fa-star"></i> 7.5</div>
+                        <div class="actions">
+                            <i class="far fa-comment"></i>
+                            <i class="far fa-bookmark"></i>
+                        </div>
+                    </div>
+                    <div class="card-desc">
+                        <p>Waiting for the weekend like...</p>
+                    </div>
+                </div>
+                 <div class="meme-card">
+                    <div class="card-header">
+                        <img src="../assets/PP.jpg" class="mini-avatar">
+                        <span>Meme_King</span>
+                        <p>3m ago</p>
+                    </div>
+                    <div class="card-image">
+                        <img src="../assets/Meme4.jpg" alt="Meme">
+                    </div>
+                    <div class="card-footer">
+                        <div class="rating-badge"><i class="fas fa-star"></i> 8.0</div>
+                        <div class="actions">
+                            <i class="far fa-comment"></i>
+                            <i class="far fa-bookmark"></i>
+                        </div>
+                    </div>
+                    <div class="card-desc">
+                        <p>Why is this so true? 😂</p>
+                    </div>
                 </div>
             </div>
-
+            
+            <div class="load-more">
+                <button>More posts</button>
+            </div>
         </main>
-    </div>
 
+        <aside class="sidebar-right">
+            <h3>Trending Memes</h3>
+            <div class="trend-item">
+                <img src="../assets/Grandma.jpg" alt="Trend Grandma">
+                <div class="trend-info">
+                    <span>Grandma</span>
+                    <small>12k posts</small>
+                </div>
+            </div>
+            <div class="trend-item">
+                <img src="../assets/Bahlil.jpg" alt="Trend Bahlil">
+                <div class="trend-info">
+                    <span>Bahlil</span>
+                    <small>8k posts</small>
+                </div>
+            </div>
+        </aside>
+
+    </div>
 </body>
 </html>
