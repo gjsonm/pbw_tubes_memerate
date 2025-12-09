@@ -1,44 +1,3 @@
-/* --- MAIN LAYOUT --- */
-.main-layout {
-    display: grid;
-    grid-template-columns: 15vw 1fr 15vw; /* Sidebar Kiri | Konten | Sidebar Kanan */
-    gap: 30px;
-    max-width: 100vw;
-    margin: 0.5rem 1rem;
-}
-
-/* --- LEFT SIDEBAR --- */
-.sidebar-left .menu-list {
-    list-style: none;
-    position: sticky;
-    top: 10vh;
-}
-
-.menu-list li {
-    margin-bottom: 10px;
-}
-
-.menu-list a {
-    text-decoration: none;
-    color: var(--text-primary);
-    display: flex;
-    align-items: center;
-    padding: 0.8rem 0.7rem;
-    border-radius: var(--radius-md);
-    font-weight: 600;
-    transition: background 0.2s;
-}
-
-.menu-list a i {
-    margin-right: 1rem;
-    font-size: 1.3rem;
-    width: 1.3 rem;
-}
-
-.menu-list li.active a, .menu-list a:hover {
-    background-color: #EBE6DE;
-}
-
 /* Profile Header */
 .profile-header {
     display: flex;
@@ -110,7 +69,7 @@
     position: relative;
 }
 
-.active {
+.activetabs {
     color: var(--text-primary);
     border-top: 2px solid var(--text-primary);
     margin-top: -1px;
@@ -230,36 +189,4 @@
 
 .load-more button:hover {
     background-color: var(--accent-hover);
-}
-
-/* --- RIGHT SIDEBAR --- */
-.sidebar-right h3 {
-    font-size: 1rem;
-    color: var(--text-secondary);
-    margin-bottom: 1rem;
-}
-
-.trend-item, .follow-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 1rem;
-}
-
-.trend-item img {
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 8px;
-    object-fit: cover;
-}
-
-.trend-info span, .follow-info span {
-    display: block;
-    font-weight: 700;
-    font-size: 0.9rem;
-}
-
-.trend-info small, .follow-info small {
-    color: var(--text-secondary);
-    font-size: 0.8rem;
 }
