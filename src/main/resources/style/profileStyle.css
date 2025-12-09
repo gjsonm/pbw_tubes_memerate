@@ -136,6 +136,8 @@ body {
     background-color: #EBE6DE;
 }
 
+=======
+>>>>>>> src/main/resources/style/profileStyle.css
 /* Profile Header */
 .profile-header {
     display: flex;
@@ -207,7 +209,7 @@ body {
     position: relative;
 }
 
-.activetabs{
+.activetabs {
     color: var(--text-primary);
     border-top: 2px solid var(--text-primary);
     margin-top: -1px;
@@ -327,36 +329,4 @@ body {
 
 .load-more button:hover {
     background-color: var(--accent-hover);
-}
-
-/* --- RIGHT SIDEBAR --- */
-.sidebar-right h3 {
-    font-size: 1rem;
-    color: var(--text-secondary);
-    margin-bottom: 1rem;
-}
-
-.trend-item, .follow-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 1rem;
-}
-
-.trend-item img {
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 8px;
-    object-fit: cover;
-}
-
-.trend-info span, .follow-info span {
-    display: block;
-    font-weight: 700;
-    font-size: 0.9rem;
-}
-
-.trend-info small, .follow-info small {
-    color: var(--text-secondary);
-    font-size: 0.8rem;
 }
