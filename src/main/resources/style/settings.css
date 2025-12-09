@@ -1,0 +1,129 @@
+/* ====== MAIN CONTENT ====== */
+.main-content {
+    padding: 2rem 3rem;
+    background: #f6f5f1;
+    font-family: "Inter", sans-serif;
+}
+
+.page-title {
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: #2e2e2e;
+}
+
+.settings-form {
+    width: 100%;
+    max-width: 500px;
+}
+
+/* ====== SECTION BOX ====== */
+.section {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1.8rem;
+}
+
+.section-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #4a4a4a;
+}
+
+.label {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: #555;
+}
+
+/* ====== INPUT ====== */
+.settings-form input {
+    border: 1px solid #ddd;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 15px;
+    background: #fff;
+    margin-bottom: 10px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.settings-form input:focus {
+    border-color: #bea27a;
+}
+
+/* ====== PROFILE PICTURE ====== */
+.profile-box {
+    display: flex;
+    align-items: center;
+}
+
+.profile-upload {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.btn-upload {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: none;
+    background: #e5ddcf;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.btn-upload:hover {
+    background: #d7c9b5;
+}
+
+.profile-img {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* ====== SAVE BUTTON ====== */
+.btn-save {
+    width: 100%;
+    padding: 12px 0;
+    border: none;
+    border-radius: 10px;
+    background: #ae9880;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.btn-save:hover {
+    background: #9f8870;
+}
+
+/* ====== DELETE BUTTON ====== */
+.delete-section {
+    border-top: 1px solid #ddd;
+    padding-top: 1.5rem;
+}
+
+.btn-delete {
+    width: 100%;
+    padding: 12px 0;
+    border: none;
+    border-radius: 10px;
+    background: #d66666;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.btn-delete:hover {
+    background: #c64e4e;
+}
