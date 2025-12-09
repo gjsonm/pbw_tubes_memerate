@@ -207,7 +207,7 @@ body {
     position: relative;
 }
 
-.active {
+.activetabs{
     color: var(--text-primary);
     border-top: 2px solid var(--text-primary);
     margin-top: -1px;
