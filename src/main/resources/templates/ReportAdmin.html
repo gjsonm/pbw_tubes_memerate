@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MemeRate - Report</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../static/style/adminReportStyle.css">
+    <link rel="stylesheet" href="../static/style/styleGlobal.css">
+    <link rel="shortcut icon" href="../static/assets/LogoPic.png" type="image/x-icon">
+    <script src="../static/script/headerReport.js" defer></script>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <img src="../static/assets/LogoMemeText.png" alt="">
+            </div>
+            <div class="search-bar">
+                <i class="ri-search-line"></i>
+                <input type="text" placeholder="Search memes...">
+            </div>
+            <div class="nav-icons">
+                <i class="ri-notification-2-line"></i>
+                <i class="ri-add-box-line"></i>
+                <img src="../static/assets/PP.jpg" alt="User" class="nav-avatar">
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-layout">
+        <aside class="sidebar-left">
+            <ul class="menu-list">
+                <li><a href="#"><i class="ri-home-2-line"></i> Home</a></li>
+                <li><a href="#"><i class="ri-trophy-line"></i> Leaderboard</a></li>
+                <li><a href="#"><i class="ri-bookmark-line"></i> Saved</a></li>
+                <li><a href="#"><i class="ri-add-large-line"></i> Create</a></li>
+                <li><a href="#"><i class="ri-user-3-line"></i> Profile</a></li>
+                <li class="active"><a href="#"><i class="ri-bar-chart-2-line"></i>Report</a></li>
+
+            </ul>
+        </aside>
+
+        <main class="content">
+            <div class="header-content">
+                <div class="custom-dropdown">
+                    <div class="select-selected" id="displaySelect">
+                        <p>User</p>
+                        <i class="ri-arrow-drop-down-line"></i>
+                    </div>
+                    <div class="select-items hidden" id="optionList">
+                        <div class="option-item" data-value="user">User</div>
+                        <div class="option-item" data-value="meme">Meme</div>
+                        <div class="option-item" data-value="kategori">Kategori</div>
+                    </div>
+                    <input type="hidden" name="category" id="realValue" value="user">
+                </div>
+
+                <div class="toggle-container">
+                    <div class="toggle-switch">
+                        <input type="radio" id="alltime" name="period" value="alltime" checked
+                            onchange="Filter(this.value)">
+                        <label for="alltime">All Time</label>
+
+                        <input type="radio" id="monthly" name="period" value="monthly" onchange="Filter(this.value)">
+                        <label for="monthly">Monthly</label>
+
+                        <span class="glider"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="list" id="user" style="display: none; visibility: hidden;">
+                <h2>List User</h2>
+                <div class="row user">
+                    <div class="left-section">
+                        <img src="../static/assets/PP.jpg" class="mini-avatar">
+                        <div class="detail-profil">
+                            <span>name</span>
+                            <span>username</span>
+                        </div>
+                    </div>
+                    <div class="right-section">
+                        <i class="ri-indeterminate-circle-line"></i>
+                    </div>
+                </div>
+                <div class="row user">
+                    <div class="left-section">
+                        <img src="../static/assets/PP.jpg" class="mini-avatar">
+                        <div class="detail-profil">
+                            <span>name</span>
+                            <span>username</span>
+                        </div>
+                    </div>
+                    <div class="right-section">
+                        <i class="ri-indeterminate-circle-line"></i>
+                    </div>
+                </div>
+                <div class="row user">
+                    <div class="left-section">
+                        <img src="../static/assets/PP.jpg" class="mini-avatar">
+                        <div class="detail-profil">
+                            <span>name</span>
+                            <span>username</span>
+                        </div>
+                    </div>
+                    <div class="right-section">
+                        <i class="ri-indeterminate-circle-line"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="list" id="kategori" style="display: none; visibility: hidden;">
+                <h2>TOP 10 List Kategori</h2>
+                <div class="row kategori">
+                    <div class="left-section">
+                        <h3>1.</h3>
+                        <img src="../static/assets/PP.jpg" class="mini-avatar">
+                        <div class="detail-profil">
+                            <span>Fun</span>
+                        </div>
+                    </div>
+                    <div class="right-section">
+                        <i class="ri-indeterminate-circle-line"></i>
+                    </div>
+                </div>
+                <div class="row kategori">
+                    <div class="left-section">
+                        <h3>2.</h3>
+                        <img src="../static/assets/PP.jpg" class="mini-avatar">
+                        <div class="detail-profil">
+                            <span>Cat</span>
+                        </div>
+                    </div>
+                    <div class="right-section">
+                        <i class="ri-indeterminate-circle-line"></i>
+                    </div>
+                </div>
+                <div class="row kategori">
+                    <div class="left-section">
+                        <h3>3.</h3>
+                        <img src="../static/assets/PP.jpg" class="mini-avatar">
+                        <div class="detail-profil">
+                            <span>Swiper</span>
+                        </div>
+                    </div>
+                    <div class="right-section">
+                        <i class="ri-indeterminate-circle-line"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="list" id="meme">
+                <h2>Top 10 Meme</h2>
+                <div class="row meme">
+                    <div class="left-section">
+                        <img src="../static/assets/Meme1.jpg" class="mini-meme">
+                        <div class="detail-profil">
+                            <span>name</span>
+                            <span>username</span>
+                            <span>Description</span>
+                            <span>tag</span>
+                        </div>
+                    </div>
+                    <div class="right-section">
+                        <i class="ri-indeterminate-circle-line"></i>
+                    </div>
+                </div>
+                <div class="row meme">
+                    <div class="left-section">
+                        <img src="../static/assets/Meme2.jpg" class="mini-meme">
+                        <div class="detail-profil">
+                            <span>name</span>
+                            <span>username</span>
+                        </div>
+                    </div>
+                    <div class="right-section">
+                        <i class="ri-indeterminate-circle-line"></i>
+                    </div>
+                </div>
+                <div class="row meme">
+                    <div class="left-section">
+                        <img src="../static/assets/Meme3.jpg" class="mini-meme">
+                        <div class="detail-profil">
+                            <span>name</span>
+                            <span>username</span>
+                        </div>
+                    </div>
+                    <div class="right-section">
+                        <i class="ri-indeterminate-circle-line"></i>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <aside class="sidebar-right">
+            <h3>Trending Memes</h3>
+            <div class="trend-item">
+                <img src="../static/assets/Grandma.jpg" alt="Trend Grandma">
+                <div class="trend-info">
+                    <span>Grandma</span>
+                    <small>12k posts</small>
+                </div>
+            </div>
+            <div class="trend-item">
+                <img src="../static/assets/Bahlil.jpg" alt="Trend Bahlil">
+                <div class="trend-info">
+                    <span>Bahlil</span>
+                    <small>8k posts</small>
+                </div>
+            </div>
+        </aside>
+
+    </div>
+</body>
+
+</html>
