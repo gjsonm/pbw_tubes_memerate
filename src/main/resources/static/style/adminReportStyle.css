@@ -412,7 +412,7 @@ body {
   border: 1px solid #eee;
   border-radius: 8px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-  margin-top: 5px; 
+  margin-top: 5px;
   overflow: hidden;
 }
 
@@ -436,5 +436,67 @@ body {
 
 .option-item:hover {
   background-color: var(--text-primary);
+  color: white;
+}
+
+.popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 9999;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  visibility: visible;
+  opacity: 1;
+}
+
+.container-popup {
+  background-color: var(--bg-card);
+  height: 9rem;
+  padding: 1rem 1.2rem;
+  font-size: 1.2em;
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  min-width: 300px;
+  display: flex;
+  justify-content: space-between;
+  flex-direction: column;
+}
+
+.popup h4 {
+  /* margin-bottom: 20px; */
+  color: var(--text-primary);
+}
+
+.popup .btn {
+  display: flex;
+  justify-content: flex-end;
+  align-items: left;
+  gap: 15px;
+}
+
+.popup button {
+  padding: 8px 20px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  border: none;
+  font-weight: bold;
+}
+
+.popup button[value="cancel"] {
+  background-color: #e0e0e0;
+  color: #333;
+}
+
+.popup button[value="Accept"] {
+  background-color: #d32f2f;
   color: white;
 }
