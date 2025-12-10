@@ -37,10 +37,8 @@ a{
 }
 
 .content{
-    width: 90%; 
-    max-width: 500px;
-    height: auto;  
-    min-height: 600px;
+    width: 35vw;
+    height: 38vw;
     border-radius: 20px;
     border: 1px solid black;
     display: flex;
@@ -72,7 +70,7 @@ a{
 }
 
 form{
-    width: 90%;
+    width: 30vw;
     display: flex;
     flex-direction: column;
     align-items: center;
