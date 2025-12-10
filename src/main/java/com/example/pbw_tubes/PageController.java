@@ -20,6 +20,12 @@ public class PageController {
     return "/home/homepage";
   }
 
+  @RequiredRole("*")
+  @GetMapping({ "/explore" })
+  public String explore() {
+    return "/explore";
+  }
+
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/profile")
