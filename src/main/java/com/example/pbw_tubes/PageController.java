@@ -14,6 +14,12 @@ public class PageController {
     return "Login";
   }
 
+  @RequiredRole("*")
+  @GetMapping({ "/homepage" })
+  public String homepage() {
+    return "/home/homepage";
+  }
+
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/profile")
@@ -24,7 +30,7 @@ public class PageController {
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/setting")
   public String setting() {
-    return "setting";
+    return "settings";
   }
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
