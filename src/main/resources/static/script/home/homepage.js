@@ -29,7 +29,20 @@ async function loadAllMeme() {
             const div = document.createElement('div');
             div.className = 'meme-card';
             div.onclick = () => openPopup(m.id);
-            div.innerHTML = media;
+            //bikin biar kalo yg memenya video kalo di hover bisa ngeplay dan kalo ga ya stop
+            if (m.mediaType === 'VIDEO') {
+                div.innerHTML = `<video src="${m.fileUrl}" muted></video>`;
+                const video = div.querySelector('video');
+
+                div.addEventListener('mouseenter', () => video.play());
+                div.addEventListener('mouseleave', () => {
+                    video.pause();
+                    video.currentTime = 0;
+                });
+            } else {
+                div.innerHTML = `<img src="${m.fileUrl}" loading="lazy">`;
+            }
+
             grid.appendChild(div);
         });
     } catch (e) { console.error(e); }
@@ -50,7 +63,7 @@ async function openPopup(id) {
         const res = await fetch(`${API_MEME}/${id}`);
         const m = await res.json();
 
-        
+
         document.getElementById('modalUsername').innerText = `User #${m.userId}`;
         document.getElementById('modalCaption').innerText = m.caption || "";
         document.getElementById('modalDate').innerText = m.createdAt ? new Date(m.createdAt).toLocaleDateString() : 'Just now';
@@ -63,7 +76,7 @@ async function openPopup(id) {
         } else {
             mediaBox.innerHTML = `<img src="${m.fileUrl}" style="width:100%; height:100%; object-fit:contain;">`;
         }
-        
+
         loadComments(id);
 
     } catch (e) { alert("Error loading meme"); }
@@ -154,7 +167,7 @@ async function postComment() {
         const res = await fetch(API_COMMENT, { method: 'POST', body: formData });
         if (res.ok) {
             document.getElementById('modalCommentInput').value = '';
-            clearCommentFile(); 
+            clearCommentFile();
             loadComments(selectedMemeId); //load ulang si komennya yg baru ditambah
         } else {
             alert("Gagal mengirim komentar.");
