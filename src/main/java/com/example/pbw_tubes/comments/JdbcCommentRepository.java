@@ -10,10 +10,11 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.PreparedStatement;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.sql.Statement;
 import java.util.List;
 import java.util.Optional;
-
 
 @Repository
 public class JdbcCommentRepository implements CommentRepository {
@@ -52,16 +53,19 @@ public class JdbcCommentRepository implements CommentRepository {
             return comment;
         }
     }
-    //TODO : buat yang update kalo keburu wkkwkw
+
+    // TODO : buat yang update kalo keburu wkkwkw
     private Comment insert(Comment comment) {
+        //ada sintaks ?:: itu buat enumerasi dari java ke postgres soalnya dia rewel urusan enum 
         String sql = "INSERT INTO comments (user_id, meme_id, content, upvote_count, media_file_path, media_file_url, media_type, is_active) "
                 +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+                "VALUES (?, ?, ?, ?, ?, ?, ?::comment_media_type, ?)";
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
         jdbcTemplate.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            //returnnya harus dibuat hanya id aja soalnya aslinya di postgre returnnya sebaris full
+            PreparedStatement ps = connection.prepareStatement(sql, new String[] { "id" });
             ps.setInt(1, comment.getUserId());
             ps.setInt(2, comment.getMemeId());
             ps.setString(3, comment.getContent());
@@ -111,23 +115,24 @@ public class JdbcCommentRepository implements CommentRepository {
         String sql = "UPDATE comments SET is_active = FALSE WHERE id = ?";
         return jdbcTemplate.update(sql, id);
     }
-    
-    //mirip konsep transaksi kehidupan nyata yang kalo gagal (exception)bisa rollback ke state sblmnya 
+
+    // mirip konsep transaksi kehidupan nyata yang kalo gagal (exception)bisa
+    // rollback ke state sblmnya
     @Override
-    @Transactional 
+    @Transactional
     public boolean addUpvote(Integer userId, Integer commentId) {
         try {
-            
+
             String insertHistorySql = "INSERT INTO comment_votes (user_id, comment_id) VALUES (?, ?)";
             jdbcTemplate.update(insertHistorySql, userId, commentId);
 
             String updateCountSql = "UPDATE comments SET upvote_count = upvote_count + 1 WHERE id = ?";
             jdbcTemplate.update(updateCountSql, commentId);
 
-            return true; 
+            return true;
 
         } catch (DuplicateKeyException e) {
-            // user udah pernah upvote komen , biar gabisa vote terus terusan 
+            // user udah pernah upvote komen , biar gabisa vote terus terusan
             return false;
         }
     }

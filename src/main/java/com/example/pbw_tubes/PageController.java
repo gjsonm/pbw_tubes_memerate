@@ -11,8 +11,9 @@ public class PageController {
   @RequiredRole("*")
   @GetMapping({ "/", "" })
   public String index() {
-    return "homepage";
+    return "Login";
   }
+
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/profile")

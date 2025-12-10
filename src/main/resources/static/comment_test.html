@@ -1,80 +1,102 @@
-
+<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Test Fitur Komentar</title>
+    <title>Test Fitur Komentar & Server-Side Search</title>
     <style>
-        body { font-family: sans-serif; max-width: 800px; margin: 20px auto; padding: 0 10px; background-color: #f4f4f4; }
-        .container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 900px; margin: 20px auto; padding: 0 10px; background-color: #f4f6f8; color: #333; }
+        .container { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
         
-        .section { margin-bottom: 30px; border-bottom: 2px solid #eee; padding-bottom: 20px; }
-        h2 { margin-top: 0; color: #333; }
+        .section { margin-bottom: 30px; border-bottom: 2px solid #eee; padding-bottom: 25px; }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 30px; }
         
         /* Form Styles */
         .form-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 5px; font-weight: bold; }
-        input[type="text"], input[type="number"], select { width: 100%; padding: 8px; box-sizing: border-box; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9em; }
+        input[type="text"], input[type="number"], select, input[type="file"] { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ddd; border-radius: 6px; }
         
-        /* Button Styles */
-        .btn { padding: 10px 15px; border: none; cursor: pointer; border-radius: 4px; color: white; font-weight: bold; }
+        /* Search Result Styles */
+        .search-results { max-height: 200px; overflow-y: auto; border: 1px solid #eee; border-radius: 6px; margin-top: 5px; display: none; background: white; position: relative; z-index: 10; }
+        .search-item { padding: 10px; border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.2s; display: flex; justify-content: space-between; align-items: center; }
+        .search-item:hover { background-color: #e9ecef; }
+        .search-item strong { color: #007bff; }
+        .loading-text { font-size: 0.8em; color: grey; text-align: center; padding: 10px; }
+
+        /* ... Style Button, Preview, Comment Item SAMA SEPERTI SEBELUMNYA ... */
+        .btn { padding: 10px 20px; border: none; cursor: pointer; border-radius: 6px; color: white; font-weight: 600; }
         .btn-primary { background-color: #007bff; }
         .btn-success { background-color: #28a745; }
         .btn-danger { background-color: #dc3545; }
-        .btn-warning { background-color: #ffc107; color: black; }
-        .btn:hover { opacity: 0.9; }
-
-        /* Comment List Styles */
-        .comment-item { border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 6px; background: #fff; }
-        .comment-header { display: flex; justify-content: space-between; font-size: 0.9em; color: #666; margin-bottom: 10px; }
-        .comment-content { font-size: 1.1em; margin-bottom: 10px; }
-        .comment-media img { max-width: 200px; border-radius: 4px; border: 1px solid #ccc; }
-        .comment-actions { margin-top: 10px; display: flex; gap: 10px; align-items: center; }
+        .btn-warning { background-color: #ffc107; color: #333; }
         
-        .badge { background: #eee; padding: 2px 6px; border-radius: 4px; font-size: 0.8em; }
+        #memePreviewCard { background: #fff; border: 1px solid #e1e4e8; border-radius: 8px; padding: 15px; margin-top: 15px; display: none; }
+        .meme-media-display img, .meme-media-display video { max-width: 100%; max-height: 400px; display: block; margin: 0 auto; border-radius: 6px;}
+        
+        .comment-item { border: 1px solid #eee; padding: 15px; margin-bottom: 15px; border-radius: 8px; background: #fff; }
+        .comment-media img { max-width: 150px; border-radius: 6px; border: 1px solid #ddd; }
+        .badge { background: #e2e6ea; padding: 3px 8px; border-radius: 12px; font-size: 0.75em; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>💬 Simulasi Fitur Komentar</h1>
-    <p>Gunakan halaman ini untuk mengetes Add, Read, Upvote, dan Delete komentar pada Meme tertentu.</p>
+    <h1>💬 Test Komentar & Search DB</h1>
 
-    <!-- 1. PILIH MEME -->
-    <div class="section" style="background: #e9f7fe; padding: 15px; border-radius: 5px;">
-        <h3>1. Konteks Meme</h3>
+    <!-- SECTION SEARCH SERVER SIDE -->
+    <div class="section" style="background: #fff3cd; padding: 20px; border-radius: 8px;">
+        <h3>🔍 Cari Meme (Live from Database)</h3>
+        <p style="font-size: 0.9em; color: #666; margin-bottom: 10px;">
+            Ketik judul meme. Query SQL <code>LIKE %keyword%</code> akan dijalankan di server.
+        </p>
         <div class="form-group">
-            <label>Masukkan ID Meme yang ingin dikomentari:</label>
-            <div style="display: flex; gap: 10px;">
-                <input type="number" id="targetMemeId" placeholder="Contoh: 1" value="1">
-                <button onclick="loadComments()" class="btn btn-primary">Muat Komentar</button>
-            </div>
-        </div>
-        
-        <!-- Simulasi User Login -->
-        <div class="form-group">
-            <label>Login Sebagai (Simulasi):</label>
-            <div style="display: flex; gap: 10px;">
-                <input type="number" id="currentUserId" placeholder="User ID" value="1" style="width: 100px;">
-                <select id="currentUserRole">
-                    <option value="MEMBER">Member Biasa</option>
-                    <option value="MODERATOR">Moderator / Admin</option>
-                </select>
-            </div>
-            <small style="color: grey;">Ganti User ID untuk mengetes fitur "1 User 1 Like" atau "Hapus Komen Sendiri".</small>
+            <input type="text" id="searchInput" placeholder="Cari judul meme..." onkeyup="searchMemeWithDebounce()">
+            <div id="searchResults" class="search-results"></div>
         </div>
     </div>
 
-    <!-- 2. FORM TAMBAH KOMENTAR -->
+    <!-- 1. KONTEKS MEME -->
+    <div class="section" style="background: #e9f7fe; padding: 20px; border-radius: 8px;">
+        <h3>1. Konteks Meme (Target)</h3>
+        <div class="form-group">
+            <label>ID Meme Terpilih:</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="number" id="targetMemeId" placeholder="ID Meme" value="">
+                <button onclick="loadMemeAndComments()" class="btn btn-primary">Muat Data</button>
+            </div>
+        </div>
+
+        <!-- PREVIEW -->
+        <div id="memePreviewCard">
+            <h2 id="previewTitle" style="margin-top: 0; font-size: 1.4em;">Judul</h2>
+            <div id="previewMedia" class="meme-media-display"></div>
+            <p id="previewCaption" style="font-style: italic; color: #555;">Caption...</p>
+            <div style="font-size: 0.8em; color: #777;">ID: <span id="previewId"></span></div>
+        </div>
+        
+        <hr style="border: 0; border-top: 1px dashed #ccc; margin: 20px 0;">
+
+        <!-- SIMULASI USER -->
+        <div class="form-group">
+            <label>Login Sebagai:</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="number" id="currentUserId" placeholder="User ID" value="1" style="width: 100px;">
+                <select id="currentUserRole">
+                    <option value="MEMBER">Member</option>
+                    <option value="MODERATOR">Moderator</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. FORM KOMENTAR -->
     <div class="section">
         <h3>2. Tulis Komentar</h3>
         <form id="commentForm">
             <div class="form-group">
-                <label>Isi Komentar (Teks):</label>
-                <input type="text" id="content" name="content" placeholder="Tulis sesuatu yang lucu...">
+                <input type="text" id="content" name="content" placeholder="Tulis komentar...">
             </div>
             <div class="form-group">
-                <label>Media Tambahan (Gambar/GIF - Opsional):</label>
                 <input type="file" id="file" name="file" accept="image/*">
             </div>
             <button type="submit" class="btn btn-success">Kirim Komentar</button>
@@ -83,162 +105,185 @@
 
     <!-- 3. LIST KOMENTAR -->
     <div class="section">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
             <h3>3. Daftar Komentar</h3>
-            <div>
+            <div style="display: flex; gap: 5px;">
                 <button onclick="loadComments(false)" class="btn btn-warning" style="font-size: 0.8em;">Terbaru</button>
-                <button onclick="loadComments(true)" class="btn btn-warning" style="font-size: 0.8em;">Terpopuler (Top)</button>
+                <button onclick="loadComments(true)" class="btn btn-warning" style="font-size: 0.8em;">Terpopuler</button>
             </div>
         </div>
         <div id="commentsContainer">
-            <p style="color: grey;">Klik "Muat Komentar" untuk melihat data.</p>
+            <p style="color: grey; text-align: center;">Belum ada data.</p>
         </div>
     </div>
 </div>
 
 <script>
-    const API_BASE = '/api/comments';
+    const API_MEME_BASE = '/api/memes';
+    const API_COMMENT_BASE = '/api/comments';
+    let searchTimeout = null; // Variable untuk debounce
+
+    // --- SEARCH SERVER-SIDE ---
+    function searchMemeWithDebounce() {
+        const keyword = document.getElementById('searchInput').value;
+        const resultBox = document.getElementById('searchResults');
+
+        // Clear timeout sebelumnya (jika user ngetik cepat)
+        clearTimeout(searchTimeout);
+
+        if (keyword.length < 1) {
+            resultBox.style.display = 'none';
+            return;
+        }
+
+        // Tampilkan loading
+        resultBox.style.display = 'block';
+        resultBox.innerHTML = '<div class="loading-text">Mencari di database...</div>';
+
+        // Set timeout baru (tunggu 500ms setelah user berhenti mengetik baru kirim request)
+        searchTimeout = setTimeout(async () => {
+            try {
+                // PANGGIL ENDPOINT BARU DI CONTROLLER
+                const res = await fetch(`${API_MEME_BASE}/search?q=${encodeURIComponent(keyword)}`);
+                const memes = await res.json();
+
+                resultBox.innerHTML = ''; // Clear loading
+
+                if (memes.length === 0) {
+                    resultBox.innerHTML = '<div class="loading-text">Tidak ditemukan.</div>';
+                    return;
+                }
+
+                memes.forEach(m => {
+                    const div = document.createElement('div');
+                    div.className = 'search-item';
+                    div.innerHTML = `<span>${m.title}</span> <strong>ID: ${m.id}</strong>`;
+                    div.onclick = () => selectMeme(m.id);
+                    resultBox.appendChild(div);
+                });
+
+            } catch (error) {
+                resultBox.innerHTML = '<div class="loading-text" style="color:red">Error server.</div>';
+            }
+        }, 500); // Delay 500ms
+    }
+
+    function selectMeme(id) {
+        document.getElementById('targetMemeId').value = id;
+        document.getElementById('searchResults').style.display = 'none';
+        document.getElementById('searchInput').value = ''; 
+        loadMemeAndComments(); // Auto load detail
+    }
+
+    // --- LOAD DETAIL MEME & COMMENTS ---
+    async function loadMemeAndComments() {
+        const memeId = document.getElementById('targetMemeId').value;
+        const previewCard = document.getElementById('memePreviewCard');
+        
+        if (!memeId) { alert("ID Kosong"); return; }
+
+        try {
+            const res = await fetch(`${API_MEME_BASE}/${memeId}`);
+            if (!res.ok) throw new Error("Meme tidak ditemukan di DB!");
+
+            const meme = await res.json();
+            
+            // Render Preview
+            document.getElementById('previewTitle').textContent = meme.title;
+            document.getElementById('previewCaption').textContent = meme.caption || '-';
+            document.getElementById('previewId').textContent = meme.id;
+            
+            const mediaBox = document.getElementById('previewMedia');
+            if (meme.mediaType === 'VIDEO') {
+                mediaBox.innerHTML = `<video controls src="${meme.fileUrl}" style="width:100%"></video>`;
+            } else {
+                mediaBox.innerHTML = `<img src="${meme.fileUrl}" alt="Meme">`;
+            }
+            
+            previewCard.style.display = 'block';
+            loadComments(false);
+
+        } catch (error) {
+            alert(error.message);
+            previewCard.style.display = 'none';
+        }
+    }
 
     // --- LOAD COMMENTS ---
     async function loadComments(isTop = false) {
         const memeId = document.getElementById('targetMemeId').value;
-        if (!memeId) { alert("Masukkan ID Meme dulu!"); return; }
-
         const container = document.getElementById('commentsContainer');
-        container.innerHTML = "Loading...";
-
-        // Tentukan Endpoint: Biasa atau Top Trending
-        const url = isTop 
-            ? `${API_BASE}/meme/${memeId}/top` 
-            : `${API_BASE}/meme/${memeId}`;
+        const url = isTop ? `${API_COMMENT_BASE}/meme/${memeId}/top` : `${API_COMMENT_BASE}/meme/${memeId}`;
 
         try {
             const response = await fetch(url);
             const comments = await response.json();
-
-            container.innerHTML = ""; // Clear
+            container.innerHTML = ""; 
 
             if (comments.length === 0) {
-                container.innerHTML = "<p>Belum ada komentar.</p>";
+                container.innerHTML = "<p style='text-align:center; color:grey'>Belum ada komentar.</p>";
                 return;
             }
 
             comments.forEach(c => {
-                // Render Media jika ada
-                let mediaHtml = "";
-                if (c.mediaFileUrl) {
-                    mediaHtml = `
-                        <div class="comment-media">
-                            <img src="${c.mediaFileUrl}" alt="GIF/Image">
-                            <br><span class="badge">${c.mediaType}</span>
-                        </div>`;
-                }
-
-                // Render HTML Item
+                let mediaHtml = c.mediaFileUrl ? `<div class="comment-media"><img src="${c.mediaFileUrl}"><span class="badge">${c.mediaType}</span></div>` : '';
+                
                 const html = `
                     <div class="comment-item">
-                        <div class="comment-header">
-                            <strong>User ID: ${c.userId}</strong>
-                            <span>${c.createdAt ? new Date(c.createdAt).toLocaleString() : ''}</span>
+                        <div style="font-size:0.8em; color:grey; margin-bottom:5px;">
+                            <strong>User #${c.userId}</strong> | ${c.createdAt ? new Date(c.createdAt).toLocaleString() : ''}
                         </div>
-                        <div class="comment-content">
-                            ${c.content || '<i style="color:grey">(Hanya Media)</i>'}
-                        </div>
+                        <div style="font-size:1.1em; margin-bottom:10px;">${c.content || ''}</div>
                         ${mediaHtml}
-                        <div class="comment-actions">
-                            <button onclick="upvoteComment(${c.id})" class="btn btn-primary" style="padding: 5px 10px; font-size: 0.8em;">
-                                👍 ${c.upvoteCount} Upvotes
-                            </button>
-                            <button onclick="deleteComment(${c.id}, ${c.userId})" class="btn btn-danger" style="padding: 5px 10px; font-size: 0.8em;">
-                                🗑 Hapus
-                            </button>
+                        <div style="margin-top:10px; display:flex; gap:10px;">
+                            <button onclick="upvoteComment(${c.id})" class="btn btn-primary" style="padding:2px 8px; font-size:0.8em;">👍 ${c.upvoteCount}</button>
+                            <button onclick="deleteComment(${c.id})" class="btn btn-danger" style="padding:2px 8px; font-size:0.8em;">🗑</button>
                         </div>
-                    </div>
-                `;
+                    </div>`;
                 container.innerHTML += html;
             });
-
-        } catch (error) {
-            container.innerHTML = `<p style="color:red">Error: ${error.message}</p>`;
-        }
+        } catch (error) { console.error(error); }
     }
 
     // --- ADD COMMENT ---
     document.getElementById('commentForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        
         const memeId = document.getElementById('targetMemeId').value;
         const userId = document.getElementById('currentUserId').value;
         
-        if(!memeId) { alert("Pilih ID Meme dulu!"); return; }
+        if(document.getElementById('memePreviewCard').style.display === 'none') {
+            alert("Pilih Meme dulu!"); return;
+        }
 
         const formData = new FormData();
         formData.append('userId', userId);
         formData.append('memeId', memeId);
         formData.append('content', document.getElementById('content').value);
-        
-        const fileInput = document.getElementById('file');
-        if(fileInput.files[0]) {
-            formData.append('file', fileInput.files[0]);
-        }
+        if(document.getElementById('file').files[0]) formData.append('file', document.getElementById('file').files[0]);
 
         try {
-            const res = await fetch(API_BASE, { method: 'POST', body: formData });
+            const res = await fetch(API_COMMENT_BASE, { method: 'POST', body: formData });
             if (res.ok) {
                 document.getElementById('commentForm').reset();
-                loadComments(); // Refresh list
-            } else {
-                const txt = await res.text();
-                alert("Gagal: " + txt);
-            }
-        } catch (err) { alert("Error: " + err.message); }
+                loadComments(); 
+            } else { alert(await res.text()); }
+        } catch (err) { alert(err.message); }
     });
 
-    // --- UPVOTE ---
-    async function upvoteComment(commentId) {
-        const userId = document.getElementById('currentUserId').value;
-
-        try {
-            // Endpoint: POST /api/comments/{id}/upvote?userId=...
-            const res = await fetch(`${API_BASE}/${commentId}/upvote?userId=${userId}`, {
-                method: 'POST'
-            });
-
-            const txt = await res.text();
-            if (res.ok) {
-                // Sukses
-                loadComments(); // Refresh angka upvote
-            } else {
-                // Gagal (Conflict / sudah like)
-                alert(txt);
-            }
-        } catch (err) { alert("Error: " + err.message); }
+    // --- ACTIONS ---
+    async function upvoteComment(id) {
+        const uId = document.getElementById('currentUserId').value;
+        const res = await fetch(`${API_COMMENT_BASE}/${id}/upvote?userId=${uId}`, { method: 'POST' });
+        if(res.ok) loadComments(); else alert(await res.text());
     }
 
-    // --- DELETE (SOFT DELETE) ---
-    async function deleteComment(commentId, ownerId) {
-        // Simulasi data requester
-        const requesterId = document.getElementById('currentUserId').value;
+    async function deleteComment(id) {
+        const uId = document.getElementById('currentUserId').value;
         const role = document.getElementById('currentUserRole').value;
-
-        if(!confirm(`Yakin hapus? \n(Anda request sebagai User ${requesterId} dengan role ${role})`)) return;
-
-        try {
-            // Endpoint: DELETE /api/comments/{id}?requesterId=...&role=...
-            const url = `${API_BASE}/${commentId}?requesterId=${requesterId}&role=${role}`;
-            
-            const res = await fetch(url, { method: 'DELETE' });
-            const txt = await res.text();
-
-            if(res.ok) {
-                alert(txt);
-                loadComments();
-            } else {
-                alert("Gagal Hapus: " + txt); // Akan muncul pesan "AKSES DITOLAK" dari backend
-            }
-        } catch (err) { alert("Error: " + err.message); }
+        if(!confirm('Hapus?')) return;
+        const res = await fetch(`${API_COMMENT_BASE}/${id}?requesterId=${uId}&role=${role}`, { method: 'DELETE' });
+        if(res.ok) loadComments(); else alert(await res.text());
     }
-
 </script>
 
 </body>

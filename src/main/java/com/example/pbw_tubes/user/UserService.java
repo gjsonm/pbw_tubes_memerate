@@ -17,6 +17,8 @@ public class UserService {
 
   // method untuk login, passwordnya di encode dulu baru dimasukkin ke db
   public boolean register(User user) throws Exception {
+    user.setRole("MEMBER");
+    user.set_active(true);
     user.setPassword(passwordEncoder.encode(user.getPassword()));
     userRepository.addUser(user);
     return true;

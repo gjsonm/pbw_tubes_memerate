@@ -138,7 +138,6 @@ public class JdbcMemeRepository implements MemeRepository {
 
     // cuma buat update metadata meme (judul/caption/category), update file dll
     private Meme update(Meme meme) {
-        // PERBAIKAN: Menambahkan is_locked agar konsisten dengan insert
         String sql = "UPDATE memes SET category_id=?, title=?, caption=?, is_locked=?, updated_at=CURRENT_TIMESTAMP WHERE id=?";
         jdbcTemplate.update(sql,
                 meme.getCategoryId(),
@@ -169,6 +168,7 @@ public class JdbcMemeRepository implements MemeRepository {
     }
 
     // buat search bar
+    @Override
     public List<Meme> searchByTitle(String keyword) {
         String sql = "SELECT * FROM memes WHERE LOWER(title) LIKE LOWER(?) AND is_active = TRUE ORDER BY created_at DESC";
         String searchPattern = "%" + keyword + "%";
@@ -176,6 +176,7 @@ public class JdbcMemeRepository implements MemeRepository {
     }
 
     // search bar by upvote
+    @Override
     public List<Meme> searchByTitleOrderByUpvote(String keyword) {
         String sql = "SELECT * FROM memes WHERE LOWER(title) LIKE LOWER(?) AND is_active = TRUE ORDER BY upvote_count DESC";
         String searchPattern = "%" + keyword + "%";
@@ -183,6 +184,7 @@ public class JdbcMemeRepository implements MemeRepository {
     }
 
     // buat cari bedasarkan kategori sorted by date
+    @Override
     public List<Meme> findByCategoryId(Integer categoryId) {
         String sql = "SELECT * FROM memes WHERE category_id = ? AND is_active = TRUE ORDER BY created_at DESC";
         return jdbcTemplate.query(sql, memeRowMapper, categoryId);
@@ -195,20 +197,58 @@ public class JdbcMemeRepository implements MemeRepository {
     }
 
     // buat cari bedasarkan tag
+    @Override
     public List<Meme> findByTagId(Integer tagId) {
         String sql = "SELECT m.* FROM memes m JOIN meme_tags mt ON m.id = mt.meme_id WHERE mt.tag_id = ? AND m.is_active = TRUE ORDER BY m.created_at DESC";
         return jdbcTemplate.query(sql, memeRowMapper, tagId);
     }
 
     // cari bedasarkan id tp by upvote
+    @Override
     public List<Meme> findByTagIdOrderByUpvote(Integer tagId) {
         String sql = "SELECT m.* FROM memes m JOIN meme_tags mt ON m.id = mt.meme_id WHERE mt.tag_id = ? AND m.is_active = TRUE ORDER BY m.upvote_count DESC";
         return jdbcTemplate.query(sql, memeRowMapper, tagId);
     }
 
     // untuk lock kolom komentar oleh admint, gabisa komen lagi
+    @Override
     public void updateLockStatus(Integer memeId, boolean isLocked) {
         String sql = "UPDATE memes SET is_locked = ? WHERE id = ?";
         jdbcTemplate.update(sql, isLocked, memeId);
+    }
+
+    //buat ngesaved /bookmark lah mirip di ig sama tiktok
+    @Override
+    public void saveMeme(Integer userId, Integer memeId) {
+        // ON CONFLICT DO NOTHING tuh biar kalo user save 2x ga error 
+        String sql = "INSERT INTO saved_memes (user_id, meme_id) VALUES (?, ?) ON CONFLICT DO NOTHING";
+        jdbcTemplate.update(sql, userId, memeId);
+    }
+
+    //hard delete aja soalnya primary keynya composite, ga perlu soft delete 
+    @Override 
+    public void unsaveMeme(Integer userId, Integer memeId) {
+        String sql = "DELETE FROM saved_memes WHERE user_id = ? AND meme_id = ?";
+        jdbcTemplate.update(sql, userId, memeId);
+    }
+
+    //ambil meme buat fetching kalo cari profile trus saved
+    @Override
+    public List<Meme> findSavedMemesByUserId(Integer userId) {
+        String sql = """
+                    SELECT m.* FROM memes m
+                    JOIN saved_memes sm ON m.id = sm.meme_id
+                    WHERE sm.user_id = ? AND m.is_active = TRUE
+                    ORDER BY sm.created_at DESC
+                """;
+        return jdbcTemplate.query(sql, memeRowMapper, userId);
+    }
+
+    //buat di frontend nampilih logo "bookmark" nyala ato mati 
+    @Override
+    public boolean isSaved(Integer userId, Integer memeId) {
+        String sql = "SELECT COUNT(*) FROM saved_memes WHERE user_id = ? AND meme_id = ?";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, userId, memeId);
+        return count != null && count > 0;
     }
 }

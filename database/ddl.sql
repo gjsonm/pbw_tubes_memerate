@@ -96,7 +96,7 @@ CREATE TABLE comments (
     media_file_url VARCHAR(255),    --link url publik yang bisa diakses orang, biar orang ga "ngacak-ngacak" di folder lokal server(security)
     media_type comment_media_type, --gif atau image
 
-    is_active BOOLEAN DEFAULT FALSE, --  buat fitur lock komentar oleh admint 
+    is_active BOOLEAN DEFAULT FALSE, --  buat soft delete
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -124,7 +124,18 @@ CREATE TABLE meme_tags (
     PRIMARY KEY (meme_id, tag_id)
 );
 
+-- inite buat fitur saved / bookmark jadi tiap user bisa nyimpen bbrp meme yang paling difavoritin (relasinya many to many)
+CREATE TABLE saved_memes (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    meme_id INTEGER NOT NULL REFERENCES memes(id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    
+    PRIMARY KEY (user_id, meme_id)
+);
+
+
 -- indexing biar mempercepat query trending sama Filter
 CREATE INDEX idx_memes_created_at ON memes(created_at);
 CREATE INDEX idx_memes_stats ON memes(upvote_count DESC); 
 CREATE INDEX idx_votes_meme ON votes(meme_id);
+CREATE INDEX idx_saved_memes_user ON saved_memes(user_id);

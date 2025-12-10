@@ -22,7 +22,7 @@ public class UserController {
   @GetMapping("/register")
   public String registerView(HttpSession session, User user) {
     // kalo misal orangnya udah login, ya gabisa register harus logout dulu
-    if (session != null)
+    if (session.getAttribute("username") != null)
       return "redirect:/";
     return "register";
   }
