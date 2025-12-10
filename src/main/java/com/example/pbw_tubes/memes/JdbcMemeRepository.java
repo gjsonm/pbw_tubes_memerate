@@ -9,8 +9,8 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.PreparedStatement;
 import java.sql.Statement;
-import java.sql.Timestamp; 
-import java.time.LocalDateTime; 
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -101,10 +101,10 @@ public class JdbcMemeRepository implements MemeRepository {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         try {
             jdbcTemplate.update(connection -> {
-                PreparedStatement ps = connection.prepareStatement(sql, new String[]{"id"});
-                // Debug log    
+                PreparedStatement ps = connection.prepareStatement(sql, new String[] { "id" });
+                // Debug log
                 System.out.println("DEBUG INSERT MEME: " + meme.getTitle());
-                
+
                 ps.setInt(1, meme.getUserId());
                 ps.setObject(2, meme.getCategoryId());
                 ps.setString(3, meme.getTitle());
@@ -116,11 +116,11 @@ public class JdbcMemeRepository implements MemeRepository {
                 ps.setLong(9, meme.getFileSize());
                 ps.setBoolean(10, meme.isLocked());
                 ps.setBoolean(11, meme.isActive());
-                
+
                 // Set Timestamp manual agar sinkron
                 ps.setTimestamp(12, Timestamp.valueOf(meme.getCreatedAt()));
                 ps.setTimestamp(13, Timestamp.valueOf(meme.getUpdatedAt()));
-                
+
                 return ps;
             }, keyHolder);
         } catch (Exception e) {
@@ -128,7 +128,7 @@ public class JdbcMemeRepository implements MemeRepository {
             e.printStackTrace();
             throw new RuntimeException("Gagal menyimpan ke database: " + e.getMessage());
         }
-        
+
         // ambil id yg baru digenerate sama db
         if (keyHolder.getKey() != null) {
             meme.setId(keyHolder.getKey().intValue());
@@ -144,7 +144,7 @@ public class JdbcMemeRepository implements MemeRepository {
                 meme.getCategoryId(),
                 meme.getTitle(),
                 meme.getCaption(),
-                meme.isLocked(), 
+                meme.isLocked(),
                 meme.getId());
         return meme;
     }
@@ -200,7 +200,7 @@ public class JdbcMemeRepository implements MemeRepository {
         return jdbcTemplate.query(sql, memeRowMapper, tagId);
     }
 
-    //cari bedasarkan id tp by upvote
+    // cari bedasarkan id tp by upvote
     public List<Meme> findByTagIdOrderByUpvote(Integer tagId) {
         String sql = "SELECT m.* FROM memes m JOIN meme_tags mt ON m.id = mt.meme_id WHERE mt.tag_id = ? AND m.is_active = TRUE ORDER BY m.upvote_count DESC";
         return jdbcTemplate.query(sql, memeRowMapper, tagId);
