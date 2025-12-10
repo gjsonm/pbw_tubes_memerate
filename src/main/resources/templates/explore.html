@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MemeRate - Explore</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style/explore.css">
+    <link rel="stylesheet" href="../style/styleGlobal.css">
+    <script src="../JS/explore.js" defer></script>
+    <link rel="shortcut icon" href="../assets/LogoPic.png" type="image/x-icon">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="logo">
+            <img src="../assets/LogoMemeText.png">
+        </div>
+
+        <div class="search-bar">
+            <i class="ri-search-line"></i>
+            <input type="text" placeholder="Search memes...">
+        </div>
+
+        <div class="nav-icons">
+            <i class="ri-notification-2-line"></i>
+            <i class="ri-add-box-line"></i>
+            <img src="../assets/PP.jpg" class="nav-avatar">
+        </div>
+    </div>
+</nav>
+
+<div class="main-layout">
+
+    <!-- SIDEBAR KIRI -->
+    <aside class="sidebar-left">
+        <ul class="menu-list">
+            <li><a href="#"><i class="ri-home-2-line"></i> Home</a></li>
+            <li class="active"><a href="#"><i class="ri-compass-line"></i> Explore</a></li>
+            <li><a href="#"><i class="ri-trophy-line"></i> Leaderboard</a></li>
+            <li><a href="#"><i class="ri-bookmark-line"></i> Saved</a></li>
+            <li><a href="#"><i class="ri-add-large-line"></i> Create</a></li>
+            <li><a href="#"><i class="ri-user-3-line"></i> Profile</a></li>
+        </ul>
+    </aside>
+
+    <!-- KONTEN TENGAH -->
+    <main class="content">
+
+        <div class="feed-grid">
+
+            <!-- ====== MEME CARD 1 ====== -->
+            <div class="feed-card">
+                <div class="feed-image default">
+                    <img src="../assets/Meme1.jpg" data-image>
+                </div>
+
+                <div class="feed-body">
+                    <div class="feed-top">
+                        <div>
+                            <h4>Meme_King</h4>
+                            <small>3 minutes ago</small>
+                        </div>
+                        <span class="rating">8.7</span>
+                    </div>
+
+                    <p class="feed-desc">
+                        When you're crawing a parts of a situon in wildstager…
+                    </p>
+
+                    <div class="feed-actions">
+                        <i class="ri-heart-line"></i>
+                        <i class="ri-message-2-line"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== MEME CARD 2 ====== -->
+            <div class="feed-card">
+                <div class="feed-image default">
+                    <img src="../assets/Bahlil.jpg" data-image>
+                </div>
+
+                <div class="feed-body">
+                    <div class="feed-top">
+                        <div>
+                            <h4>Meme_King</h4>
+                            <small>3 minutes ago</small>
+                        </div>
+                        <span class="rating">8.7</span>
+                    </div>
+
+                    <p class="feed-desc">
+                        When you're everposing with a meme of so on…
+                    </p>
+
+                    <div class="feed-actions">
+                        <i class="ri-heart-line"></i>
+                        <i class="ri-message-2-line"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== MEME CARD 3 ====== -->
+            <div class="feed-card">
+                <div class="feed-image default">
+                    <img src="../assets/Grandma.jpg" data-image>
+                </div>
+
+                <div class="feed-body">
+                    <div class="feed-top">
+                        <div>
+                            <h4>Meme_King</h4>
+                            <small>3 minutes ago</small>
+                        </div>
+                        <span class="rating">8.7</span>
+                    </div>
+
+                    <p class="feed-desc">
+                        When you're sure about the lagger is the cal…
+                    </p>
+
+                    <div class="feed-actions">
+                        <i class="ri-heart-line"></i>
+                        <i class="ri-message-2-line"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== MEME CARD 4 ====== -->
+            <div class="feed-card">
+                <div class="feed-image default">
+                    <img src="../assets/Meme4.jpg" data-image>
+                </div>
+
+                <div class="feed-body">
+                    <div class="feed-top">
+                        <div>
+                            <h4>Meme_King</h4>
+                            <small>3 minutes ago</small>
+                        </div>
+                        <span class="rating">8.7</span>
+                    </div>
+
+                    <p class="feed-desc">
+                        When you're sure about the lagger is the cal…
+                    </p>
+
+                    <div class="feed-actions">
+                        <i class="ri-heart-line"></i>
+                        <i class="ri-message-2-line"></i>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- SIDEBAR KANAN -->
+    <aside class="sidebar-right">
+        <h3>Trending Memes</h3>
+
+        <div class="trend-item">
+            <img src="../assets/Grandma.jpg">
+            <div class="trend-info">
+                <span>Grandma</span>
+                <small>12k posts</small>
+            </div>
+        </div>
+
+        <div class="trend-item">
+            <img src="../assets/Bahlil.jpg">
+            <div class="trend-info">
+                <span>Bahlil</span>
+                <small>8k posts</small>
+            </div>
+        </div>
+    </aside>
+
+</div>
+
+
+
+<!-- ===================  POPUP CREATE POST  =================== -->
+<div id="uploadModal" class="modal">
+    <div class="modal-content">
+
+        <h2>Create Post</h2>
+
+
+        <label class="upload-box" id="dropArea">
+            <input type="file" id="fileInput" accept="image/*,video/*" hidden>
+            <i class="ri-upload-cloud-2-line"></i>
+            <p>Upload Meme (Image/Video)</p>
+        </label>
+
+
+        <div id="preview"></div>
+
+
+        <textarea placeholder="Write a caption..." class="caption-box"></textarea>
+        <div class="tag-input-container">
+            <input type="text" id="tagInput" class="tag-box" placeholder="Add tag...">
+            <button id="addTagBtn" class="tag-add-btn">+</button>
+        </div>
+
+        <div id="tagList" class="tag-list"></div>
+
+        <div class="dropdown">
+            <button class="dropdown-btn">Categories <i class="ri-arrow-down-s-line"></i></button>
+
+            <div class="dropdown-content">
+                <a href="#">Trending</a>
+                <a href="#">School</a>
+                <a href="#">The 90's</a>
+
+            </div>
+        </div>
+
+        <button class="btn-post">Post</button>
+        <span class="closeModal">&times;</span>
+    </div>
+</div>
+
+
+
+</body>
+</html>
