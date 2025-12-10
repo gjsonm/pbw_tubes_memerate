@@ -1,42 +1,48 @@
 <!DOCTYPE html>
-<html>
-
-<head>
-    <meta charset="UTF-8" />
-    <title>Login</title>
-    <link rel="stylesheet" href="../style/registerStyle.css">
-    <link rel="shortcut icon" href="../assets/LogoPBW.png" type="image/x-icon">
-</head>
-
-<body>
-    <main>
-        <div class="container-left">
-            <h1>Hello</h1>
-            <h3>Welcome to Meme Rating</h3>
-            <p>Register</p>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>MemeRate - Register</title>
+        <link
+            href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css"
+            rel="stylesheet">
+        <link
+            href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap"
+            rel="stylesheet">
+        <link rel="stylesheet" href="../style/registerStyle.css">
+        <link rel="shortcut icon" href="../assets/LogoPic.png"
+            type="image/x-icon">
+    </head>
+    <body>
+        <main class="content">
+            <div class="logo">
+                <img src="../assets/LogoMemeText.png" alt="">
+            </div>
+            <div class="text">
+                <h1>Hello</h1>
+                <h3>Welcome to MemeRate</h3>
+            </div>
             <form action="">
-                <div class="username-form">
+                <div id="email-form">
+                    <label for="email">Email</label>
+                    <input type="email" name="" id="" placeholder="masukan email anda">
+                </div>
+                <div id="username-form">
                     <label for="username">Username</label>
-                    <input type="email" name="email" id="email" placeholder="masukkan email anda">
+                    <input type="text" name="" id="" placeholder="masukan username anda">
                 </div>
-                <div class="password-form">
+                <div id="password">
                     <label for="password">Password</label>
-                    <input type="password" name="pass" id="pass" placeholder="*****">
+                    <input type="password" name="" id="" placeholder="masukan password anda">
                 </div>
-                <div class="password-confirm">
-                    <label for="password">Confirm Password</label>
-                    <input type="password" name="pass" id="pass" placeholder="*****">
+                <div id="confirm-password">
+                    <label for="confirm-password">Confirm Password</label>
+                    <input type="password" name="" id="" placeholder="masukan password anda">
                 </div>
-                <div class="btn-submit">
-                    <button type="submit">Sign in</button>
-                </div>
+                <button type="submit">Register</button>
+                <a href="" id="have">Already have an account</a>
             </form>
-            <a href="">sudah punya akun?</a>
-        </div>
-        <div class="container-right">
-            <img src="../assets/Maskot.png" alt="">
-        </div>
-    </main>
-</body>
-
+        </main>
+    </body>
 </html>
