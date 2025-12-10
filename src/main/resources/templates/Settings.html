@@ -7,15 +7,15 @@
     <title>Document</title>
     <link href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../static/style/settings.css">
-    <link rel="stylesheet" href="../static/style/styleGlobal.css">
+    <link rel="stylesheet" href="/static/style/settings.css">
+    <link rel="stylesheet" href="/static/style/styleGlobal.css">
 </head>
 
 <body>
     <nav class="navbar">
         <div class="nav-container">
             <div class="logo">
-                <img src="../static/assets/LogoMemeText.png" alt="">
+                <img src="/static/assets/LogoMemeText.png" alt="">
             </div>
             <div class="search-bar">
                 <i class="ri-search-line"></i>
@@ -24,7 +24,7 @@
             <div class="nav-icons">
                 <i class="ri-notification-2-line"></i>
                 <i class="ri-add-box-line"></i>
-                <img src="../static/assets/PP.jpg" alt="User" class="nav-avatar">
+                <img src="/static/assets/PP.jpg" alt="User" class="nav-avatar">
             </div>
         </div>
     </nav>
@@ -43,37 +43,37 @@
 
         <main class="content">
             <h1 class="page-title">Settings</h1>
-            <form class="settings-form">
+            <form class="settings-form" action="/settings" method="POST" enctype="multipart/form-data">
                 <div class="section">
                     <label class="section-title">Account Preferences</label>
                     <div class="profile-box">
                         <label class="label">Profile Picture</label>
                         <div class="profile-upload">
-                            <button type="button" class="btn-upload">
+                            <label class="btn-upload">
                                 <i class="ri-upload-line"></i> Upload
-                            </button>
-                            <img src="https://via.placeholder.com/64" class="profile-img"> <!-- INI PLACE HOLDER    -->
+                                <input type="file" name="profilePicture" accept="image/*" hidden>
+                            </label>
+                            <img id="profilePreview" src="https://via.placeholder.com/64" class="profile-img">
                         </div>
                     </div>
-
                 </div>
                 <div class="section">
                     <label class="label">Username</label>
-                    <input type="text" placeholder="Username">
+                    <input type="text" name="username" th:value="${user.username}">
                 </div>
                 <div class="section">
                     <label class="label">Name</label>
-                    <input type="text" placeholder="Name">
+                    <input type="text" name="name"  th:value="${user.name}">
                 </div>
                 <div class="section">
                     <label class="label">Reset Password</label>
-                    <input type="password" placeholder="Current password">
-                    <input type="password" placeholder="New password">
+                    <input type="password" required name="currentPassword" placeholder="Current password">
+                    <input type="password" required name="newPassword" placeholder="New password">
                 </div>
                 <div class="section">
                     <label class="label">Change Email</label>
-                    <input type="email" placeholder="New email">
-                    <input type="email" placeholder="Confirm password">
+                    <input type="email" name="newEmail" th:value="${user.email}">
+                    <input type="password" required name="confirmPassword" placeholder="Confirm password">
                 </div>
                 <div class="section">
                     <button type="submit" class="btn-save">Save Changes</button>
@@ -88,14 +88,14 @@
         <aside class="sidebar-right">
             <h3>Trending Memes</h3>
             <div class="trend-item">
-                <img src="../static/assets/Grandma.jpg" alt="Trend Grandma">
+                <img src="/static/assets/Grandma.jpg" alt="Trend Grandma">
                 <div class="trend-info">
                     <span>Grandma</span>
                     <small>12k posts</small>
                 </div>
             </div>
             <div class="trend-item">
-                <img src="../static/assets/Bahlil.jpg" alt="Trend Bahlil">
+                <img src="/static/assets/Bahlil.jpg" alt="Trend Bahlil">
                 <div class="trend-info">
                     <span>Bahlil</span>
                     <small>8k posts</small>
@@ -104,6 +104,11 @@
         </aside>
 
     </div>
+    <script>
+    document.querySelector('input[name="profilePicture"]').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        document.getElementById('profilePreview').src = URL.createObjectURL(file);
+    });
+    </script>
 </body>
-
 </html>
