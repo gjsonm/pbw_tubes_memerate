@@ -1,0 +1,245 @@
+
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Fitur Komentar</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 20px auto; padding: 0 10px; background-color: #f4f4f4; }
+        .container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        
+        .section { margin-bottom: 30px; border-bottom: 2px solid #eee; padding-bottom: 20px; }
+        h2 { margin-top: 0; color: #333; }
+        
+        /* Form Styles */
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"], input[type="number"], select { width: 100%; padding: 8px; box-sizing: border-box; }
+        
+        /* Button Styles */
+        .btn { padding: 10px 15px; border: none; cursor: pointer; border-radius: 4px; color: white; font-weight: bold; }
+        .btn-primary { background-color: #007bff; }
+        .btn-success { background-color: #28a745; }
+        .btn-danger { background-color: #dc3545; }
+        .btn-warning { background-color: #ffc107; color: black; }
+        .btn:hover { opacity: 0.9; }
+
+        /* Comment List Styles */
+        .comment-item { border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 6px; background: #fff; }
+        .comment-header { display: flex; justify-content: space-between; font-size: 0.9em; color: #666; margin-bottom: 10px; }
+        .comment-content { font-size: 1.1em; margin-bottom: 10px; }
+        .comment-media img { max-width: 200px; border-radius: 4px; border: 1px solid #ccc; }
+        .comment-actions { margin-top: 10px; display: flex; gap: 10px; align-items: center; }
+        
+        .badge { background: #eee; padding: 2px 6px; border-radius: 4px; font-size: 0.8em; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>💬 Simulasi Fitur Komentar</h1>
+    <p>Gunakan halaman ini untuk mengetes Add, Read, Upvote, dan Delete komentar pada Meme tertentu.</p>
+
+    <!-- 1. PILIH MEME -->
+    <div class="section" style="background: #e9f7fe; padding: 15px; border-radius: 5px;">
+        <h3>1. Konteks Meme</h3>
+        <div class="form-group">
+            <label>Masukkan ID Meme yang ingin dikomentari:</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="number" id="targetMemeId" placeholder="Contoh: 1" value="1">
+                <button onclick="loadComments()" class="btn btn-primary">Muat Komentar</button>
+            </div>
+        </div>
+        
+        <!-- Simulasi User Login -->
+        <div class="form-group">
+            <label>Login Sebagai (Simulasi):</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="number" id="currentUserId" placeholder="User ID" value="1" style="width: 100px;">
+                <select id="currentUserRole">
+                    <option value="MEMBER">Member Biasa</option>
+                    <option value="MODERATOR">Moderator / Admin</option>
+                </select>
+            </div>
+            <small style="color: grey;">Ganti User ID untuk mengetes fitur "1 User 1 Like" atau "Hapus Komen Sendiri".</small>
+        </div>
+    </div>
+
+    <!-- 2. FORM TAMBAH KOMENTAR -->
+    <div class="section">
+        <h3>2. Tulis Komentar</h3>
+        <form id="commentForm">
+            <div class="form-group">
+                <label>Isi Komentar (Teks):</label>
+                <input type="text" id="content" name="content" placeholder="Tulis sesuatu yang lucu...">
+            </div>
+            <div class="form-group">
+                <label>Media Tambahan (Gambar/GIF - Opsional):</label>
+                <input type="file" id="file" name="file" accept="image/*">
+            </div>
+            <button type="submit" class="btn btn-success">Kirim Komentar</button>
+        </form>
+    </div>
+
+    <!-- 3. LIST KOMENTAR -->
+    <div class="section">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3>3. Daftar Komentar</h3>
+            <div>
+                <button onclick="loadComments(false)" class="btn btn-warning" style="font-size: 0.8em;">Terbaru</button>
+                <button onclick="loadComments(true)" class="btn btn-warning" style="font-size: 0.8em;">Terpopuler (Top)</button>
+            </div>
+        </div>
+        <div id="commentsContainer">
+            <p style="color: grey;">Klik "Muat Komentar" untuk melihat data.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = '/api/comments';
+
+    // --- LOAD COMMENTS ---
+    async function loadComments(isTop = false) {
+        const memeId = document.getElementById('targetMemeId').value;
+        if (!memeId) { alert("Masukkan ID Meme dulu!"); return; }
+
+        const container = document.getElementById('commentsContainer');
+        container.innerHTML = "Loading...";
+
+        // Tentukan Endpoint: Biasa atau Top Trending
+        const url = isTop 
+            ? `${API_BASE}/meme/${memeId}/top` 
+            : `${API_BASE}/meme/${memeId}`;
+
+        try {
+            const response = await fetch(url);
+            const comments = await response.json();
+
+            container.innerHTML = ""; // Clear
+
+            if (comments.length === 0) {
+                container.innerHTML = "<p>Belum ada komentar.</p>";
+                return;
+            }
+
+            comments.forEach(c => {
+                // Render Media jika ada
+                let mediaHtml = "";
+                if (c.mediaFileUrl) {
+                    mediaHtml = `
+                        <div class="comment-media">
+                            <img src="${c.mediaFileUrl}" alt="GIF/Image">
+                            <br><span class="badge">${c.mediaType}</span>
+                        </div>`;
+                }
+
+                // Render HTML Item
+                const html = `
+                    <div class="comment-item">
+                        <div class="comment-header">
+                            <strong>User ID: ${c.userId}</strong>
+                            <span>${c.createdAt ? new Date(c.createdAt).toLocaleString() : ''}</span>
+                        </div>
+                        <div class="comment-content">
+                            ${c.content || '<i style="color:grey">(Hanya Media)</i>'}
+                        </div>
+                        ${mediaHtml}
+                        <div class="comment-actions">
+                            <button onclick="upvoteComment(${c.id})" class="btn btn-primary" style="padding: 5px 10px; font-size: 0.8em;">
+                                👍 ${c.upvoteCount} Upvotes
+                            </button>
+                            <button onclick="deleteComment(${c.id}, ${c.userId})" class="btn btn-danger" style="padding: 5px 10px; font-size: 0.8em;">
+                                🗑 Hapus
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+
+        } catch (error) {
+            container.innerHTML = `<p style="color:red">Error: ${error.message}</p>`;
+        }
+    }
+
+    // --- ADD COMMENT ---
+    document.getElementById('commentForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const memeId = document.getElementById('targetMemeId').value;
+        const userId = document.getElementById('currentUserId').value;
+        
+        if(!memeId) { alert("Pilih ID Meme dulu!"); return; }
+
+        const formData = new FormData();
+        formData.append('userId', userId);
+        formData.append('memeId', memeId);
+        formData.append('content', document.getElementById('content').value);
+        
+        const fileInput = document.getElementById('file');
+        if(fileInput.files[0]) {
+            formData.append('file', fileInput.files[0]);
+        }
+
+        try {
+            const res = await fetch(API_BASE, { method: 'POST', body: formData });
+            if (res.ok) {
+                document.getElementById('commentForm').reset();
+                loadComments(); // Refresh list
+            } else {
+                const txt = await res.text();
+                alert("Gagal: " + txt);
+            }
+        } catch (err) { alert("Error: " + err.message); }
+    });
+
+    // --- UPVOTE ---
+    async function upvoteComment(commentId) {
+        const userId = document.getElementById('currentUserId').value;
+
+        try {
+            // Endpoint: POST /api/comments/{id}/upvote?userId=...
+            const res = await fetch(`${API_BASE}/${commentId}/upvote?userId=${userId}`, {
+                method: 'POST'
+            });
+
+            const txt = await res.text();
+            if (res.ok) {
+                // Sukses
+                loadComments(); // Refresh angka upvote
+            } else {
+                // Gagal (Conflict / sudah like)
+                alert(txt);
+            }
+        } catch (err) { alert("Error: " + err.message); }
+    }
+
+    // --- DELETE (SOFT DELETE) ---
+    async function deleteComment(commentId, ownerId) {
+        // Simulasi data requester
+        const requesterId = document.getElementById('currentUserId').value;
+        const role = document.getElementById('currentUserRole').value;
+
+        if(!confirm(`Yakin hapus? \n(Anda request sebagai User ${requesterId} dengan role ${role})`)) return;
+
+        try {
+            // Endpoint: DELETE /api/comments/{id}?requesterId=...&role=...
+            const url = `${API_BASE}/${commentId}?requesterId=${requesterId}&role=${role}`;
+            
+            const res = await fetch(url, { method: 'DELETE' });
+            const txt = await res.text();
+
+            if(res.ok) {
+                alert(txt);
+                loadComments();
+            } else {
+                alert("Gagal Hapus: " + txt); // Akan muncul pesan "AKSES DITOLAK" dari backend
+            }
+        } catch (err) { alert("Error: " + err.message); }
+    }
+
+</script>
+
+</body>
+</html>
