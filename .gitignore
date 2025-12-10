@@ -1,26 +1,11 @@
-# Build outputs
-/build/
-/bin/
-/target/
-
-# Gradle
-/.gradle/
-gradle-app.setting
-
-# Gradle Wrapper (keep these files)
+HELP.md
+.gradle
+build/
 !gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
 
-# Spring Boot config (contains secrets)
-src/main/resources/application.properties
-src/main/resources/application.yml
-src/main/resources/application-*.properties
-src/main/resources/application-*.yml
-
-# Logs
-logs/
-*.log
-
-# STS
+### STS ###
 .apt_generated
 .classpath
 .factorypath
@@ -28,25 +13,25 @@ logs/
 .settings
 .springBeans
 .sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
 
-# IntelliJ IDEA
-.idea/
+### IntelliJ IDEA ###
+.idea
 *.iws
 *.iml
 *.ipr
 out/
+!**/src/main/**/out/
+!**/src/test/**/out/
 
-# NetBeans
+### NetBeans ###
 /nbproject/private/
 /nbbuild/
 /dist/
 /nbdist/
 /.nb-gradle/
 
-# VS Code
+### VS Code ###
 .vscode/
-
-# OS junk
-.DS_Store
-Thumbs.db
-Desktop.ini
