@@ -137,11 +137,13 @@
     margin-top: 1vh;
     display: inline-block;
     font-size: 0.95rem;
+    text-align :center;
 }
 
 .col-follow .follow-btn {
 
     white-space: nowrap;  /* biar ga 2 baris */
+    text-align: center;
 
 }
 .card-bottom .ri-heart-line {
