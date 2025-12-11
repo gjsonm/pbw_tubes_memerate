@@ -69,20 +69,13 @@
           </div>
           <div class="profile-info">
             <div class="profile-top">
-              <h2>Meme_King</h2>
+              <h2 th:text="${username}">USERNAME</h2>
               <button class="btn-edit">Edit Profile</button>
             </div>
             <div class="profile-stats">
-              <span><strong>142</strong> Posts</span>
-              <span><strong>15k</strong> Followers</span>
-              <span><strong>230</strong> Following</span>
-            </div>
-            <div class="profile-bio">
-              <p>
-                Meme connoisseur. Rating the internet, one meme at a time.
-                <br />
-                📩 Collab: dm@memeking
-              </p>
+              <span th:text="${post_count} + '  Posts'"
+                ><strong>142</strong> Posts</span
+              >
             </div>
           </div>
         </div>
@@ -249,4 +242,3 @@
     </div>
   </body>
 </html>
-
