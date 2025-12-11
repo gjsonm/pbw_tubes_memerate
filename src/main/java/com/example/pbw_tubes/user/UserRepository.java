@@ -16,4 +16,6 @@ public interface UserRepository {
   List<User> getAllUser();
 
   Optional<User> getUserByUsername(String username);
+
+  Optional<User> getUserByEmail(String email);
 }
