@@ -41,9 +41,12 @@ public class LoginController {
       return "Login";
     } else {
 
-      // ini apa aja yang di set ke session, sementara masih username dan role
+      // ini apa aja yang di set ke session, id, username, role, email, fullname
+      session.setAttribute("id", user.getId());
+      session.setAttribute("username", user.getUsername());
       session.setAttribute("email", email);
       session.setAttribute("role", user.getRole());
+      session.setAttribute("full_name", user.getFull_name());
       return "redirect:/";
     }
   }

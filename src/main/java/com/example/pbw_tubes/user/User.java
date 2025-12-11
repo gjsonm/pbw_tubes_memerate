@@ -12,6 +12,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class User {
 
+  private int id;
+
   @NotNull
   @Size(min = 4, max = 50, message = "username must between 4-50 words")
   private String username;

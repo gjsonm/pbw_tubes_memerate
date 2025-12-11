@@ -13,75 +13,75 @@ import java.util.Map;
 @RequestMapping("/api/memes")
 public class MemeController {
 
-    @Autowired
-    private MemeService memeService;
+  @Autowired
+  private MemeService memeService;
 
-    // homepage
-    @GetMapping
-    public List<Meme> getAllMemes() {
-        return memeService.getAllMemes();
-    }
+  // homepage
+  @GetMapping
+  public List<Meme> getAllMemes() {
+    return memeService.getAllMemes();
+  }
 
-    // trending untuk public (guess bisa akses, blm final ini)
-    @GetMapping("/trending")
-    public List<Meme> getTrendingMemes() {
-        return memeService.getTrendingMemes();
-    }
+  // trending untuk public (guess bisa akses, blm final ini)
+  @GetMapping("/trending")
+  public List<Meme> getTrendingMemes() {
+    return memeService.getTrendingMemes();
+  }
 
-    // ini buat show meme by id
-    @GetMapping("/{id}")
-    public Meme getMemeById(@PathVariable Integer id) {
-        return memeService.getMemeById(id);
-    }
+  // ini buat show meme by id
+  @GetMapping("/{id}")
+  public Meme getMemeById(@PathVariable Integer id) {
+    return memeService.getMemeById(id);
+  }
 
-    // upload meme
-    @PostMapping(consumes = { "multipart/form-data" })
-    public Meme uploadMeme(
-            @RequestParam("title") String title,
-            @RequestParam("caption") String caption,
-            @RequestParam("userId") Integer userId,
-            @RequestParam("file") MultipartFile file) {
+  // upload meme
+  @PostMapping(consumes = { "multipart/form-data" })
+  public Meme uploadMeme(
+      @RequestParam("title") String title,
+      @RequestParam("caption") String caption,
+      @RequestParam("userId") Integer userId,
+      @RequestParam("file") MultipartFile file) {
 
-        // logika upload meme diatur di service soalnya berhubungan sama file gituan
-        return memeService.uploadMeme(title, caption, userId, file);
-    }
+    // logika upload meme diatur di service soalnya berhubungan sama file gituan
+    return memeService.uploadMeme(title, caption, userId, file);
+  }
 
-    // kalo meme udah dihaous di db maka mapping nya juga dihapus
-    @DeleteMapping("/{id}")
-    public String deleteMeme(@PathVariable Integer id) {
-        memeService.deleteMeme(id);
-        return "Meme berhasil dihapus.";
-    }
+  // kalo meme udah dihaous di db maka mapping nya juga dihapus
+  @DeleteMapping("/{id}")
+  public String deleteMeme(@PathVariable Integer id) {
+    memeService.deleteMeme(id);
+    return "Meme berhasil dihapus.";
+  }
 
-    // tar kurang lebih urlnya bakal jadi kek
-    // localhost:8080/api/memes/search?q=kucing
-    @GetMapping("/search")
-    public List<Meme> searchMemes(@RequestParam("q") String keyword) {
-        return memeService.searchMemes(keyword);
-    }
+  // tar kurang lebih urlnya bakal jadi kek
+  // localhost:8080/api/memes/search?q=kucing
+  @GetMapping("/search")
+  public List<Meme> searchMemes(@RequestParam("q") String keyword) {
+    return memeService.searchMemes(keyword);
+  }
 
-    //ambil semua yang udah penrah disave user
-    @GetMapping("/saved")
-    public List<Meme> getSavedMemes(@RequestParam Integer userId) {
-        return memeService.getSavedMemes(userId);
-    }
+  // ambil semua yang udah penrah disave user
+  @GetMapping("/saved")
+  public List<Meme> getSavedMemes(@RequestParam Integer userId) {
+    return memeService.getSavedMemes(userId);
+  }
 
-    // buat toggle save , klo blm ya save kalo udah ya unsave
-    @PostMapping("/{id}/save")
-    public ResponseEntity<?> toggleSaveMeme(@PathVariable Integer id, @RequestParam Integer userId) {
-        memeService.toggleSaveMeme(userId, id);
-        boolean isNowSaved = memeService.isMemeSaved(userId, id);
+  // buat toggle save , klo blm ya save kalo udah ya unsave
+  @PostMapping("/{id}/save")
+  public ResponseEntity<?> toggleSaveMeme(@PathVariable Integer id, @RequestParam Integer userId) {
+    memeService.toggleSaveMeme(userId, id);
+    boolean isNowSaved = memeService.isMemeSaved(userId, id);
 
-        return ResponseEntity.ok().body(Map.of(
-                "success", true,
-                "isSaved", isNowSaved,
-                "message", isNowSaved ? "Meme berhasil disimpan!" : "Meme dihapus dari simpanan."));
-    }
+    return ResponseEntity.ok().body(Map.of(
+        "success", true,
+        "isSaved", isNowSaved,
+        "message", isNowSaved ? "Meme berhasil disimpan!" : "Meme dihapus dari simpanan."));
+  }
 
-    //cek apakah si user udah pernah saved meme ini belom
-    @GetMapping("/{id}/isSaved")
-    public boolean checkIsSaved(@PathVariable Integer id, @RequestParam Integer userId) {
-        return memeService.isMemeSaved(userId, id);
-    }
+  // cek apakah si user udah pernah saved meme ini belom
+  @GetMapping("/{id}/isSaved")
+  public boolean checkIsSaved(@PathVariable Integer id, @RequestParam Integer userId) {
+    return memeService.isMemeSaved(userId, id);
+  }
 
 }

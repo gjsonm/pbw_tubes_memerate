@@ -11,55 +11,49 @@ public class PageController {
   @RequiredRole("*")
   @GetMapping({ "/", "" })
   public String index() {
-    return "redirect:/homepage";
-  }
-
-  @RequiredRole("*")
-  @GetMapping({ "/homepage" })
-  public String homepage() {
-    return "/home/homepage";
+    return "/home/Homepage";
   }
 
   @RequiredRole("*")
   @GetMapping({ "/explore" })
   public String explore() {
-    return "/explore";
+    return "Explore";
   }
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/profile")
   public String profile() {
-    return "profile";
+    return "Profile";
   }
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/setting")
   public String setting() {
-    return "settings";
+    return "Settings";
   }
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/leaderboard")
   public String leaderboard() {
-    return "leaderboard";
+    return "Leaderboard";
   }
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/notifikasi")
   public String notifikasi() {
-    return "notifikasi";
+    return "Notifikasi";
   }
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/create")
   public String create() {
-    return "create";
+    return "Create";
   }
 
   @RequiredRole("MODERATOR")
   @GetMapping("/report")
   public String report() {
-    return "report";
+    return "Report";
   }
 
   @RequiredRole("MODERATOR")
