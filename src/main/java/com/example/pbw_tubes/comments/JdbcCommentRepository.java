@@ -9,6 +9,8 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.pbw_tubes.dto.CommentDto;
+
 import java.sql.PreparedStatement;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
@@ -21,6 +23,34 @@ public class JdbcCommentRepository implements CommentRepository {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    private final RowMapper<CommentDto> commentDtoMapper = (rs, rowNum) -> {
+        CommentDto dto = new CommentDto();
+        dto.setId(rs.getInt("id"));
+        dto.setUserId(rs.getInt("user_id"));
+        dto.setMemeId(rs.getInt("meme_id"));
+        dto.setContent(rs.getString("content"));
+        dto.setMediaFileUrl(rs.getString("media_file_url"));
+
+        String typeStr = rs.getString("media_type");
+        if (typeStr != null)
+            dto.setMediaType(Comment.CommentMediaType.valueOf(typeStr));
+
+        dto.setUpvoteCount(rs.getInt("upvote_count"));
+
+        Timestamp createdAt = rs.getTimestamp("created_at");
+        if (createdAt != null)
+            dto.setCreatedAt(createdAt.toLocalDateTime());
+
+        // user udah pernah like blm
+        dto.setLikedByCurrentUser(rs.getBoolean("is_liked"));
+
+        dto.setUsername(rs.getString("username"));
+        // MASIH BLM FIX BLM ADA DDL
+        dto.setUserProfilePic("/assets/PP.jpg");
+    
+        return dto;
+    };
 
     private final RowMapper<Comment> commentRowMapper = (rs, rowNum) -> {
         Comment comment = new Comment();
@@ -44,6 +74,32 @@ public class JdbcCommentRepository implements CommentRepository {
         }
         return comment;
     };
+
+    @Override
+    public List<CommentDto> findByMemeId(Integer memeId, Integer currentUserId) {
+        String sql = """
+                    SELECT c.*, u.username,
+                        (SELECT COUNT(*) > 0 FROM comment_votes cv WHERE cv.comment_id = c.id AND cv.user_id = ?) AS is_liked
+                    FROM comments c
+                    JOIN users u ON c.user_id = u.id
+                    WHERE c.meme_id = ? AND c.is_active = TRUE
+                    ORDER BY c.created_at ASC
+                """;
+        return jdbcTemplate.query(sql, commentDtoMapper, currentUserId, memeId);
+    }
+
+    @Override
+    public List<CommentDto> findByMemeIdTopSorted(Integer memeId, Integer currentUserId) {
+        String sql = """
+                    SELECT c.*, u.username,
+                        (SELECT COUNT(*) > 0 FROM comment_votes cv WHERE cv.comment_id = c.id AND cv.user_id = ?) AS is_liked
+                    FROM comments c
+                    JOIN users u ON c.user_id = u.id
+                    WHERE c.meme_id = ? AND c.is_active = TRUE
+                    ORDER BY c.upvote_count DESC, c.created_at ASC
+                """;
+        return jdbcTemplate.query(sql, commentDtoMapper, currentUserId, memeId);
+    }
 
     @Override
     public Comment save(Comment comment) {
@@ -87,7 +143,7 @@ public class JdbcCommentRepository implements CommentRepository {
             comment.setId(keyHolder.getKey().intValue());
         }
 
-        //update comment count di meme
+        // update comment count di meme
         String updateMemeSql = "UPDATE memes SET comment_count = comment_count + 1 WHERE id = ?";
         jdbcTemplate.update(updateMemeSql, comment.getMemeId());
 
@@ -96,31 +152,26 @@ public class JdbcCommentRepository implements CommentRepository {
 
     @Override
     public Optional<Comment> findById(Integer id) {
-        String sql = "SELECT * FROM comments WHERE id = ? AND is_active = TRUE";
         try {
-            Comment comment = jdbcTemplate.queryForObject(sql, commentRowMapper, id);
-            return Optional.ofNullable(comment);
+            return Optional.ofNullable(jdbcTemplate
+                    .queryForObject("SELECT * FROM comments WHERE id = ? AND is_active = TRUE", commentRowMapper, id));
         } catch (Exception e) {
             return Optional.empty();
         }
     }
 
     @Override
-    public List<Comment> findByMemeId(Integer memeId) {
-        String sql = "SELECT * FROM comments WHERE meme_id = ? AND is_active = TRUE ORDER BY created_at ASC";
-        return jdbcTemplate.query(sql, commentRowMapper, memeId);
-    }
-
-    @Override
-    public List<Comment> findByMemeIdTopSorted(Integer memeId) {
-        String sql = "SELECT * FROM comments WHERE meme_id = ? AND is_active = TRUE ORDER BY upvote_count DESC";
-        return jdbcTemplate.query(sql, commentRowMapper, memeId);
-    }
-
-    @Override
     public int delete(Integer id) {
-        String sql = "UPDATE comments SET is_active = FALSE WHERE id = ?";
-        return jdbcTemplate.update(sql, id);
+        try {
+            Integer memeId = jdbcTemplate.queryForObject("SELECT meme_id FROM comments WHERE id = ?", Integer.class,
+                    id);
+            int rows = jdbcTemplate.update("UPDATE comments SET is_active = FALSE WHERE id = ?", id);
+            if (rows > 0 && memeId != null)
+                jdbcTemplate.update("UPDATE memes SET comment_count = comment_count - 1 WHERE id = ?", memeId);
+            return rows;
+        } catch (Exception e) {
+            return 0;
+        }
     }
 
     // mirip konsep transaksi kehidupan nyata yang kalo gagal (exception)bisa
@@ -128,37 +179,18 @@ public class JdbcCommentRepository implements CommentRepository {
     @Override
     @Transactional
     public boolean toggleUpvote(Integer userId, Integer commentId) {
-        try {
-            if (hasUserVoted(userId, commentId)) { // cek dulu udah pernah upvote blm
-                // hapus dari comment vote
-                String deleteSql = "DELETE FROM comment_votes WHERE user_id = ? AND comment_id = ?";
-                jdbcTemplate.update(deleteSql, userId, commentId);
-                // turunin total vote dari comment
-                String decrementSql = "UPDATE comments SET upvote_count = upvote_count - 1 WHERE id = ?";
-                jdbcTemplate.update(decrementSql, commentId);
-
-                return false; // false artinya kita abis unvote
-            } else {
-                // kalo belum pernah baru insert
-                String insertSql = "INSERT INTO comment_votes (user_id, comment_id) VALUES (?, ?)";
-                jdbcTemplate.update(insertSql, userId, commentId);
-
-                // update juga di commentnya
-                String incrementSql = "UPDATE comments SET upvote_count = upvote_count + 1 WHERE id = ?";
-                jdbcTemplate.update(incrementSql, commentId);
-
-                return true; // true artinya liked
-            }
-        } catch (DuplicateKeyException e) {
-            // kalo gagal hard delete kan pknya composite jadi aman harusnya
-            String deleteHistorySql = "DELETE FROM comment_votes WHERE user_id = ? AND comment_id = ?";
-            jdbcTemplate.update(deleteHistorySql, userId, commentId);
-
-            // jgn lupa update di table commentnya juga
-            String updateCountSql = "UPDATE comments SET upvote_count = upvote_count - 1 WHERE id = ?";
-            jdbcTemplate.update(updateCountSql, commentId);
-
-            return false;
+        if (hasUserVoted(userId, commentId)) {// cek dulu udah pernah upvote blm
+            // hapus dari comment vote
+            jdbcTemplate.update("DELETE FROM comment_votes WHERE user_id = ? AND comment_id = ?", userId, commentId);
+            // turunin total vote dari comment
+            jdbcTemplate.update("UPDATE comments SET upvote_count = upvote_count - 1 WHERE id = ?", commentId);
+            return false; // false artinya unliked
+        } else {
+            // kalo belum pernah baru insert
+            jdbcTemplate.update("INSERT INTO comment_votes (user_id, comment_id) VALUES (?, ?)", userId, commentId);
+            // update juga di commentnya
+            jdbcTemplate.update("UPDATE comments SET upvote_count = upvote_count + 1 WHERE id = ?", commentId);
+            return true; // true artinya liked
         }
     }
 
