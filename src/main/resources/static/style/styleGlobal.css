@@ -1,12 +1,12 @@
 :root {
-    --bg-body: #f5f2eb;
-    --bg-card: #ffffff;
-    --text-primary: #4a403a;
-    --text-secondary: #8c7b6c;
-    --accent: #9e8c7a;
+    --bg-body: #F5F2EB;
+    --bg-card: #FFFFFF;
+    --text-primary: #4A403A;
+    --text-secondary: #8C7B6C;
+    --accent: #9E8C7A;
     --accent-hover: #807060;
-    --border-color: #e0d8d0;
-
+    --border-color: #E0D8D0;
+    
     --radius-lg: 16px;
     --radius-md: 12px;
     --radius-sm: 8px;
@@ -17,7 +17,7 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: "Nunito", sans-serif;
+    font-family: 'Nunito', sans-serif;
 }
 
 body {
@@ -50,12 +50,12 @@ body {
     letter-spacing: -0.5px;
 }
 
-.logo img {
+.logo img{
     height: 3rem;
 }
 
 .search-bar {
-    background-color: #ebe6de;
+    background-color: #EBE6DE;
     padding: 0.5rem 1rem;
     border-radius: 20px;
     display: flex;
@@ -99,13 +99,10 @@ body {
     margin: 0.5rem 1rem;
 }
 
-.sidebar-left {
+.sidebar-left .menu-list {
+    list-style: none;
     position: sticky;
-    top: 6rem;
-    align-self: start;
-
-    max-height: calc(100vh - 6rem);
-    overflow-y: auto;
+    top: 10vh;
 }
 
 .menu-list li {
@@ -129,9 +126,8 @@ body {
     width: 1.3rem;
 }
 
-.menu-list li.active a,
-.menu-list a:hover {
-    background-color: #ebe6de;
+.menu-list li.active a, .menu-list a:hover {
+    background-color: #EBE6DE;
 }
 
 .sidebar-right h3 {
@@ -140,8 +136,7 @@ body {
     margin-bottom: 1rem;
 }
 
-.trend-item,
-.follow-item {
+.trend-item, .follow-item {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -155,15 +150,13 @@ body {
     object-fit: cover;
 }
 
-.trend-info span,
-.follow-info span {
+.trend-info span, .follow-info span {
     display: block;
     font-weight: 700;
     font-size: 0.9rem;
 }
 
-.trend-info small,
-.follow-info small {
+.trend-info small, .follow-info small {
     color: var(--text-secondary);
     font-size: 0.8rem;
 }
