@@ -138,6 +138,12 @@
     display: inline-block;
     font-size: 0.95rem;
 }
+
+.col-follow .follow-btn {
+
+    white-space: nowrap;  /* biar ga 2 baris */
+
+}
 .card-bottom .ri-heart-line {
     font-size: 1.6rem;
     margin-left: 1vw;
