@@ -138,4 +138,8 @@ public class MemeService {
     public boolean isMemeSaved(Integer userId, Integer memeId) {
         return memeRepository.isSaved(userId, memeId);
     }
+
+    public List<Meme> getMemeForUser(Integer userId) {
+        return memeRepository.findByUserId(userId);
+    }
 }

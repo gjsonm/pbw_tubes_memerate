@@ -11,7 +11,7 @@ public interface MemeRepository {
 
     Optional<Meme> findById(Integer id);
 
-    int delete(Integer id);
+  int delete(Integer id);
 
     List<MemeDto> findAllForFeed(Integer currentUserId);
     
@@ -39,7 +39,7 @@ public interface MemeRepository {
 
     boolean hasUserVoted(Integer userId, Integer memeId);
 
-    void updateLockStatus(Integer memeId, boolean isLocked);
+  void updateLockStatus(Integer memeId, boolean isLocked);
 
     List<Meme> findByUserId(Integer userId);
 

@@ -26,10 +26,10 @@ public class UserService {
 
   // service buat user login, kalo misal ketemu username nya di db, cek password,
   // kalo salah return null;
-  public User login(String username, String password) {
-    Optional<User> uname = userRepository.getUserByUsername(username);
-    if (uname.isPresent()) {
-      User user = uname.get();
+  public User login(String email, String password) {
+    Optional<User> mail = userRepository.getUserByEmail(email);
+    if (mail.isPresent()) {
+      User user = mail.get();
 
       if (passwordEncoder.matches(password, user.getPassword())) {
         return user;

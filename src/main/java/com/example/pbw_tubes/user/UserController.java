@@ -22,26 +22,34 @@ public class UserController {
   @GetMapping("/register")
   public String registerView(HttpSession session, User user) {
     // kalo misal orangnya udah login, ya gabisa register harus logout dulu
-    if (session.getAttribute("username") != null)
+    System.out.println("INI REGISTER VIEW");
+    if (session.getAttribute("email") != null)
       return "redirect:/";
-    return "register";
+    return "Register";
   }
 
   @PostMapping("/register")
   public String register(@Valid User user, BindingResult bindingResult) throws Exception {
+    System.out.println("INI REGISTER");
     if (!user.getPassword().equals(user.getConfirmPassword())) {
       bindingResult.rejectValue("confirmPassword", "PasswordMismatch", "Password do not match");
     }
 
     if (bindingResult.hasErrors()) {
-      return "register";
+      bindingResult.getFieldErrors().forEach(error -> {
+        System.out.println("Field error: " + error.getField() + " - " + error.getDefaultMessage());
+      });
+      return "Register";
     }
 
     try {
       userService.register(user);
     } catch (Exception e) {
+      bindingResult.getFieldErrors().forEach(error -> {
+        System.out.println("Field error: " + error.getField() + " - " + error.getDefaultMessage());
+      });
       bindingResult.rejectValue("username", "duplicate.username", "Username already exist!");
-      return "register";
+      return "Register";
     }
 
     return "redirect:/";

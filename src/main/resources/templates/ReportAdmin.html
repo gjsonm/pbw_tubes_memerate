@@ -7,10 +7,13 @@
     <title>MemeRate - Report</title>
     <link href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../static/style/adminReportStyle.css">
-    <link rel="stylesheet" href="../static/style/styleGlobal.css">
-    <link rel="shortcut icon" href="../static/assets/LogoPic.png" type="image/x-icon">
-    <script src="../static/script/headerReport.js" defer></script>
+    <link rel="stylesheet" href="/style/adminReportStyle.css">
+    <link rel="stylesheet" href="/style/styleGlobal.css">
+    <link rel="shortcut icon" href="/assets/LogoPic.png" type="image/x-icon">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/script/reportChart.js" defer></script>
+    <script src="/script/headerReport.js" defer></script>
+    <script src="/script/explore.js" defer></script>
 </head>
 
 <body>
@@ -18,7 +21,7 @@
     <nav class="navbar">
         <div class="nav-container">
             <div class="logo">
-                <img src="../static/assets/LogoMemeText.png" alt="">
+                <img src="/assets/LogoMemeText.png" alt="">
             </div>
             <div class="search-bar">
                 <i class="ri-search-line"></i>
@@ -27,7 +30,7 @@
             <div class="nav-icons">
                 <i class="ri-notification-2-line"></i>
                 <i class="ri-add-box-line"></i>
-                <img src="../static/assets/PP.jpg" alt="User" class="nav-avatar">
+                <img src="/assets/PP.jpg" alt="User" class="nav-avatar">
             </div>
         </div>
     </nav>
@@ -77,7 +80,7 @@
                 <h2>List User</h2>
                 <div class="row user">
                     <div class="left-section">
-                        <img src="../static/assets/PP.jpg" class="mini-avatar">
+                        <img src="/assets/PP.jpg" class="mini-avatar">
                         <div class="detail-profil">
                             <span>name</span>
                             <span>username</span>
@@ -89,7 +92,7 @@
                 </div>
                 <div class="row user">
                     <div class="left-section">
-                        <img src="../static/assets/PP.jpg" class="mini-avatar">
+                        <img src="/assets/PP.jpg" class="mini-avatar">
                         <div class="detail-profil">
                             <span>name</span>
                             <span>username</span>
@@ -101,7 +104,7 @@
                 </div>
                 <div class="row user">
                     <div class="left-section">
-                        <img src="../static/assets/PP.jpg" class="mini-avatar">
+                        <img src="/assets/PP.jpg" class="mini-avatar">
                         <div class="detail-profil">
                             <span>name</span>
                             <span>username</span>
@@ -117,7 +120,7 @@
                 <div class="row kategori">
                     <div class="left-section">
                         <h3>1.</h3>
-                        <img src="../static/assets/PP.jpg" class="mini-avatar">
+                        <img src="/assets/PP.jpg" class="mini-avatar">
                         <div class="detail-profil">
                             <span>Fun</span>
                         </div>
@@ -129,7 +132,7 @@
                 <div class="row kategori">
                     <div class="left-section">
                         <h3>2.</h3>
-                        <img src="../static/assets/PP.jpg" class="mini-avatar">
+                        <img src="/assets/PP.jpg" class="mini-avatar">
                         <div class="detail-profil">
                             <span>Cat</span>
                         </div>
@@ -141,7 +144,7 @@
                 <div class="row kategori">
                     <div class="left-section">
                         <h3>3.</h3>
-                        <img src="../static/assets/PP.jpg" class="mini-avatar">
+                        <img src="/assets/PP.jpg" class="mini-avatar">
                         <div class="detail-profil">
                             <span>Swiper</span>
                         </div>
@@ -155,7 +158,7 @@
                 <h2>Top 10 Meme</h2>
                 <div class="row meme">
                     <div class="left-section">
-                        <img src="../static/assets/Meme1.jpg" class="mini-meme">
+                        <img src="/assets/Meme1.jpg" class="mini-meme">
                         <div class="detail-profil">
                             <span>name</span>
                             <span>username</span>
@@ -169,7 +172,7 @@
                 </div>
                 <div class="row meme">
                     <div class="left-section">
-                        <img src="../static/assets/Meme2.jpg" class="mini-meme">
+                        <img src="/assets/Meme2.jpg" class="mini-meme">
                         <div class="detail-profil">
                             <span>name</span>
                             <span>username</span>
@@ -181,7 +184,7 @@
                 </div>
                 <div class="row meme">
                     <div class="left-section">
-                        <img src="../static/assets/Meme3.jpg" class="mini-meme">
+                        <img src="/assets/Meme3.jpg" class="mini-meme">
                         <div class="detail-profil">
                             <span>name</span>
                             <span>username</span>
@@ -192,27 +195,81 @@
                     </div>
                 </div>
             </div>
+            <div class="popup">
+                <main class="container-popup">
+                    <h4>Apakah anda yakin akan menghapus?</h4>
+                    <div class="btn">
+                        <button type="button" value="cancel">Cancel</button>
+                        <button type="button" value="Accept">Accept</button>
+                    </div>
+                </main>
+        
+                
+            </div>
+            <div class="chart-container">
+                <!-- tempat simpan chart nanti -->
+            </div>
         </main>
-
         <aside class="sidebar-right">
             <h3>Trending Memes</h3>
             <div class="trend-item">
-                <img src="../static/assets/Grandma.jpg" alt="Trend Grandma">
+                <img src="/assets/Grandma.jpg" alt="Trend Grandma">
                 <div class="trend-info">
                     <span>Grandma</span>
                     <small>12k posts</small>
                 </div>
             </div>
             <div class="trend-item">
-                <img src="../static/assets/Bahlil.jpg" alt="Trend Bahlil">
+                <img src="/assets/Bahlil.jpg" alt="Trend Bahlil">
                 <div class="trend-info">
                     <span>Bahlil</span>
                     <small>8k posts</small>
                 </div>
             </div>
         </aside>
-
     </div>
+
+<!-- ===================  POPUP CREATE POST  =================== -->
+<div id="uploadModal" class="modal">
+    <div class="modal-content">
+
+        <h2>Create Post</h2>
+
+
+        <label class="upload-box" id="dropArea">
+            <input type="file" id="fileInput" accept="image/*,video/*" hidden>
+            <i class="ri-upload-cloud-2-line"></i>
+            <p>Upload Meme (Image/Video)</p>
+        </label>
+
+
+        <div id="preview"></div>
+
+
+        <textarea placeholder="Write a caption..." class="caption-box"></textarea>
+        <div class="tag-input-container">
+            <input type="text" id="tagInput" class="tag-box" placeholder="Add tag...">
+            <button id="addTagBtn" class="tag-add-btn">+</button>
+        </div>
+
+        <div id="tagList" class="tag-list"></div>
+
+        <div class="dropdown">
+            <button class="dropdown-btn">Categories <i class="ri-arrow-down-s-line"></i></button>
+
+            <div class="dropdown-content">
+                <a href="#">Trending</a>
+                <a href="#">School</a>
+                <a href="#">The 90's</a>
+
+            </div>
+        </div>
+
+        <button class="btn-post">Post</button>
+        <span class="closeModal">&times;</span>
+    </div>
+</div>
+
 </body>
 
 </html>

@@ -39,6 +39,8 @@ CREATE TABLE users (
     is_active BOOLEAN DEFAULT TRUE
 );
 
+SELECT * from users
+
 --kategori meme misal 'kucing', 'politik', 'absurb', dll
 CREATE TABLE categories (
     id SERIAL PRIMARY KEY, 

@@ -12,6 +12,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class User {
 
+  private int id;
+
   @NotNull
   @Size(min = 4, max = 50, message = "username must between 4-50 words")
   private String username;
@@ -21,20 +23,18 @@ public class User {
   private String email;
 
   @NotNull
-  @Size(min = 8, max = 255)
+  @Size(min = 8, max = 32)
   private String password;
 
   @NotNull
   @Size(min = 8, max = 32)
   private String confirmPassword;
 
-  @NotNull
-  private String role;
+  private String role = "MEMBER";
 
   @NotNull
   @Size(max = 100)
   private String full_name;
 
-  @NotNull
-  private boolean is_active;
+  private boolean is_active = true;
 }
