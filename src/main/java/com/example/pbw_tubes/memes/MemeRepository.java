@@ -3,38 +3,50 @@ package com.example.pbw_tubes.memes;
 import java.util.List;
 import java.util.Optional;
 
+import com.example.pbw_tubes.dto.MemeDto;
+
 public interface MemeRepository {
-  List<Meme> findAll();
 
-  Optional<Meme> findById(Integer id);
+    Meme save(Meme meme);
 
-  Meme save(Meme meme);
+    Optional<Meme> findById(Integer id);
 
   int delete(Integer id);
 
-  List<Meme> findTop10Trending();
+    List<MemeDto> findAllForFeed(Integer currentUserId);
+    
+    List<MemeDto> findAllForFeed(Integer currentUserId, String category);
+    
+    List<MemeDto> findTrending(Integer currentUserId);
 
-  List<Meme> findByUserId(Integer userId);
+    List<MemeDto> findRandom(Integer currentUserId, int limit);
 
-  List<Meme> searchByTitle(String keyword);
+    List<MemeDto> searchByTitle(String keyword, Integer currentUserId);
 
-  List<Meme> searchByTitleOrderByUpvote(String keyword);
+    List<MemeDto> searchByTitleOrderByUpvote(String keyword, Integer currentUserId);
 
-  List<Meme> findByCategoryId(Integer categoryId);
+    MemeDto findDetailById(Integer memeId, Integer currentUserId);
 
-  List<Meme> findByCategoryIdOrderByUpvote(Integer categoryId);
+    List<MemeDto> findSavedMemesByUserId(Integer userId);
 
-  List<Meme> findByTagId(Integer tagId);
+    void saveMeme(Integer userId, Integer memeId);
 
-  List<Meme> findByTagIdOrderByUpvote(Integer tagId);
+    void unsaveMeme(Integer userId, Integer memeId);
+
+    boolean isSaved(Integer userId, Integer memeId);
+
+    boolean toggleUpvote(Integer userId, Integer memeId);
+
+    boolean hasUserVoted(Integer userId, Integer memeId);
 
   void updateLockStatus(Integer memeId, boolean isLocked);
 
-  void saveMeme(Integer userId, Integer memeId);
+    List<Meme> findByUserId(Integer userId);
 
-  void unsaveMeme(Integer userId, Integer memeId);
+    List<MemeDto> findByCategoryId(Integer categoryId, Integer currentUserId);
 
-  List<Meme> findSavedMemesByUserId(Integer userId);
+    List<MemeDto> findByCategoryIdOrderByUpvote(Integer categoryId, Integer currentUserId);
 
-  boolean isSaved(Integer userId, Integer memeId);
+    List<MemeDto> findByTagId(Integer tagId, Integer currentUserId);
+    List<MemeDto> findByTagIdOrderByUpvote(Integer tagId, Integer currentUserId);
 }

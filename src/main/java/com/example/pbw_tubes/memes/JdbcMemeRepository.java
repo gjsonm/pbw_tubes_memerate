@@ -6,12 +6,16 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.example.pbw_tubes.dto.MemeDto;
 
 import java.sql.PreparedStatement;
-import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Arrays;
 import java.util.Optional;
 
 @Repository
@@ -62,31 +66,120 @@ public class JdbcMemeRepository implements MemeRepository {
         return meme;
     };
 
+    private final RowMapper<MemeDto> memeDtoMapper = (rs, rowNum) -> {
+        MemeDto dto = new MemeDto();
+        dto.setId(rs.getInt("id"));
+        dto.setUserId(rs.getInt("user_id"));
+        dto.setTitle(rs.getString("title"));
+        dto.setCaption(rs.getString("caption"));
+        dto.setFileUrl(rs.getString("file_url"));
+
+        // ubah dari string di db ke enum di java
+        String mediaTypeStr = rs.getString("media_type");
+        if (mediaTypeStr != null)
+            dto.setMediaType(Meme.MediaType.valueOf(mediaTypeStr));
+
+        dto.setUpvoteCount(rs.getInt("upvote_count"));
+        dto.setCommentCount(rs.getInt("comment_count"));
+
+        Timestamp createdAt = rs.getTimestamp("created_at");
+        if (createdAt != null)
+            dto.setCreatedAt(createdAt.toLocalDateTime());
+
+        // status meme udah pernah di like / di save dari user ga
+        dto.setLikedByCurrentUser(rs.getBoolean("is_liked"));
+        dto.setSavedByCurrentUser(rs.getBoolean("is_saved"));
+
+        // siapa yang upload
+        dto.setUsername(rs.getString("username"));
+        dto.setUserProfilePic("/assets/PP.jpg");
+
+        // category dari meme
+        dto.setCategoryName(rs.getString("category_name"));
+
+        // mengambil string tag
+        String tagsStr = rs.getString("tags_agg");
+        if (tagsStr != null && !tagsStr.isEmpty()) {
+            dto.setTags(Arrays.asList(tagsStr.split(",")));
+        } else {
+            dto.setTags(new ArrayList<>());
+        }
+
+        return dto;
+    };
+
+    // query yang udah di join biar tar user req api sekali aja udah jebret semua
+    // data ada, ini juga jadi base lain buat query lainnya biar sama
+    private String getBaseDtoQuery() {
+        return """
+                    SELECT m.*, u.username, c.name AS category_name,
+                        (SELECT COUNT(*) > 0 FROM votes v WHERE v.meme_id = m.id AND v.user_id = ?) AS is_liked,
+                        (SELECT COUNT(*) > 0 FROM saved_memes s WHERE s.meme_id = m.id AND s.user_id = ?) AS is_saved,
+                        (
+                            SELECT STRING_AGG(t.name, ',')
+                            FROM tags t
+                            JOIN meme_tags mt ON t.id = mt.tag_id
+                            WHERE mt.meme_id = m.id
+                        ) AS tags_agg
+                    FROM memes m
+                    JOIN users u ON m.user_id = u.id
+                    LEFT JOIN categories c ON m.category_id = c.id
+                    WHERE m.is_active = TRUE
+                """;
+    }
+
+    // ini find memenya bedasarkan tanggalnya
     @Override
-    public List<Meme> findAll() {
-        String sql = "SELECT * FROM memes WHERE is_active = TRUE ORDER BY created_at DESC";
-        return jdbcTemplate.query(sql, memeRowMapper);
+    public List<MemeDto> findAllForFeed(Integer currentUserId) {
+        String sql = getBaseDtoQuery() + " ORDER BY m.created_at DESC";
+        return jdbcTemplate.query(sql, memeDtoMapper, currentUserId, currentUserId);
+    }
+
+    public List<MemeDto> findAllForFeed(Integer currentUserId, String categoryName) {
+        String sql = getBaseDtoQuery();
+        if (categoryName != null && !categoryName.isEmpty() && !categoryName.equalsIgnoreCase("All")) {
+            sql += " AND c.name = ? ORDER BY m.created_at DESC";
+            return jdbcTemplate.query(sql, memeDtoMapper, currentUserId, currentUserId, categoryName);
+        }
+        sql += " ORDER BY m.created_at DESC";
+        return jdbcTemplate.query(sql, memeDtoMapper, currentUserId, currentUserId);
+    }
+
+    @Override
+    public List<MemeDto> findTrending(Integer currentUserId) {
+        String sql = getBaseDtoQuery() + " ORDER BY m.upvote_count DESC LIMIT 10";
+        return jdbcTemplate.query(sql, memeDtoMapper, currentUserId, currentUserId);
+    }
+
+    @Override
+    public List<MemeDto> findRandom(Integer currentUserId, int limit) {
+        String sql = getBaseDtoQuery() + " ORDER BY RANDOM() LIMIT ?";
+        return jdbcTemplate.query(sql, memeDtoMapper, currentUserId, currentUserId, limit);
     }
 
     @Override
     public Optional<Meme> findById(Integer id) {
-        String sql = "SELECT * FROM memes WHERE id = ? AND is_active = TRUE";
         try {
-            Meme meme = jdbcTemplate.queryForObject(sql, memeRowMapper, id);
-            return Optional.ofNullable(meme);
+            String sql = "SELECT * FROM memes WHERE id = ? AND is_active = TRUE";
+            return Optional.ofNullable(jdbcTemplate.queryForObject(sql, memeRowMapper, id));
         } catch (Exception e) {
             return Optional.empty();
         }
     }
 
+    @Override
+    public MemeDto findDetailById(Integer memeId, Integer currentUserId) {
+        String sql = getBaseDtoQuery() + " AND m.id = ?";
+        return jdbcTemplate.queryForObject(sql, memeDtoMapper, currentUserId, currentUserId, memeId);
+    }
+
     // kalo blom ada id insert ke db kalo ada update aja
     @Override
     public Meme save(Meme meme) {
-        if (meme.getId() == null) {
+        if (meme.getId() == null)
             return insert(meme);
-        } else {
+        else
             return update(meme);
-        }
     }
 
     private Meme insert(Meme meme) {
@@ -139,26 +232,14 @@ public class JdbcMemeRepository implements MemeRepository {
     // cuma buat update metadata meme (judul/caption/category), update file dll
     private Meme update(Meme meme) {
         String sql = "UPDATE memes SET category_id=?, title=?, caption=?, is_locked=?, updated_at=CURRENT_TIMESTAMP WHERE id=?";
-        jdbcTemplate.update(sql,
-                meme.getCategoryId(),
-                meme.getTitle(),
-                meme.getCaption(),
-                meme.isLocked(),
+        jdbcTemplate.update(sql, meme.getCategoryId(), meme.getTitle(), meme.getCaption(), meme.isLocked(),
                 meme.getId());
         return meme;
     }
 
     @Override
     public int delete(Integer id) {
-        // soft delete, masih simpen data
-        String sql = "UPDATE memes SET is_active = FALSE WHERE id = ?";
-        return jdbcTemplate.update(sql, id);
-    }
-
-    @Override
-    public List<Meme> findTop10Trending() {
-        String sql = "SELECT * FROM memes WHERE is_active = TRUE ORDER BY upvote_count DESC LIMIT 10";
-        return jdbcTemplate.query(sql, memeRowMapper);
+        return jdbcTemplate.update("UPDATE memes SET is_active = FALSE WHERE id = ?", id);
     }
 
     @Override
@@ -169,45 +250,48 @@ public class JdbcMemeRepository implements MemeRepository {
 
     // buat search bar
     @Override
-    public List<Meme> searchByTitle(String keyword) {
-        String sql = "SELECT * FROM memes WHERE LOWER(title) LIKE LOWER(?) AND is_active = TRUE ORDER BY created_at DESC";
-        String searchPattern = "%" + keyword + "%";
-        return jdbcTemplate.query(sql, memeRowMapper, searchPattern);
+    public List<MemeDto> searchByTitle(String keyword, Integer currentUserId) {
+        String sql = getBaseDtoQuery() + " AND LOWER(m.title) LIKE LOWER(?) ORDER BY m.created_at DESC";
+        return jdbcTemplate.query(sql, memeDtoMapper, currentUserId, currentUserId, "%" + keyword + "%");
     }
 
     // search bar by upvote
     @Override
-    public List<Meme> searchByTitleOrderByUpvote(String keyword) {
-        String sql = "SELECT * FROM memes WHERE LOWER(title) LIKE LOWER(?) AND is_active = TRUE ORDER BY upvote_count DESC";
-        String searchPattern = "%" + keyword + "%";
-        return jdbcTemplate.query(sql, memeRowMapper, searchPattern);
+    public List<MemeDto> searchByTitleOrderByUpvote(String keyword, Integer currentUserId) {
+        String sql = getBaseDtoQuery() + " AND LOWER(m.title) LIKE LOWER(?) ORDER BY m.upvote_count DESC";
+        return jdbcTemplate.query(sql, memeDtoMapper, currentUserId, currentUserId, "%" + keyword + "%");
     }
 
     // buat cari bedasarkan kategori sorted by date
     @Override
-    public List<Meme> findByCategoryId(Integer categoryId) {
-        String sql = "SELECT * FROM memes WHERE category_id = ? AND is_active = TRUE ORDER BY created_at DESC";
-        return jdbcTemplate.query(sql, memeRowMapper, categoryId);
+    public List<MemeDto> findByCategoryId(Integer categoryId, Integer currentUserId) {
+        String sql = getBaseDtoQuery() + " AND m.category_id = ? ORDER BY m.created_at DESC";
+        return jdbcTemplate.query(sql, memeDtoMapper, currentUserId, currentUserId, categoryId);
     }
 
     // cari bedasarkan kategori sorted by upvote
-    public List<Meme> findByCategoryIdOrderByUpvote(Integer categoryId) {
-        String sql = "SELECT * FROM memes WHERE category_id = ? AND is_active = TRUE ORDER BY upvote_count DESC";
-        return jdbcTemplate.query(sql, memeRowMapper, categoryId);
+    @Override
+    public List<MemeDto> findByCategoryIdOrderByUpvote(Integer categoryId, Integer currentUserId) {
+        String sql = getBaseDtoQuery() + " AND m.category_id = ? ORDER BY m.upvote_count DESC";
+        return jdbcTemplate.query(sql, memeDtoMapper, currentUserId, currentUserId, categoryId);
     }
 
     // buat cari bedasarkan tag
     @Override
-    public List<Meme> findByTagId(Integer tagId) {
-        String sql = "SELECT m.* FROM memes m JOIN meme_tags mt ON m.id = mt.meme_id WHERE mt.tag_id = ? AND m.is_active = TRUE ORDER BY m.created_at DESC";
-        return jdbcTemplate.query(sql, memeRowMapper, tagId);
+    public List<MemeDto> findByTagId(Integer tagId, Integer currentUserId) {
+        // pake subquery EXISTS biar ga usah join manual (biar ga susah lagi query bisa
+        // resused base dto query)
+        String sql = getBaseDtoQuery()
+                + " AND EXISTS (SELECT 1 FROM meme_tags mt WHERE mt.meme_id = m.id AND mt.tag_id = ?) ORDER BY m.created_at DESC";
+        return jdbcTemplate.query(sql, memeDtoMapper, currentUserId, currentUserId, tagId);
     }
 
     // cari bedasarkan id tp by upvote
     @Override
-    public List<Meme> findByTagIdOrderByUpvote(Integer tagId) {
-        String sql = "SELECT m.* FROM memes m JOIN meme_tags mt ON m.id = mt.meme_id WHERE mt.tag_id = ? AND m.is_active = TRUE ORDER BY m.upvote_count DESC";
-        return jdbcTemplate.query(sql, memeRowMapper, tagId);
+    public List<MemeDto> findByTagIdOrderByUpvote(Integer tagId, Integer currentUserId) {
+        String sql = getBaseDtoQuery()
+                + " AND EXISTS (SELECT 1 FROM meme_tags mt WHERE mt.meme_id = m.id AND mt.tag_id = ?) ORDER BY m.upvote_count DESC";
+        return jdbcTemplate.query(sql, memeDtoMapper, currentUserId, currentUserId, tagId);
     }
 
     // untuk lock kolom komentar oleh admint, gabisa komen lagi
@@ -217,38 +301,70 @@ public class JdbcMemeRepository implements MemeRepository {
         jdbcTemplate.update(sql, isLocked, memeId);
     }
 
-    //buat ngesaved /bookmark lah mirip di ig sama tiktok
+    // buat ngesaved /bookmark lah mirip di ig sama tiktok
     @Override
     public void saveMeme(Integer userId, Integer memeId) {
-        // ON CONFLICT DO NOTHING tuh biar kalo user save 2x ga error 
-        String sql = "INSERT INTO saved_memes (user_id, meme_id) VALUES (?, ?) ON CONFLICT DO NOTHING";
-        jdbcTemplate.update(sql, userId, memeId);
+        jdbcTemplate.update("INSERT INTO saved_memes (user_id, meme_id) VALUES (?, ?) ON CONFLICT DO NOTHING", userId,
+                memeId);
     }
 
-    //hard delete aja soalnya primary keynya composite, ga perlu soft delete 
-    @Override 
-    public void unsaveMeme(Integer userId, Integer memeId) {
-        String sql = "DELETE FROM saved_memes WHERE user_id = ? AND meme_id = ?";
-        jdbcTemplate.update(sql, userId, memeId);
-    }
-
-    //ambil meme buat fetching kalo cari profile trus saved
+    // hard delete aja soalnya primary keynya composite, ga perlu soft delete
     @Override
-    public List<Meme> findSavedMemesByUserId(Integer userId) {
+    public void unsaveMeme(Integer userId, Integer memeId) {
+        jdbcTemplate.update("DELETE FROM saved_memes WHERE user_id = ? AND meme_id = ?", userId, memeId);
+    }
+
+    // ambil meme buat fetching kalo cari profile trus saved
+    @Override
+    public List<MemeDto> findSavedMemesByUserId(Integer userId) {
+        // Reuse DTO Mapper & Query, but modify WHERE clause
         String sql = """
-                    SELECT m.* FROM memes m
+                    SELECT m.*, u.username, c.name AS category_name,
+                        TRUE AS is_saved, -- Karena di halaman saved, pasti saved=true
+                        (SELECT COUNT(*) > 0 FROM votes v WHERE v.meme_id = m.id AND v.user_id = ?) AS is_liked,
+                        (SELECT STRING_AGG(t.name, ',') FROM tags t JOIN meme_tags mt ON t.id = mt.tag_id WHERE mt.meme_id = m.id) AS tags_agg
+                    FROM memes m
                     JOIN saved_memes sm ON m.id = sm.meme_id
+                    JOIN users u ON m.user_id = u.id
+                    LEFT JOIN categories c ON m.category_id = c.id
                     WHERE sm.user_id = ? AND m.is_active = TRUE
                     ORDER BY sm.created_at DESC
                 """;
-        return jdbcTemplate.query(sql, memeRowMapper, userId);
+        return jdbcTemplate.query(sql, memeDtoMapper, userId, userId);
     }
 
-    //buat di frontend nampilih logo "bookmark" nyala ato mati 
+    // buat di frontend nampilih logo "bookmark" nyala ato mati
     @Override
     public boolean isSaved(Integer userId, Integer memeId) {
-        String sql = "SELECT COUNT(*) FROM saved_memes WHERE user_id = ? AND meme_id = ?";
-        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, userId, memeId);
+        Integer count = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM saved_memes WHERE user_id = ? AND meme_id = ?", Integer.class, userId, memeId);
         return count != null && count > 0;
     }
+
+    @Override
+    @Transactional
+    public boolean toggleUpvote(Integer userId, Integer memeId) {
+        if (hasUserVoted(userId, memeId)) {
+            // kalo udah pernah upvote meme hapus
+            jdbcTemplate.update("DELETE FROM votes WHERE user_id = ? AND meme_id = ?", userId, memeId);
+            // kurangin jumlah upvote di tabel memes
+            jdbcTemplate.update("UPDATE memes SET upvote_count = upvote_count - 1 WHERE id = ?", memeId);
+            return false; // false = statusnya unliked
+        } else {
+            // vote values nya 1 artinya upvote bukan downvote
+            jdbcTemplate.update("INSERT INTO votes (user_id, meme_id, vote_value) VALUES (?, ?, 1)", userId, memeId);
+            // tambahin jumlah upvote di table meme
+            jdbcTemplate.update("UPDATE memes SET upvote_count = upvote_count + 1 WHERE id = ?", memeId);
+            // true = statusnya liked
+            return true;
+        }
+    }
+
+    @Override
+    public boolean hasUserVoted(Integer userId, Integer memeId) {
+        Integer count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM votes WHERE user_id = ? AND meme_id = ?",
+                Integer.class, userId, memeId);
+        return count != null && count > 0;
+    }
+
 }

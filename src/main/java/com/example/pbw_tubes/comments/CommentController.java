@@ -6,10 +6,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import com.example.pbw_tubes.dto.CommentDto;
 
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/comments")
@@ -17,46 +17,46 @@ public class CommentController {
     @Autowired
     private CommentService commentService;
 
-    @GetMapping
-    public String index() {
-        return new String("Halo, dari ini Comments");
-    }
-    
-
     // tampilin komen yg diurutkan bedasarkan waktu komen, yang paling lama di
     // paling bawah
     @GetMapping("/meme/{memeId}")
-    public List<Comment> getCommentsByMeme(@PathVariable Integer memeId) {
-        return commentService.getCommentsByMeme(memeId);
+    public List<CommentDto> getComments(
+            @PathVariable Integer memeId,
+            @RequestParam(defaultValue = "0") Integer userId) {
+        return commentService.getComments(memeId, userId);
     }
 
     // tampilin komen yg diurutkan bedasarkan top upvotes komen tsb
     @GetMapping("/meme/{memeId}/top")
-    public List<Comment> getTopCommentsByMeme(@PathVariable Integer memeId) {
-        return commentService.getTopCommentsByMeme(memeId);
+    public List<CommentDto> getTopComments(
+            @PathVariable Integer memeId,
+            @RequestParam(defaultValue = "0") Integer userId) {
+        return commentService.getTopCommentsByMeme(memeId, userId);
     }
 
     // buat add add komen
     @PostMapping(consumes = { "multipart/form-data" })
-    public Comment addComment(
-            @RequestParam("userId") Integer userId,
-            @RequestParam("memeId") Integer memeId,
-            @RequestParam(value = "content", required = false) String content,
-            @RequestParam(value = "file", required = false) MultipartFile file) {
-        // logika naroh file ada di services
-        return commentService.addComment(userId, memeId, content, file);
+    public ResponseEntity<?> addComment(
+            @RequestParam Integer userId,
+            @RequestParam Integer memeId,
+            @RequestParam(required = false) String content,
+            @RequestParam(required = false) MultipartFile file) {
+        try {
+            // logika naroh file ada di services
+            Comment saved = commentService.addComment(userId, memeId, content, file);
+            return ResponseEntity.ok(saved);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body(e.getMessage());
+        }
     }
 
     @PostMapping("/{id}/upvote")
-    public String upvoteComment(@PathVariable Integer id, @RequestParam Integer userId) {
-        // kalo udah pernah upvote komen sebelumnya maka gabisa upvote lagi (diatur di
-        // service)
-        boolean success = commentService.upvoteComment(userId, id);
-        if (success) {
-            return "Upvoted successfully";
-        } else {
-            return "Gagal: Anda sudah like komentar ini.";
-        }
+    public ResponseEntity<?> toggleUpvote(@PathVariable Integer id, @RequestParam Integer userId) {
+        // kalo udah pernah upvote maka tar unvote
+        boolean isLiked = commentService.toggleUpvote(userId, id);
+        return ResponseEntity.ok(Map.of("success", true, "liked", isLiked));
     }
 
     // buat bantu front end liatin apakah user pernah upvote komen apa blm
@@ -69,9 +69,8 @@ public class CommentController {
     @DeleteMapping("/{id}")
     public String deleteComment(
             @PathVariable Integer id,
-            @RequestParam Integer requesterId, //user yg sedang login dan mengajukan untuk hapus komen 
-            @RequestParam String role) {  //role : admin/user biasa
-
+            @RequestParam Integer requesterId, // user yg sedang login dan mengajukan untuk hapus komen
+            @RequestParam(defaultValue = "MEMBER") String role) { // role : admin/user biasa
         try {
             return commentService.deleteComment(id, requesterId, role);
         } catch (RuntimeException e) {
