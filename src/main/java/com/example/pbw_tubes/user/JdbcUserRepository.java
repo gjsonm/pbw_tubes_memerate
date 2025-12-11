@@ -57,7 +57,7 @@ public class JdbcUserRepository implements UserRepository {
   }
 
   public Optional<User> getUserByEmail(String email) {
-    String sql = "SELECT * FROM users WHERE email = ?";
+    String sql = "SELECT * FROM users WHERE email = ? AND is_active = TRUE";
     List<User> results = jdbcTemplate.query(sql, this::mapRowToUser, email);
     return results.size() == 0 ? Optional.empty() : Optional.of(results.get(0));
   }
@@ -66,6 +66,7 @@ public class JdbcUserRepository implements UserRepository {
   // dipakenya di yang atas itu kyk jdbcTemplate.query (sql, this::)
   public User mapRowToUser(ResultSet resultSet, int rowNum) throws SQLException {
     return new User(
+        resultSet.getInt("id"),
         resultSet.getString("username"),
         resultSet.getString("email"),
         resultSet.getString("password_hash"),

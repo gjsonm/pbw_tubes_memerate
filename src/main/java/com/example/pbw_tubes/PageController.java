@@ -1,65 +1,69 @@
 package com.example.pbw_tubes;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import com.example.pbw_tubes.aspect.RequiredRole;
+import com.example.pbw_tubes.memes.MemeService;
+
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class PageController {
 
+  @Autowired
+  MemeService memeService;
+
   @RequiredRole("*")
   @GetMapping({ "/", "" })
   public String index() {
-    return "redirect:/homepage";
-  }
-
-  @RequiredRole("*")
-  @GetMapping({ "/homepage" })
-  public String homepage() {
-    return "/home/homepage";
+    return "/home/Homepage";
   }
 
   @RequiredRole("*")
   @GetMapping({ "/explore" })
   public String explore() {
-    return "/explore";
+    return "Explore";
   }
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/profile")
-  public String profile() {
-    return "profile";
+  public String profile(Model model, HttpSession session) {
+    model.addAttribute("username", session.getAttribute("username"));
+    model.addAttribute("post_count", memeService.getMemeForUser((int) session.getAttribute("id")).size());
+    return "Profile";
   }
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/setting")
   public String setting() {
-    return "settings";
+    return "Settings";
   }
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/leaderboard")
   public String leaderboard() {
-    return "leaderboard";
+    return "Leaderboard";
   }
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/notifikasi")
   public String notifikasi() {
-    return "notifikasi";
+    return "Notifikasi";
   }
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/create")
   public String create() {
-    return "create";
+    return "Create";
   }
 
   @RequiredRole("MODERATOR")
   @GetMapping("/report")
   public String report() {
-    return "report";
+    return "ReportAdmin";
   }
 
   @RequiredRole("MODERATOR")

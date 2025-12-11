@@ -1,5 +1,6 @@
 package com.example.pbw_tubes.memes;
 
+import com.example.pbw_tubes.dto.MemeDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -16,12 +17,11 @@ public class MemeService {
 
     @Autowired
     private MemeRepository memeRepository;
-
+    
     // path untuk nyimpen meme(relative ke project ini)
-    private Path fileStorageLocation;
+    private final Path fileStorageLocation;
 
     public MemeService() {
-
         // kalo blm ada folder /uploads/meme buat, kalo udah ada lanjoot aja
         this.fileStorageLocation = Paths.get("src/main/resources/static/uploads/memes")
                 .toAbsolutePath().normalize();
@@ -32,103 +32,99 @@ public class MemeService {
         }
     }
 
-    public List<Meme> getAllMemes() {
-        return memeRepository.findAll();
+
+    // ambil Feed (Bisa filter category)
+    public List<MemeDto> getFeed(Integer currentUserId, String category) {
+        return memeRepository.findAllForFeed(currentUserId, category);
     }
 
-    public List<Meme> getTrendingMemes() {
-        return memeRepository.findTop10Trending();
+    public List<MemeDto> getTrending(Integer currentUserId) {
+        return memeRepository.findTrending(currentUserId);
+    }
+    
+    public List<MemeDto> getRandom(Integer currentUserId, int limit) {
+        return memeRepository.findRandom(currentUserId, limit);
     }
 
-    public Meme getMemeById(Integer id) {
-        return memeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Meme tidak ditemukan dengan ID: " + id));
+    public MemeDto getMemeDetail(Integer memeId, Integer currentUserId) {
+        return memeRepository.findDetailById(memeId, currentUserId);
     }
+
+    public List<MemeDto> searchMemes(String keyword, Integer currentUserId) {
+        // Jika keyword kosong, kembalikan kosong atau semua (tergantung kebutuhan)
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return List.of();
+        }
+        return memeRepository.searchByTitle(keyword, currentUserId);
+    }
+    
+    public List<MemeDto> getSavedMemes(Integer currentUserId) {
+        return memeRepository.findSavedMemesByUserId(currentUserId);
+    }
+
 
     public Meme uploadMeme(String title, String caption, Integer userId, MultipartFile file) {
-        if (file.isEmpty()) {
-            throw new RuntimeException("Gagal: File tidak boleh kosong.");
-        }
-
+        if (file.isEmpty()) throw new RuntimeException("Gagal: File tidak boleh kosong.");
+        
         try {
             // file.getOriginFilename untuk ambil nama aseli file
             // object.requireNonNull( ) untuk memastikan namanya ga kosong / null, kalo null
             // return null pointer exception
             // StringUtils.cleanPath = buat keamanan, ngehapus .. dan / biar ga bisa ngacak
             // ngacak server
-            String originalFileName = StringUtils.cleanPath(Objects.requireNonNull(file.getOriginalFilename()));
-            // dapetin extension file dari nama file
-            String fileExtension = "";
-            int i = originalFileName.lastIndexOf('.');
-            if (i > 0) {
-                fileExtension = originalFileName.substring(i); // misal .jpg
-            }
-            // ganti nama file jadi nama unique biar ga duplikat namanya / overwrite pas
-            // orang upload dgn nama sama
-            String uniqueFileName = UUID.randomUUID().toString() + fileExtension;
-
-            // simpen meme di folder server
-
+            String fileName = UUID.randomUUID() + "_" + StringUtils.cleanPath(Objects.requireNonNull(file.getOriginalFilename()));
             // nentuin file path tujuan (relative soalnya fileStorageLocationnya juga
             // relative )
-            Path targetLocation = this.fileStorageLocation.resolve(uniqueFileName);
+            Path targetLocation = this.fileStorageLocation.resolve(fileName);
             // copy dari input stream ke target lokasi dan replace yang udah pernah ada
             // (tapi ya keknya ga mungkin soalnya ada UUID yg buat nama unik)
             Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
 
             // ngambil tipe mime (yang juga dipake di backend, db, dan frontend)
-            String contentType = file.getContentType();
-            // pilih enum media type (GIF, IMG, ato VIDEO) pake method helper
-            Meme.MediaType mediaType = determineMediaType(contentType);
-
+            // 2. Buat Entity Meme
             Meme meme = new Meme();
             meme.setTitle(title);
             meme.setCaption(caption);
             meme.setUserId(userId);
-
+            
             // TODO : PASTIIN RESOURCE HANDLER DI KONFIGURASI BIAR BISA DIAKSES BROWSER
             // save dulu path di server (lokal) dan URL publik(di object)
             meme.setFilePath(targetLocation.toString());
-            meme.setFileUrl("/uploads/memes/" + uniqueFileName);
-
-            meme.setMediaType(mediaType);
-            meme.setContentType(contentType);
+            meme.setFileUrl("/uploads/memes/" + fileName);
+            meme.setContentType(file.getContentType());
             meme.setFileSize(file.getSize());
+            
+            // pilih enum media type (GIF, IMG, ato VIDEO) pake method helper
+            String mime = file.getContentType();
+            if (mime != null && mime.startsWith("image/gif")) {
+                meme.setMediaType(Meme.MediaType.GIF);
+            } else if (mime != null && mime.startsWith("video/")) {
+                meme.setMediaType(Meme.MediaType.VIDEO);
+            } else {
+                meme.setMediaType(Meme.MediaType.IMAGE); // jaga jaga kalo masih ada yg lolos set aja ke image
+            }
+
             meme.setLocked(false);
+            meme.setActive(true);
 
             return memeRepository.save(meme);
 
         } catch (IOException ex) {
-            throw new RuntimeException("Gagal menyimpan file " + title, ex);
+            throw new RuntimeException("Gagal upload file", ex);
         }
     }
 
     public void deleteMeme(Integer id) {
-        memeRepository.delete(id);
+        memeRepository.delete(id); // Soft delete
     }
 
-    // method helper buat nentuin enum
-    private Meme.MediaType determineMediaType(String mimeType) {
-        // defaultnya diset image aja biar ga eror
-        if (mimeType == null)
-            return Meme.MediaType.IMAGE;
 
-        if (mimeType.startsWith("image/gif")) {
-            return Meme.MediaType.GIF;
-        } else if (mimeType.startsWith("video/")) {
-            return Meme.MediaType.VIDEO;
-        } else if (mimeType.startsWith("image/")) {
-            return Meme.MediaType.IMAGE;
-        }
-        return Meme.MediaType.IMAGE; // jaga jaga kalo masih ada yg lolos set aja ke image
+    public boolean toggleUpvote(Integer userId, Integer memeId) {
+        return memeRepository.toggleUpvote(userId, memeId);
     }
-
-    public List<Meme> searchMemes(String keyword) {
-        // Jika keyword kosong, kembalikan kosong atau semua (tergantung kebutuhan)
-        if (keyword == null || keyword.trim().isEmpty()) {
-            return List.of();
-        }
-        return memeRepository.searchByTitle(keyword);
+    
+    public boolean hasUserVoted(Integer userId, Integer memeId) {
+        return memeRepository.hasUserVoted(userId, memeId);
     }
 
     public void toggleSaveMeme(Integer userId, Integer memeId) {
@@ -139,11 +135,11 @@ public class MemeService {
         }
     }
 
-    public List<Meme> getSavedMemes(Integer userId) {
-        return memeRepository.findSavedMemesByUserId(userId);
-    }
-
     public boolean isMemeSaved(Integer userId, Integer memeId) {
         return memeRepository.isSaved(userId, memeId);
+    }
+
+    public List<Meme> getMemeForUser(Integer userId) {
+        return memeRepository.findByUserId(userId);
     }
 }
