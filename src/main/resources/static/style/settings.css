@@ -127,3 +127,197 @@
 .btn-delete:hover {
     background: #c64e4e;
 }
+
+/* ===== POPUP MODAL ===== */
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .45);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
+
+/*  CUSTOM SCROLLBAR*/
+.modal-content::-webkit-scrollbar {
+    width: 0.8vh;
+}
+
+.modal-content::-webkit-scrollbar-thumb {
+    background: var(--text-primary);
+    border-radius: 5vh;
+}
+
+.modal-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.6);
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    width: 32vw;
+    max-height: 90vh;
+    background: var(--bg-card);
+    border-radius: 2vh;
+    padding: 3vh;
+    position: relative;
+    box-shadow: 0 7px 25px rgba(0, 0, 0, .2);
+    animation: fadeIn .3s ease;
+    z-index: 1000;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.modal-content h2 {
+    text-align: center;
+    margin-bottom: 2vh;
+    font-weight: 700;
+}
+
+/* Upload box */
+.upload-box {
+    width: 100%;
+    height: 20vh;
+    background: var(--bg-body);
+    border: 0.25vh dashed #bbb;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border-radius: 2vh;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.upload-box:hover {
+    border-color: var(--text-primary);
+}
+
+.upload-box i {
+    font-size: 6vh;
+    margin-bottom: 1vh;
+    opacity: .8;
+}
+
+.caption-box {
+    width: 100%;
+    margin-top: 2vh;
+    padding: 1.5vh;
+    border-radius: 1.5vh;
+    border: 0.2vh solid #ccc;
+    height: 15vh;
+    background: var(--bg-body);
+}
+
+.tag-box {
+    width: 100%;
+    padding: 1.5vh;
+    border-radius: 1.5vh;
+    border: 0.2vh solid #ccc;
+    height: 5.5vh;
+    background: var(--bg-body);
+}
+
+/* Tag input container */
+.tag-input-container {
+    display: flex;
+    gap: 1vw;
+    margin-top: 2vh;
+    align-items: center;
+}
+
+#tagInput {
+    flex: 1;
+}
+
+/* ADD TAG BUTTON */
+.tag-add-btn {
+    padding: 0 2vw;
+    background: var(--text-primary);
+    color: white;
+    border: none;
+    border-radius: 1vh;
+    font-weight: 700;
+    cursor: pointer;
+    height: 5.5vh;
+}
+
+.tag-add-btn:hover {
+    opacity: .9;
+}
+
+.tag-list {
+    margin-top: 1.2vh;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1vw;
+}
+
+/* tag style */
+.tag-item {
+    background: var(--text-primary);
+    color: white;
+    padding: 1vh 1.4vh;
+    border-radius: 1vh;
+    display: flex;
+    align-items: center;
+    gap: 1vh;
+    font-size: 0.85rem;
+}
+
+.tag-item i {
+    cursor: pointer;
+    font-size: 1rem;
+    opacity: .8;
+}
+
+.tag-item i:hover {
+    opacity: 1;
+}
+
+/* POST BUTTON */
+.btn-post {
+    width: 100%;
+    background: var(--text-primary);
+    color: white;
+    padding: 2vh;
+    border-radius: 1.5vh;
+    font-size: 1rem;
+    margin-top: 2.5vh;
+    cursor: pointer;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.btn-post:hover {
+    opacity: .9;
+}
+
+/* PREVIEW */
+#dropArea.dragover {
+    border-color: var(--text-primary);
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+#preview img, #preview video {
+    width: 100%;
+    margin-top: 1vh;
+    border-radius: 1.2vh;
+}
+
+/* Close button */
+.closeModal {
+    position: absolute;
+    right: 2vh;
+    top: 2vh;
+    font-size: 4vh;
+    cursor: pointer;
+    opacity: .7;
+}
+
+.closeModal:hover {
+    opacity: 1;
+}
