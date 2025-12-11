@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -34,13 +34,13 @@
     <div class="main-layout">
         <aside class="sidebar-left">
             <ul class="menu-list">
-                <li><a href="#"><i class="ri-home-2-line"></i> Home</a></li>
+                <li><a th:href="@{/}"><i class="ri-home-2-line"></i> Home</a></li>
                 <li><a href="#"><i class="ri-compass-line"></i> Explore</a></li>
-                <li><a href="#"><i class="ri-trophy-line"></i> Leaderboard</a></li>
+                <li><a th:href="@{/leaderboard}"><i class="ri-trophy-line"></i> Leaderboard</a></li>
                 <li><a href="#"><i class="ri-bookmark-line"></i> Saved</a></li>
-                <li><a href="#"><i class="ri-add-large-line"></i> Create</a></li>
-                <li class="active"><a href="#"><i class="ri-user-3-line"></i> Profile</a></li>
-                <!-- nanti add bar buat si settings -->
+                <li><a th:href="@{/create}"><i class="ri-add-large-line"></i> Create</a></li>
+                <li class="active"><a th:href="@{/profile}"><i class="ri-user-3-line"></i> Profile</a></li>
+                <!-- nanti ada di setting -->
             </ul>
         </aside>
 
@@ -113,7 +113,7 @@
                     </div>
                 </div>
 
-                 <div class="meme-card">
+                <div class="meme-card">
                     <div class="card-header">
                         <img src="/assets/PP.jpg" class="mini-avatar">
                         <span>Meme_King</span>
@@ -133,7 +133,8 @@
                         <p>Waiting for the weekend like...</p>
                     </div>
                 </div>
-                 <div class="meme-card">
+
+                <div class="meme-card">
                     <div class="card-header">
                         <img src="/assets/PP.jpg" class="mini-avatar">
                         <span>Meme_King</span>

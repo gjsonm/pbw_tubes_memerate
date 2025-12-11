@@ -1,0 +1,242 @@
+.main-layout {
+    display: grid;
+    grid-template-columns: 250px 1fr 300px;
+    gap: 20px;
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 15px;
+}
+
+.sidebar-left ul {
+    list-style: none;
+    padding: 0;
+}
+
+.sidebar-left li {
+    margin-bottom: 15px;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.sidebar-left a {
+    text-decoration: none;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sidebar-left li.active a {
+    color: #007bff;
+}
+
+.category-chips {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.chip {
+    padding: 8px 16px;
+    border: 1px solid #ddd;
+    background: white;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+.chip.active {
+    background: black;
+    color: white;
+}
+
+.meme-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    /* Responsif */
+    gap: 15px;
+}
+
+.meme-card {
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    background: white;
+}
+
+.meme-card:hover {
+    transform: scale(1.02);
+    transition: 0.2s;
+}
+
+.meme-card img,
+.meme-card video {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    display: block;
+}
+
+
+.meme-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    /* Gelap di belakang */
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(5px);
+}
+
+.close-btn-wrapper {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    color: white;
+    font-size: 2rem;
+    cursor: pointer;
+    z-index: 10000;
+}
+
+.main-container {
+    display: flex;
+    width: 900px;
+    height: 85vh;
+    /* Tinggi fix agar rapi */
+    background: white;
+    border-radius: 4px;
+    /* Siku sedikit rounded ala IG */
+    overflow: hidden;
+}
+
+.meme-container {
+    flex: 1.5;
+    background: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.meme-container img,
+.meme-container video {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.info-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border-left: 1px solid #efefef;
+}
+
+.poster {
+    padding: 15px;
+    border-bottom: 1px solid #efefef;
+}
+
+.user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.user img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+}
+
+.user h3,
+.user h4 {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.caption {
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: #333;
+}
+
+.comments {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 15px;
+}
+
+.comment {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 15px;
+}
+
+.comment .user {
+    margin-bottom: 2px;
+}
+
+.comment p {
+    margin: 0 0 5px 42px;
+    font-size: 0.9rem;
+}
+
+.comment .meta {
+    margin-left: 42px;
+    font-size: 0.75rem;
+    color: grey;
+}
+
+.post-actions {
+    padding: 10px 15px;
+    border-top: 1px solid #efefef;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.actions-left {
+    display: flex;
+    gap: 15px;
+}
+
+.actions-left img {
+    width: 24px;
+    cursor: pointer;
+}
+
+.actions-left span {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.comment-input-area {
+    padding: 10px 15px;
+    border-top: 1px solid #efefef;
+    display: flex;
+    gap: 10px;
+}
+
+.comment-input-area input {
+    flex-grow: 1;
+    border: none;
+    outline: none;
+    font-size: 0.9rem;
+}
+
+.comment-input-area button {
+    background: none;
+    border: none;
+    color: #0095f6;
+    font-weight: 600;
+    cursor: pointer;
+}
