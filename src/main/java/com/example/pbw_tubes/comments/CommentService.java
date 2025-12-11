@@ -96,8 +96,8 @@ public class CommentService {
         return commentRepository.save(comment);
     }
 
-    public boolean upvoteComment(Integer userId, Integer commentId) {
-        return commentRepository.addUpvote(userId, commentId);
+    public boolean toggleUpvoteComment(Integer userId, Integer commentId) {
+        return commentRepository.toggleUpvote(userId, commentId);
     }
 
     public boolean hasUserVoted(Integer userId, Integer commentId) {
@@ -105,14 +105,14 @@ public class CommentService {
     }
 
     public String deleteComment(Integer commentId, Integer requesterId, String requesterRole) {
-        //lihat apakah benar komennya ada di db,panggil repo
+        // lihat apakah benar komennya ada di db,panggil repo
         Comment comment = commentRepository.findById(commentId)
                 .orElseThrow(() -> new RuntimeException("Komentar tidak ditemukan"));
 
         // user hanya bisa hapus komen punya dia sendiri
         boolean isOwner = comment.getUserId().equals(requesterId);
 
-        //cek apakah yang ingin menghapus moderator / admint bukan
+        // cek apakah yang ingin menghapus moderator / admint bukan
         boolean isModerator = "MODERATOR".equalsIgnoreCase(requesterRole);
 
         // 4. Validasi Akhir

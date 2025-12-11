@@ -7,9 +7,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-
 
 @RestController
 @RequestMapping("/api/comments")
@@ -21,7 +18,6 @@ public class CommentController {
     public String index() {
         return new String("Halo, dari ini Comments");
     }
-    
 
     // tampilin komen yg diurutkan bedasarkan waktu komen, yang paling lama di
     // paling bawah
@@ -48,14 +44,14 @@ public class CommentController {
     }
 
     @PostMapping("/{id}/upvote")
-    public String upvoteComment(@PathVariable Integer id, @RequestParam Integer userId) {
-        // kalo udah pernah upvote komen sebelumnya maka gabisa upvote lagi (diatur di
-        // service)
-        boolean success = commentService.upvoteComment(userId, id);
-        if (success) {
-            return "Upvoted successfully";
+    public ResponseEntity<?> upvoteComment(@PathVariable Integer id, @RequestParam Integer userId) {
+        //kalo udah pernah upvote maka tar unvote
+        boolean isUpvoted = commentService.toggleUpvoteComment(userId, id);
+
+        if (isUpvoted) {
+            return ResponseEntity.ok("Upvoted successfully");
         } else {
-            return "Gagal: Anda sudah like komentar ini.";
+            return ResponseEntity.ok("Unvoted successfully");
         }
     }
 
@@ -69,8 +65,8 @@ public class CommentController {
     @DeleteMapping("/{id}")
     public String deleteComment(
             @PathVariable Integer id,
-            @RequestParam Integer requesterId, //user yg sedang login dan mengajukan untuk hapus komen 
-            @RequestParam String role) {  //role : admin/user biasa
+            @RequestParam Integer requesterId, // user yg sedang login dan mengajukan untuk hapus komen
+            @RequestParam String role) { // role : admin/user biasa
 
         try {
             return commentService.deleteComment(id, requesterId, role);

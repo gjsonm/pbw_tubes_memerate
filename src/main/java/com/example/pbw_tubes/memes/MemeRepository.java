@@ -30,9 +30,16 @@ public interface MemeRepository {
 
     void updateLockStatus(Integer memeId, boolean isLocked);
 
-     void saveMeme(Integer userId, Integer memeId); 
-    void unsaveMeme(Integer userId, Integer memeId);
-    List<Meme> findSavedMemesByUserId(Integer userId); 
-    boolean isSaved(Integer userId, Integer memeId); 
-}
+    void saveMeme(Integer userId, Integer memeId);
 
+    void unsaveMeme(Integer userId, Integer memeId);
+
+    List<Meme> findSavedMemesByUserId(Integer userId);
+
+    boolean isSaved(Integer userId, Integer memeId);
+
+    boolean toggleUpvote(Integer userId, Integer memeId); // Return true jika jadi Like, false jika Unlike
+
+    boolean hasUserVoted(Integer userId, Integer memeId);
+
+}

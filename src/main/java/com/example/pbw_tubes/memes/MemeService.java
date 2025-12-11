@@ -146,4 +146,12 @@ public class MemeService {
     public boolean isMemeSaved(Integer userId, Integer memeId) {
         return memeRepository.isSaved(userId, memeId);
     }
+
+    public boolean toggleUpvote(Integer userId, Integer memeId) {
+        return memeRepository.toggleUpvote(userId, memeId);
+    }
+
+    public boolean hasUserVoted(Integer userId, Integer memeId) {
+        return memeRepository.hasUserVoted(userId, memeId);
+    }
 }

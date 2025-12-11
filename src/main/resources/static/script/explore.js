@@ -8,9 +8,12 @@ document.addEventListener('DOMContentLoaded', () => {
     loadTrending();
     setupTagInput();
 });
+
 //load semua meme yang ada
 async function loadFeed() {
     const grid = document.getElementById('feedGrid');
+    const currentUserId = 1;
+
     try {
         const res = await fetch(API_MEME);
         const memes = await res.json();
@@ -22,20 +25,33 @@ async function loadFeed() {
             return;
         }
 
-        memes.forEach(m => {
+        // pake for of soalnya kalo pake for each dia gabisa nunggu await, soalnya ga bisa break, continue atau return  
+        for (const m of memes) {
+            //cek status meme apakah sudah di like blmm
+            let isLiked = false;
+            try {
+                const likeRes = await fetch(`${API_MEME}/${m.id}/hasVoted?userId=${currentUserId}`);
+                isLiked = await likeRes.json();
+            } catch (e) { }
+
+            //pilih button yang akan menampilkan like nya 
+            const heartClass = isLiked ? 'ri-heart-fill' : 'ri-heart-line';
+            const heartColor = isLiked ? 'red' : 'inherit';
+
             let mediaHtml = '';
             if (m.mediaType === 'VIDEO') {
                 mediaHtml = `<video src="${m.fileUrl}" muted onmouseover="this.play()" onmouseout="this.pause()" loop style="width:100%; height:100%; object-fit:cover;"></video>`;
             } else {
                 //loading lazy tuh biar kalo udah banyak datanya ga di load dulu, nunggu kita scroll deket ke conten baru di load
-                mediaHtml = `<img src="${m.fileUrl}" style="width:100%; height:100%; loading="lazy";object-fit:cover;">`;
+                mediaHtml = `<img src="${m.fileUrl}" style="width:100%; height:100%; object-fit:cover;" loading="lazy">`;
             }
 
             const card = document.createElement('div');
             card.className = 'feed-card';
-            card.onclick = () => openMemeModal(m.id);
+
+            //biar bisa di feeds nya bisa like jadi tar like harus di stop propagation supaya kalo m=like doang mah gausah open moal popup
             card.innerHTML = `
-                <div class="feed-image default">
+                <div class="feed-image default" onclick="openMemeModal(${m.id})">
                     ${mediaHtml}
                 </div>
                 <div class="feed-body">
@@ -44,22 +60,104 @@ async function loadFeed() {
                             <h4>User #${m.userId}</h4>
                             <small>${m.createdAt ? new Date(m.createdAt).toLocaleDateString() : 'Just now'}</small>
                         </div>
-                        <span class="rating">${m.upvoteCount}</span>
+                        <span class="rating" id="feed-like-count-${m.id}">${m.upvoteCount}</span>
                     </div>
                     <p class="feed-desc" style="font-weight:bold; margin-bottom:5px;">${m.title}</p>
                     <p class="feed-desc">${m.caption || ''}</p>
                     <div class="feed-actions">
-                        <i class="ri-heart-line"></i>
-                        <i class="ri-message-2-line"></i>
+                        <i id="feed-heart-${m.id}" 
+                           class="${heartClass}" 
+                           style="color: ${heartColor}; cursor: pointer;"
+                           onclick="upvoteMeme(${m.id}, event)"></i>
+                        <i class="ri-message-2-line" onclick="openMemeModal(${m.id})"></i>
                     </div>
                 </div>
             `;
             grid.appendChild(card);
-        });
+        }
 
     } catch (err) {
         console.error(err);
         grid.innerHTML = '<p style="text-align: center; width: 100%;">Error loading feed.</p>';
+    }
+}
+
+async function upvoteMeme(memeId, event = null) {
+    if (event) event.stopPropagation();
+
+    const userId = 1;
+
+    const feedIcon = document.getElementById(`feed-heart-${memeId}`);
+    const feedCount = document.getElementById(`feed-like-count-${memeId}`);
+
+    const modalIcon = document.getElementById('modalLikeIcon');
+    const modalCount = document.getElementById('modalLikeCountText');
+
+    const feedState = feedIcon ? {
+        className: feedIcon.className,
+        color: feedIcon.style.color,
+        count: feedCount ? feedCount.innerText : ''
+    } : null;
+
+    const modalState = (currentOpenMemeId === memeId && modalIcon) ? {
+        className: modalIcon.className,
+        color: modalIcon.style.color,
+        count: modalCount ? modalCount.innerText : ''
+    } : null;
+
+    const targetIcon = feedIcon || modalIcon;
+    if (!targetIcon) return;
+
+    const isCurrentlyLiked = targetIcon.classList.contains('ri-heart-fill');
+
+    const newClass = isCurrentlyLiked ? 'ri-heart-line' : 'ri-heart-fill';
+    const newColor = isCurrentlyLiked ? 'inherit' : 'red';
+    const countChange = isCurrentlyLiked ? -1 : 1;
+
+    if (feedIcon) {
+        feedIcon.className = newClass;
+        feedIcon.style.color = newColor;
+        if (feedCount) feedCount.innerText = parseInt(feedCount.innerText) + countChange;
+    }
+
+    if (modalState) {
+        modalIcon.className = newClass;
+        modalIcon.style.color = newColor;
+        if (modalCount) {
+            let curr = parseInt(modalState.count.split(' ')[0]);
+            modalCount.innerText = (curr + countChange) + " likes";
+        }
+    }
+
+    try {
+        const res = await fetch(`${API_MEME}/${memeId}/upvote?userId=${userId}`, { method: 'POST' });
+
+        if (!res.ok) throw new Error("Gagal update di server " + res.status);
+
+        const contentType = res.headers.get("content-type");
+        if (contentType && contentType.includes("application/json")) {
+            const data = await res.json();
+            if (!data.success && data.success !== undefined) {
+                throw new Error("Gagal update di server");
+            }
+        } else {
+            await res.text();
+        }
+    } catch (err) {
+        console.error("Error upvoting:", err);
+
+        if (feedState) {
+            feedIcon.className = feedState.className;
+            feedIcon.style.color = feedState.color;
+            if (feedCount) feedCount.innerText = feedState.count;
+        }
+
+        if (modalState) {
+            modalIcon.className = modalState.className;
+            modalIcon.style.color = modalState.color;
+            if (modalCount) modalCount.innerText = modalState.count;
+        }
+        alert("Gagal like meme");
     }
 }
 
@@ -96,6 +194,7 @@ function closeUploadModal() {
     document.getElementById('uploadModal').style.display = 'none';
     resetUploadForm();
 }
+
 //buat kalo mau upload meme bisa dipreview dulu sebelom beneran di post
 function previewFile() {
     const file = document.getElementById('fileInput').files[0]; //ambil file dari input user
@@ -118,7 +217,7 @@ function previewFile() {
             } else {
                 videoPreview.style.display = 'none';
                 imgPreview.src = e.target.result;
-                imgPreview.style.display = 'block'; 
+                imgPreview.style.display = 'block';
             }
         }
         reader.readAsDataURL(file);
@@ -225,6 +324,7 @@ function renderTags() {
 async function openMemeModal(id) {
     currentOpenMemeId = id;
     const modal = document.getElementById('memeModal');
+    const currentUserId = 1;
 
     document.getElementById('modalCommentsList').innerHTML = '<p style="text-align:center">Loading...</p>';
     clearCommentFile();
@@ -235,20 +335,50 @@ async function openMemeModal(id) {
     try {
         const res = await fetch(`${API_MEME}/${id}`);
         const m = await res.json();
+        console.log(m)
+
+        let isLiked = false;
+        try {
+            const likeRes = await fetch(`${API_MEME}/${id}/hasVoted?userId=${currentUserId}`);
+            isLiked = await likeRes.json();
+        } catch (e) { }
 
         document.getElementById('modalUsername').innerText = `User #${m.userId}`;
         document.getElementById('modalCaption').innerText = m.caption || "";
         document.getElementById('modalDate').innerText = m.createdAt ? new Date(m.createdAt).toLocaleDateString() : 'Just now';
-        document.getElementById('modalLikeCount').innerText = `${m.upvoteCount} likes`;
-        document.getElementById('modalCommentCount').innerText = `${m.commentCount || 0} comments`;
 
-        const mediaBox = document.getElementById('modalMediaBox');
-        if (m.mediaType === 'VIDEO') {
-            mediaBox.innerHTML = `<video src="${m.fileUrl}" controls autoplay style="width:100%; height:100%"></video>`;
-        } else {
-            mediaBox.innerHTML = `<img src="${m.fileUrl}" style="width:100%; height:100%; object-fit:contain;">`;
+        const modalLikeText = document.getElementById('modalLikeCountText');
+        const modalLikeBtn = document.getElementById('modalLikeBtn');
+
+        if (modalLikeText) modalLikeText.innerText = `${m.upvoteCount} likes`;
+
+        const modalCommentCount = document.getElementById('modalCommentCount');
+        if (modalCommentCount) modalCommentCount.innerText = `${m.commentCount || 0} comments`;
+
+        const heartClass = isLiked ? 'ri-heart-fill' : 'ri-heart-line';
+        const heartColor = isLiked ? 'red' : 'inherit';
+
+        //generate struktur dari pop upnya itu sendiri
+        const actionsLeft = document.querySelector('#memeModal .actions-left');
+        if (actionsLeft) {
+            actionsLeft.innerHTML = `
+                <span onclick="upvoteMeme(${m.id})" style="cursor:pointer; display:flex; align-items:center; gap:5px;">
+                    <i id="modalLikeIcon" class="${heartClass}" style="color:${heartColor}; font-size:1.1rem;"></i> 
+                    <span id="modalLikeCountText" class="action-text">${m.upvoteCount} likes</span>
+                </span>
+                <span class="action-text" id="commentCounter"><i class="ri-chat-1-line"></i> ${m.commentCount || 0} comments</span>
+            `;
         }
 
+        //masukon meme video atau fotonya
+        const mediaBox = document.getElementById('modalMediaBox');
+        if (m.mediaType === 'VIDEO') {
+            mediaBox.innerHTML = `<video src="${m.fileUrl}" controls autoplay style="width:100%; height:100%" ondblclick="upvoteMeme(${m.id}, event)";></video>`;
+        } else {
+            mediaBox.innerHTML = `<img src="${m.fileUrl}" style="width:100%; height:100%; object-fit:contain;" ondblclick="upvoteMeme(${m.id}, event)";>`;
+        }
+
+        //load commentnya
         loadComments(id);
 
     } catch (e) {
@@ -265,7 +395,7 @@ function closeMemeModal() {
 
 async function loadComments(id) {
     const list = document.getElementById('modalCommentsList');
-    const res = await fetch(`${API_COMMENT}/meme/${id}`);
+    const res = await fetch(`${API_COMMENT}/meme/${id}/top`);
     const comments = await res.json();
 
     list.innerHTML = '';
@@ -274,8 +404,23 @@ async function loadComments(id) {
         return;
     }
 
-    comments.forEach(c => {
+    //dummy dulu aja blm ada session soalnya
+    const currentUserId = 1;
+
+    for (const c of comments) {
+        // tiap komen diliat apakah sudah pernah user ini ngeupvote blm komennya
+        let isLiked = false;
+        try {
+            const likeRes = await fetch(`${API_COMMENT}/${c.id}/hasVoted?userId=${currentUserId}`);
+            isLiked = await likeRes.json();
+        } catch (e) { console.error(e); }
+
+        //buat nentuin tampilan upvote dan unvote
+        const heartClass = isLiked ? 'ri-heart-fill' : 'ri-heart-line';
+        const heartColor = isLiked ? 'red' : 'inherit';
+
         let mediaHtml = '';
+        //ini tampilih gif atau gambar yang ada 
         if (c.mediaFileUrl) {
             mediaHtml = `
                 <div style="margin-top: 5px;">
@@ -284,22 +429,98 @@ async function loadComments(id) {
             `;
         }
 
+        //ini generate tiap komennya
         list.innerHTML += `
-            <div class="comment" style="display:flex; margin-bottom:15px;">
-                <div class="user" style="margin-right:10px;">
-                    <img src="/assets/PP.jpg" style="width:30px; height:30px; border-radius:50%">
-                </div>
-                <div>
-                    <h4 style="margin:0; font-size:0.9rem;">User #${c.userId}</h4>
-                    <p style="margin: 2px 0; font-size: 0.9rem;">${c.content || ''}</p>
-                    ${mediaHtml}
-                    <div class="meta" style="font-size: 0.75rem; color: grey; margin-top: 2px;">
-                        ${c.createdAt ? new Date(c.createdAt).toLocaleDateString() : ''}
+            <div class="comment" style="display:flex; justify-content: space-between; align-items: flex-start; margin-bottom:15px; width: 100%;" >
+                <!-- ini bagian kiri untuk pp, username, tanggal, gif klo ada-->
+                <div style="display: flex; gap: 10px; flex: 1; cursor: pointer;" ondblclick="upvoteComment(${c.id})">
+                    <div class="user">
+                        <img src="/assets/PP.jpg" style="width:30px; height:30px; border-radius:50%; object-fit: cover;">
+                    </div>
+                    <div style="word-break: break-word;">
+                        <h4 style="margin:0; font-size:0.9rem;">User #${c.userId}</h4>
+                        <p style="margin: 2px 0; font-size: 0.9rem;">${c.content || ''}</p>
+                        ${mediaHtml}
+                        <div class="meta" style="font-size: 0.75rem; color: grey; margin-top: 2px;">
+                            ${c.createdAt ? new Date(c.createdAt).toLocaleDateString() : ''}
+                        </div>
                     </div>
                 </div>
+
+                <!-- ini bagian kanan untuk bagian upvote dan unvote heart-->
+                <div style="display:flex; flex-direction:column; align-items:center; min-width: 30px; margin-left: 10px;"> 
+                    <i id="heart-icon-${c.id}"  
+                       class="${heartClass}" 
+                       onclick="upvoteComment(${c.id})" 
+                       style="cursor: pointer; font-size: 1.1rem; transition: 0.2s; color: ${heartColor};">
+                    </i>
+                    <span id="like-count-${c.id}" style="font-size: 0.7rem; color: #555;">${c.upvoteCount || '0'}</span> 
+                </div>
+
             </div>
         `;
-    });
+    }
+}
+
+//fungsinya sih ngeupdate tampilan di frontend tapi send data di backend, ga perlu selalu reload page
+async function upvoteComment(commentId) {
+    //dummy dulu aja blm ada session 
+    const userId = 1;
+
+    // ambil icon hati yg penuh ato yang garis doang skrg sama jumlah upvotenya
+    const icon = document.getElementById(`heart-icon-${commentId}`);
+    const countSpan = document.getElementById(`like-count-${commentId}`);
+
+    //variable temp buat kalo tar ternyata ada error di backend bisa  di revert
+    const previousClass = icon.className;
+    const previousColor = icon.style.color;
+    const previousCount = parseInt(countSpan.innerText);
+
+    //cek apakah user sedang like atau ngga
+    const isCurrentlyLiked = icon.classList.contains('ri-heart-fill');
+
+    if (isCurrentlyLiked) {
+        // kalo udah like maka unlike
+        icon.classList.replace('ri-heart-fill', 'ri-heart-line');
+        icon.style.color = 'inherit';
+        countSpan.innerText = Math.max(0, previousCount - 1);
+    } else {
+        // klo blm like jadi like
+        icon.classList.replace('ri-heart-line', 'ri-heart-fill');
+        icon.style.color = 'red';
+        countSpan.innerText = previousCount + 1;
+    }
+
+    try {
+        //kirim ke backend tapi ga perlu load karena tampilan udah dibenerin 
+        const res = await fetch(`${API_COMMENT}/${commentId}/upvote?userId=${userId}`, { method: 'POST' });
+
+        if (!res.ok) {
+            throw new Error("Gagal update di server  " + res.status);
+        }
+
+        const contentType = res.headers.get("content-type");
+        //cek apakah returnnya json atau text soalnya kita ngiriminnya text 
+        if (contentType && contentType.includes("application/json")) {
+
+            const data = await res.json();
+            if (!data.success && data.success !== undefined) {
+                throw new Error("Gagal update di server");
+            }
+        } else {
+            //klo text sih harusnya udah berhasil
+            await res.text();
+        }
+
+    } catch (err) {
+        console.error("Error upvoting:", err);
+
+        //klo ada error revert icon dan jumlah upvote
+        icon.className = previousClass;
+        icon.style.color = previousColor;
+        countSpan.innerText = previousCount;
+        alert("Gagal melakukan like/unlike.");
+    }
 }
 
 //buat liat dulu foto/gif yang ada di komen sblm di komen beneran, bisa di cancel juga 
@@ -338,6 +559,8 @@ async function postComment() {
     formData.append('memeId', currentOpenMemeId);
     if (text) formData.append('content', text);
     if (file) formData.append('file', file);
+    const commentCounter = document.getElementById("commentCounter")
+    if (commentCounter) commentCounter.innerText = (parseInt(commentCounter.innerText) + 1) + " comments";
 
     try {
         const res = await fetch(API_COMMENT, { method: 'POST', body: formData });

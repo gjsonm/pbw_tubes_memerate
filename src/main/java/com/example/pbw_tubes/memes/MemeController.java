@@ -60,7 +60,7 @@ public class MemeController {
         return memeService.searchMemes(keyword);
     }
 
-    //ambil semua yang udah penrah disave user
+    // ambil semua yang udah penrah disave user
     @GetMapping("/saved")
     public List<Meme> getSavedMemes(@RequestParam Integer userId) {
         return memeService.getSavedMemes(userId);
@@ -78,10 +78,26 @@ public class MemeController {
                 "message", isNowSaved ? "Meme berhasil disimpan!" : "Meme dihapus dari simpanan."));
     }
 
-    //cek apakah si user udah pernah saved meme ini belom
+    // cek apakah si user udah pernah saved meme ini belom
     @GetMapping("/{id}/isSaved")
     public boolean checkIsSaved(@PathVariable Integer id, @RequestParam Integer userId) {
         return memeService.isMemeSaved(userId, id);
+    }
+    
+    //api buat buat upvoting 
+    @PostMapping("/{id}/upvote")
+    public ResponseEntity<?> toggleUpvote(@PathVariable Integer id, @RequestParam Integer userId) {
+        boolean isLiked = memeService.toggleUpvote(userId, id);
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "liked", isLiked,
+                "message", isLiked ? "Meme Liked" : "Meme Unliked"));
+    }
+
+    //api buat cek apakah user udh like blm
+    @GetMapping("/{id}/hasVoted")
+    public boolean hasUserVoted(@PathVariable Integer id, @RequestParam Integer userId) {
+        return memeService.hasUserVoted(userId, id);
     }
 
 }

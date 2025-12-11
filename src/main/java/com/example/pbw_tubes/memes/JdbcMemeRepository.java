@@ -6,6 +6,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.PreparedStatement;
 import java.sql.Statement;
@@ -217,22 +218,22 @@ public class JdbcMemeRepository implements MemeRepository {
         jdbcTemplate.update(sql, isLocked, memeId);
     }
 
-    //buat ngesaved /bookmark lah mirip di ig sama tiktok
+    // buat ngesaved /bookmark lah mirip di ig sama tiktok
     @Override
     public void saveMeme(Integer userId, Integer memeId) {
-        // ON CONFLICT DO NOTHING tuh biar kalo user save 2x ga error 
+        // ON CONFLICT DO NOTHING tuh biar kalo user save 2x ga error
         String sql = "INSERT INTO saved_memes (user_id, meme_id) VALUES (?, ?) ON CONFLICT DO NOTHING";
         jdbcTemplate.update(sql, userId, memeId);
     }
 
-    //hard delete aja soalnya primary keynya composite, ga perlu soft delete 
-    @Override 
+    // hard delete aja soalnya primary keynya composite, ga perlu soft delete
+    @Override
     public void unsaveMeme(Integer userId, Integer memeId) {
         String sql = "DELETE FROM saved_memes WHERE user_id = ? AND meme_id = ?";
         jdbcTemplate.update(sql, userId, memeId);
     }
 
-    //ambil meme buat fetching kalo cari profile trus saved
+    // ambil meme buat fetching kalo cari profile trus saved
     @Override
     public List<Meme> findSavedMemesByUserId(Integer userId) {
         String sql = """
@@ -244,10 +245,44 @@ public class JdbcMemeRepository implements MemeRepository {
         return jdbcTemplate.query(sql, memeRowMapper, userId);
     }
 
-    //buat di frontend nampilih logo "bookmark" nyala ato mati 
+    // buat di frontend nampilih logo "bookmark" nyala ato mati
     @Override
     public boolean isSaved(Integer userId, Integer memeId) {
         String sql = "SELECT COUNT(*) FROM saved_memes WHERE user_id = ? AND meme_id = ?";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, userId, memeId);
+        return count != null && count > 0;
+    }
+
+    @Override
+    @Transactional
+    public boolean toggleUpvote(Integer userId, Integer memeId) {
+
+
+        if (hasUserVoted(userId, memeId)) {
+            //kalo udah pernah upvote meme hapus
+            String deleteSql = "DELETE FROM votes WHERE user_id = ? AND meme_id = ?";
+            jdbcTemplate.update(deleteSql, userId, memeId);
+
+            // kurangin jumlah upvote di tabel memes
+            String decrementSql = "UPDATE memes SET upvote_count = upvote_count - 1 WHERE id = ?";
+            jdbcTemplate.update(decrementSql, memeId);
+
+            return false; // false = statusnya unliked
+        } else {
+            String insertSql = "INSERT INTO votes (user_id, meme_id, vote_value) VALUES (?, ?, 1)";
+            jdbcTemplate.update(insertSql, userId, memeId); //vote values nya 1 artinya upvote bukan downvote
+
+            //tambahin jumlah upvote di table meme
+            String incrementSql = "UPDATE memes SET upvote_count = upvote_count + 1 WHERE id = ?";
+            jdbcTemplate.update(incrementSql, memeId);
+
+            return true; // true = statusnya liked
+        }
+    }
+
+    @Override
+    public boolean hasUserVoted(Integer userId, Integer memeId) {
+        String sql = "SELECT COUNT(*) FROM votes WHERE user_id = ? AND meme_id = ?";
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, userId, memeId);
         return count != null && count > 0;
     }

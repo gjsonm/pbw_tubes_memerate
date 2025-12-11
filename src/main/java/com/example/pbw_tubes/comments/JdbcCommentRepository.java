@@ -56,7 +56,8 @@ public class JdbcCommentRepository implements CommentRepository {
 
     // TODO : buat yang update kalo keburu wkkwkw
     private Comment insert(Comment comment) {
-        //ada sintaks ?:: itu buat enumerasi dari java ke postgres soalnya dia rewel urusan enum 
+        // ada sintaks ?:: itu buat enumerasi dari java ke postgres soalnya dia rewel
+        // urusan enum
         String sql = "INSERT INTO comments (user_id, meme_id, content, upvote_count, media_file_path, media_file_url, media_type, is_active) "
                 +
                 "VALUES (?, ?, ?, ?, ?, ?, ?::comment_media_type, ?)";
@@ -64,7 +65,8 @@ public class JdbcCommentRepository implements CommentRepository {
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
         jdbcTemplate.update(connection -> {
-            //returnnya harus dibuat hanya id aja soalnya aslinya di postgre returnnya sebaris full
+            // returnnya harus dibuat hanya id aja soalnya aslinya di postgre returnnya
+            // sebaris full
             PreparedStatement ps = connection.prepareStatement(sql, new String[] { "id" });
             ps.setInt(1, comment.getUserId());
             ps.setInt(2, comment.getMemeId());
@@ -84,6 +86,11 @@ public class JdbcCommentRepository implements CommentRepository {
         if (keyHolder.getKey() != null) {
             comment.setId(keyHolder.getKey().intValue());
         }
+
+        //update comment count di meme
+        String updateMemeSql = "UPDATE memes SET comment_count = comment_count + 1 WHERE id = ?";
+        jdbcTemplate.update(updateMemeSql, comment.getMemeId());
+
         return comment;
     }
 
@@ -120,19 +127,37 @@ public class JdbcCommentRepository implements CommentRepository {
     // rollback ke state sblmnya
     @Override
     @Transactional
-    public boolean addUpvote(Integer userId, Integer commentId) {
+    public boolean toggleUpvote(Integer userId, Integer commentId) {
         try {
+            if (hasUserVoted(userId, commentId)) { // cek dulu udah pernah upvote blm
+                // hapus dari comment vote
+                String deleteSql = "DELETE FROM comment_votes WHERE user_id = ? AND comment_id = ?";
+                jdbcTemplate.update(deleteSql, userId, commentId);
+                // turunin total vote dari comment
+                String decrementSql = "UPDATE comments SET upvote_count = upvote_count - 1 WHERE id = ?";
+                jdbcTemplate.update(decrementSql, commentId);
 
-            String insertHistorySql = "INSERT INTO comment_votes (user_id, comment_id) VALUES (?, ?)";
-            jdbcTemplate.update(insertHistorySql, userId, commentId);
+                return false; // false artinya kita abis unvote
+            } else {
+                // kalo belum pernah baru insert
+                String insertSql = "INSERT INTO comment_votes (user_id, comment_id) VALUES (?, ?)";
+                jdbcTemplate.update(insertSql, userId, commentId);
 
-            String updateCountSql = "UPDATE comments SET upvote_count = upvote_count + 1 WHERE id = ?";
+                // update juga di commentnya
+                String incrementSql = "UPDATE comments SET upvote_count = upvote_count + 1 WHERE id = ?";
+                jdbcTemplate.update(incrementSql, commentId);
+
+                return true; // true artinya liked
+            }
+        } catch (DuplicateKeyException e) {
+            // kalo gagal hard delete kan pknya composite jadi aman harusnya
+            String deleteHistorySql = "DELETE FROM comment_votes WHERE user_id = ? AND comment_id = ?";
+            jdbcTemplate.update(deleteHistorySql, userId, commentId);
+
+            // jgn lupa update di table commentnya juga
+            String updateCountSql = "UPDATE comments SET upvote_count = upvote_count - 1 WHERE id = ?";
             jdbcTemplate.update(updateCountSql, commentId);
 
-            return true;
-
-        } catch (DuplicateKeyException e) {
-            // user udah pernah upvote komen , biar gabisa vote terus terusan
             return false;
         }
     }
