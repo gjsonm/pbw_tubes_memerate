@@ -34,10 +34,21 @@ async function loadFeed() {
                 isLiked = await likeRes.json();
             } catch (e) { }
 
+            // UNTUK TOMBOL LIKEE INI
             //pilih button yang akan menampilkan like nya 
             const heartClass = isLiked ? 'ri-heart-fill' : 'ri-heart-line';
             const heartColor = isLiked ? 'red' : 'inherit';
 
+            // UNTUK TOMBOL SAVED INI
+            let isSaved = false;
+            try {
+                const saveRes = await fetch(`${API_MEME}/${m.id}/isSaved?userId=${currentUserId}`);
+                isSaved = await saveRes.json();
+            } catch (e) { }
+
+            const saveClass = isSaved ? 'ri-bookmark-fill' : 'ri-bookmark-line';
+
+            // UNTUK RENDER MEDIA 
             let mediaHtml = '';
             if (m.mediaType === 'VIDEO') {
                 mediaHtml = `<video src="${m.fileUrl}" muted onmouseover="this.play()" onmouseout="this.pause()" loop style="width:100%; height:100%; object-fit:cover;"></video>`;
@@ -64,12 +75,20 @@ async function loadFeed() {
                     </div>
                     <p class="feed-desc" style="font-weight:bold; margin-bottom:5px;">${m.title}</p>
                     <p class="feed-desc">${m.caption || ''}</p>
-                    <div class="feed-actions">
-                        <i id="feed-heart-${m.id}" 
-                           class="${heartClass}" 
-                           style="color: ${heartColor}; cursor: pointer;"
-                           onclick="upvoteMeme(${m.id}, event)"></i>
-                        <i class="ri-message-2-line" onclick="openMemeModal(${m.id})"></i>
+                    <div class="feed-actions" style="display:flex; justify-content:space-between;">
+                        <div>
+                            <i id="feed-heart-${m.id}" 
+                               class="${heartClass}" 
+                               style="color: ${heartColor}; cursor: pointer; margin-right: 10px;"
+                               onclick="upvoteMeme(${m.id}, event)"></i>
+                            <i class="ri-message-2-line" onclick="openMemeModal(${m.id})"></i>
+                        </div>
+                        <div>
+                            <i id="feed-save-${m.id}"
+                               class="${saveClass}"
+                               style="cursor: pointer;"
+                               onclick="saveMeme(${m.id}, event)"></i>
+                        </div>
                     </div>
                 </div>
             `;
@@ -158,6 +177,44 @@ async function upvoteMeme(memeId, event = null) {
             if (modalCount) modalCount.innerText = modalState.count;
         }
         alert("Gagal like meme");
+    }
+}
+// untuk save meme yang ga ga perlu reload (mirip sama yangn like)
+async function saveMeme(memeId, event = null) {
+    if (event) event.stopPropagation();
+
+    //dummy dulu aja blm ada session
+    const userId = 1;
+
+    // simpen state awal saved atau belom
+    const feedSaveIcon = document.getElementById(`feed-save-${memeId}`);
+    const modalSaveIcon = document.getElementById('modalSaveIcon');
+
+    const feedState = feedSaveIcon ? { className: feedSaveIcon.className } : null;
+    const modalState = (currentOpenMemeId === memeId && modalSaveIcon) ? { className: modalSaveIcon.className } : null;
+
+    const targetIcon = feedSaveIcon || modalSaveIcon;
+    if (!targetIcon) return;
+
+    //cek status nya apakah udah di save blm
+    const isCurrentlySaved = targetIcon.classList.contains('ri-bookmark-fill');
+    const newClass = isCurrentlySaved ? 'ri-bookmark-line' : 'ri-bookmark-fill';
+
+    // update si logonya misalnya jadi saved atau unsaved 
+    if (feedSaveIcon) feedSaveIcon.className = newClass;
+    if (modalState) modalSaveIcon.className = newClass;
+
+    // update di bagian backednnya secara terpisah sehingga ga usah load lagi 
+    try {
+        const res = await fetch(`${API_MEME}/${memeId}/save?userId=${userId}`, { method: 'POST' });
+        const data = await res.json();
+        if (!data.success) throw new Error("Gagal");
+    } catch (err) {
+        console.error("Error saving:", err);
+        // kalo gagal baru revert ke state awal
+        if (feedState) feedSaveIcon.className = feedState.className;
+        if (modalState) modalSaveIcon.className = modalState.className;
+        alert("Gagal menyimpan meme");
     }
 }
 
@@ -324,11 +381,21 @@ function renderTags() {
 async function openMemeModal(id) {
     currentOpenMemeId = id;
     const modal = document.getElementById('memeModal');
+    //dummy dulu blm ada session
     const currentUserId = 1;
 
     document.getElementById('modalCommentsList').innerHTML = '<p style="text-align:center">Loading...</p>';
     clearCommentFile();
     document.getElementById('modalCommentInput').value = '';
+
+    //tombolnya di reset dulu aja ke default
+    const modalLikeIcon = document.getElementById('modalLikeIcon');
+    if (modalLikeIcon) { modalLikeIcon.className = 'ri-heart-line'; modalLikeIcon.style.color = 'inherit'; }
+
+    const modalSaveIcon = document.getElementById('modalSaveIcon');
+    if (modalSaveIcon) { modalSaveIcon.className = 'ri-bookmark-line'; }
+
+    //tampilkan popup
     modal.classList.remove('hidden')
     modal.style.display = 'flex';
 
@@ -337,10 +404,18 @@ async function openMemeModal(id) {
         const m = await res.json();
         console.log(m)
 
+        //cek udah pernah di like blm
         let isLiked = false;
         try {
             const likeRes = await fetch(`${API_MEME}/${id}/hasVoted?userId=${currentUserId}`);
             isLiked = await likeRes.json();
+        } catch (e) { }
+
+        //cek udah pernah di save blm
+        let isSaved = false;
+        try {
+            const saveRes = await fetch(`${API_MEME}/${id}/isSaved?userId=${currentUserId}`);
+            isSaved = await saveRes.json();
         } catch (e) { }
 
         document.getElementById('modalUsername').innerText = `User #${m.userId}`;
@@ -348,7 +423,6 @@ async function openMemeModal(id) {
         document.getElementById('modalDate').innerText = m.createdAt ? new Date(m.createdAt).toLocaleDateString() : 'Just now';
 
         const modalLikeText = document.getElementById('modalLikeCountText');
-        const modalLikeBtn = document.getElementById('modalLikeBtn');
 
         if (modalLikeText) modalLikeText.innerText = `${m.upvoteCount} likes`;
 
@@ -357,6 +431,7 @@ async function openMemeModal(id) {
 
         const heartClass = isLiked ? 'ri-heart-fill' : 'ri-heart-line';
         const heartColor = isLiked ? 'red' : 'inherit';
+        const saveClass = isSaved ? 'ri-bookmark-fill' : 'ri-bookmark-line';
 
         //generate struktur dari pop upnya itu sendiri
         const actionsLeft = document.querySelector('#memeModal .actions-left');
@@ -367,6 +442,17 @@ async function openMemeModal(id) {
                     <span id="modalLikeCountText" class="action-text">${m.upvoteCount} likes</span>
                 </span>
                 <span class="action-text" id="commentCounter"><i class="ri-chat-1-line"></i> ${m.commentCount || 0} comments</span>
+            `;
+        }
+
+        //generate si tombol save nya
+        const actionsRight = document.querySelector('#memeModal .actions-right');
+        if(actionsRight) {
+            actionsRight.innerHTML = `
+                <i id="modalSaveIcon" 
+                   class="${saveClass}" 
+                   style="font-size: 1.4rem; cursor: pointer;"
+                   onclick="saveMeme(${m.id})"></i>
             `;
         }
 
