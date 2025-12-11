@@ -53,7 +53,7 @@ public class PageController {
   @RequiredRole("MODERATOR")
   @GetMapping("/report")
   public String report() {
-    return "Report";
+    return "ReportAdmin";
   }
 
   @RequiredRole("MODERATOR")
