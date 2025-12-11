@@ -110,7 +110,7 @@ body {
 .sidebar-left .menu-list {
     list-style: none;
     position: sticky;
-    top: 10vh;
+    top: 30vh;
 }
 
 .menu-list li {

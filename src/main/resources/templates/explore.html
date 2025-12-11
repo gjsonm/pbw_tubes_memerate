@@ -6,10 +6,10 @@
     <title>MemeRate - Explore</title>
     <link href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../style/explore.css">
-    <link rel="stylesheet" href="../style/styleGlobal.css">
-    <script src="../JS/explore.js" defer></script>
-    <link rel="shortcut icon" href="../assets/LogoPic.png" type="image/x-icon">
+    <link rel="stylesheet" href="../static/style/explore.css">
+    <link rel="stylesheet" href="../static/style/styleGlobal.css">
+    <script src="../static/script/createPost.js" defer></script>
+    <link rel="shortcut icon" href="../static/assets/LogoPic.png" type="image/x-icon">
 </head>
 
 <body>
@@ -18,7 +18,7 @@
 <nav class="navbar">
     <div class="nav-container">
         <div class="logo">
-            <img src="../assets/LogoMemeText.png">
+            <img src="../static/assets/LogoMemeText.png">
         </div>
 
         <div class="search-bar">
@@ -28,8 +28,8 @@
 
         <div class="nav-icons">
             <i class="ri-notification-2-line"></i>
-            <i class="ri-add-box-line"></i>
-            <img src="../assets/PP.jpg" class="nav-avatar">
+            <i class="btn-create ri-add-box-line " ></i>
+            <img src="../static/assets/PP.jpg" class="nav-avatar">
         </div>
     </div>
 </nav>
@@ -43,7 +43,7 @@
             <li class="active"><a href="#"><i class="ri-compass-line"></i> Explore</a></li>
             <li><a href="#"><i class="ri-trophy-line"></i> Leaderboard</a></li>
             <li><a href="#"><i class="ri-bookmark-line"></i> Saved</a></li>
-            <li><a href="#"><i class="ri-add-large-line"></i> Create</a></li>
+            <li class ="btn-create"><a href="#"><i class="ri-add-large-line"></i> Create</a></li>
             <li><a href="#"><i class="ri-user-3-line"></i> Profile</a></li>
         </ul>
     </aside>
@@ -56,7 +56,7 @@
             <!-- ====== MEME CARD 1 ====== -->
             <div class="feed-card">
                 <div class="feed-image default">
-                    <img src="../assets/Meme1.jpg" data-image>
+                    <img src="../static/assets/Meme1.jpg" data-image>
                 </div>
 
                 <div class="feed-body">
@@ -82,7 +82,7 @@
             <!-- ====== MEME CARD 2 ====== -->
             <div class="feed-card">
                 <div class="feed-image default">
-                    <img src="../assets/Bahlil.jpg" data-image>
+                    <img src="../static/assets/Bahlil.jpg" data-image>
                 </div>
 
                 <div class="feed-body">
@@ -108,7 +108,7 @@
             <!-- ====== MEME CARD 3 ====== -->
             <div class="feed-card">
                 <div class="feed-image default">
-                    <img src="../assets/Grandma.jpg" data-image>
+                    <img src="../static/assets/Grandma.jpg" data-image>
                 </div>
 
                 <div class="feed-body">
@@ -134,7 +134,312 @@
             <!-- ====== MEME CARD 4 ====== -->
             <div class="feed-card">
                 <div class="feed-image default">
-                    <img src="../assets/Meme4.jpg" data-image>
+                    <img src="../static/assets/Meme4.jpg" data-image>
+                </div>
+
+                <div class="feed-body">
+                    <div class="feed-top">
+                        <div>
+                            <h4>Meme_King</h4>
+                            <small>3 minutes ago</small>
+                        </div>
+                        <span class="rating">8.7</span>
+                    </div>
+
+                    <p class="feed-desc">
+                        When you're sure about the lagger is the cal…
+                    </p>
+
+                    <div class="feed-actions">
+                        <i class="ri-heart-line"></i>
+                        <i class="ri-message-2-line"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="feed-card">
+                <div class="feed-image default">
+                    <img src="../static/assets/Meme1.jpg" data-image>
+                </div>
+
+                <div class="feed-body">
+                    <div class="feed-top">
+                        <div>
+                            <h4>Meme_King</h4>
+                            <small>3 minutes ago</small>
+                        </div>
+                        <span class="rating">8.7</span>
+                    </div>
+
+                    <p class="feed-desc">
+                        When you're crawing a parts of a situon in wildstager…
+                    </p>
+
+                    <div class="feed-actions">
+                        <i class="ri-heart-line"></i>
+                        <i class="ri-message-2-line"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== MEME CARD 2 ====== -->
+            <div class="feed-card">
+                <div class="feed-image default">
+                    <img src="../static/assets/Bahlil.jpg" data-image>
+                </div>
+
+                <div class="feed-body">
+                    <div class="feed-top">
+                        <div>
+                            <h4>Meme_King</h4>
+                            <small>3 minutes ago</small>
+                        </div>
+                        <span class="rating">8.7</span>
+                    </div>
+
+                    <p class="feed-desc">
+                        When you're everposing with a meme of so on…
+                    </p>
+
+                    <div class="feed-actions">
+                        <i class="ri-heart-line"></i>
+                        <i class="ri-message-2-line"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== MEME CARD 3 ====== -->
+            <div class="feed-card">
+                <div class="feed-image default">
+                    <img src="../static/assets/Grandma.jpg" data-image>
+                </div>
+
+                <div class="feed-body">
+                    <div class="feed-top">
+                        <div>
+                            <h4>Meme_King</h4>
+                            <small>3 minutes ago</small>
+                        </div>
+                        <span class="rating">8.7</span>
+                    </div>
+
+                    <p class="feed-desc">
+                        When you're sure about the lagger is the cal…
+                    </p>
+
+                    <div class="feed-actions">
+                        <i class="ri-heart-line"></i>
+                        <i class="ri-message-2-line"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== MEME CARD 4 ====== -->
+            <div class="feed-card">
+                <div class="feed-image default">
+                    <img src="../static/assets/Meme4.jpg" data-image>
+                </div>
+
+                <div class="feed-body">
+                    <div class="feed-top">
+                        <div>
+                            <h4>Meme_King</h4>
+                            <small>3 minutes ago</small>
+                        </div>
+                        <span class="rating">8.7</span>
+                    </div>
+
+                    <p class="feed-desc">
+                        When you're sure about the lagger is the cal…
+                    </p>
+
+                    <div class="feed-actions">
+                        <i class="ri-heart-line"></i>
+                        <i class="ri-message-2-line"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="feed-card">
+                <div class="feed-image default">
+                    <img src="../static/assets/Meme1.jpg" data-image>
+                </div>
+
+                <div class="feed-body">
+                    <div class="feed-top">
+                        <div>
+                            <h4>Meme_King</h4>
+                            <small>3 minutes ago</small>
+                        </div>
+                        <span class="rating">8.7</span>
+                    </div>
+
+                    <p class="feed-desc">
+                        When you're crawing a parts of a situon in wildstager…
+                    </p>
+
+                    <div class="feed-actions">
+                        <i class="ri-heart-line"></i>
+                        <i class="ri-message-2-line"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== MEME CARD 2 ====== -->
+            <div class="feed-card">
+                <div class="feed-image default">
+                    <img src="../static/assets/Bahlil.jpg" data-image>
+                </div>
+
+                <div class="feed-body">
+                    <div class="feed-top">
+                        <div>
+                            <h4>Meme_King</h4>
+                            <small>3 minutes ago</small>
+                        </div>
+                        <span class="rating">8.7</span>
+                    </div>
+
+                    <p class="feed-desc">
+                        When you're everposing with a meme of so on…
+                    </p>
+
+                    <div class="feed-actions">
+                        <i class="ri-heart-line"></i>
+                        <i class="ri-message-2-line"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== MEME CARD 3 ====== -->
+            <div class="feed-card">
+                <div class="feed-image default">
+                    <img src="../static/assets/Grandma.jpg" data-image>
+                </div>
+
+                <div class="feed-body">
+                    <div class="feed-top">
+                        <div>
+                            <h4>Meme_King</h4>
+                            <small>3 minutes ago</small>
+                        </div>
+                        <span class="rating">8.7</span>
+                    </div>
+
+                    <p class="feed-desc">
+                        When you're sure about the lagger is the cal…
+                    </p>
+
+                    <div class="feed-actions">
+                        <i class="ri-heart-line"></i>
+                        <i class="ri-message-2-line"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="feed-card">
+                <div class="feed-image default">
+                    <img src="../static/assets/Meme1.jpg" data-image>
+                </div>
+
+                <div class="feed-body">
+                    <div class="feed-top">
+                        <div>
+                            <h4>Meme_King</h4>
+                            <small>3 minutes ago</small>
+                        </div>
+                        <span class="rating">8.7</span>
+                    </div>
+
+                    <p class="feed-desc">
+                        When you're crawing a parts of a situon in wildstager…
+                    </p>
+
+                    <div class="feed-actions">
+                        <i class="ri-heart-line"></i>
+                        <i class="ri-message-2-line"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== MEME CARD 2 ====== -->
+            <div class="feed-card">
+                <div class="feed-image default">
+                    <img src="../static/assets/Bahlil.jpg" data-image>
+                </div>
+
+                <div class="feed-body">
+                    <div class="feed-top">
+                        <div>
+                            <h4>Meme_King</h4>
+                            <small>3 minutes ago</small>
+                        </div>
+                        <span class="rating">8.7</span>
+                    </div>
+
+                    <p class="feed-desc">
+                        When you're everposing with a meme of so on…
+                    </p>
+
+                    <div class="feed-actions">
+                        <i class="ri-heart-line"></i>
+                        <i class="ri-message-2-line"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== MEME CARD 3 ====== -->
+            <div class="feed-card">
+                <div class="feed-image default">
+                    <img src="../static/assets/Grandma.jpg" data-image>
+                </div>
+
+                <div class="feed-body">
+                    <div class="feed-top">
+                        <div>
+                            <h4>Meme_King</h4>
+                            <small>3 minutes ago</small>
+                        </div>
+                        <span class="rating">8.7</span>
+                    </div>
+
+                    <p class="feed-desc">
+                        When you're sure about the lagger is the cal…
+                    </p>
+
+                    <div class="feed-actions">
+                        <i class="ri-heart-line"></i>
+                        <i class="ri-message-2-line"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== MEME CARD 4 ====== -->
+            <div class="feed-card">
+                <div class="feed-image default">
+                    <img src="../static/assets/Meme4.jpg" data-image>
+                </div>
+
+                <div class="feed-body">
+                    <div class="feed-top">
+                        <div>
+                            <h4>Meme_King</h4>
+                            <small>3 minutes ago</small>
+                        </div>
+                        <span class="rating">8.7</span>
+                    </div>
+
+                    <p class="feed-desc">
+                        When you're sure about the lagger is the cal…
+                    </p>
+
+                    <div class="feed-actions">
+                        <i class="ri-heart-line"></i>
+                        <i class="ri-message-2-line"></i>
+                    </div>
+                </div>
+            </div>
+            <!-- ====== MEME CARD 4 ====== -->
+            <div class="feed-card">
+                <div class="feed-image default">
+                    <img src="../static/assets/Meme4.jpg" data-image>
                 </div>
 
                 <div class="feed-body">
@@ -165,7 +470,7 @@
         <h3>Trending Memes</h3>
 
         <div class="trend-item">
-            <img src="../assets/Grandma.jpg">
+            <img src="../static/assets/Grandma.jpg">
             <div class="trend-info">
                 <span>Grandma</span>
                 <small>12k posts</small>
@@ -173,7 +478,7 @@
         </div>
 
         <div class="trend-item">
-            <img src="../assets/Bahlil.jpg">
+            <img src="../static/assets/Bahlil.jpg">
             <div class="trend-info">
                 <span>Bahlil</span>
                 <small>8k posts</small>

@@ -1,11 +1,16 @@
-console.log("HELO")
+
 document.addEventListener("DOMContentLoaded", () => {
 
 
-    document.querySelector(".ri-add-box-line")
-        .addEventListener("click", () => {
+    document.querySelectorAll(".btn-create" ).forEach(btn => {
+        btn.addEventListener("click", () => {
             document.getElementById("uploadModal").classList.add("show");
+            let modal = document.getElementById("uploadModal");
+            modal.classList.add("show");
+            console.log("Class applied =  ", modal.classList);
         });
+    });
+
 
     document.querySelector(".closeModal")
         .addEventListener("click", () => {
@@ -16,16 +21,8 @@ document.addEventListener("DOMContentLoaded", () => {
         .addEventListener("click", (e)=>{
             if(e.target.id === "uploadModal") e.target.classList.remove("show");
         });
-    document.querySelector(".ri-add-box-line")
-        .addEventListener("click", () => {
-            console.log("tombol diclickk");
-        });
-    document.querySelector(".ri-add-box-line")
-        .addEventListener("click", () => {
-            let modal = document.getElementById("uploadModal");
-            modal.classList.add("show");
-            console.log("Class applied =  ", modal.classList);
-        });
+
+
 
     const dropArea = document.getElementById("dropArea");
     const fileInput = document.getElementById("fileInput");
