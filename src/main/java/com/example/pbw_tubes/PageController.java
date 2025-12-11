@@ -1,12 +1,20 @@
 package com.example.pbw_tubes;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import com.example.pbw_tubes.aspect.RequiredRole;
+import com.example.pbw_tubes.memes.MemeService;
+
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class PageController {
+
+  @Autowired
+  MemeService memeService;
 
   @RequiredRole("*")
   @GetMapping({ "/", "" })
@@ -22,7 +30,9 @@ public class PageController {
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/profile")
-  public String profile() {
+  public String profile(Model model, HttpSession session) {
+    model.addAttribute("username", session.getAttribute("username"));
+    model.addAttribute("post_count", memeService.getMemeForUser((int) session.getAttribute("id")).size());
     return "Profile";
   }
 
