@@ -1,5 +1,5 @@
 :root {
-    /* Palet Warna Netral (Warm/Earth Tones) */
+
     --bg-body: #f5f2eb;
     --bg-card: #ffffff;
     --text-primary: #4a403a;
@@ -8,12 +8,12 @@
     --accent-hover: #807060;
     --border-color: #e0d8d0;
 
-    /* rem untuk teks & radius (1rem ~ 16px) */
-    --radius-lg: 1rem;    /* ~16px */
-    --radius-md: 0.75rem; /* ~12px */
-    --radius-sm: 0.5rem;  /* ~8px */
 
-    /* shadow menggunakan rem */
+    --radius-lg: 1rem;
+    --radius-md: 0.75rem;
+    --radius-sm: 0.5rem;
+
+
     --shadow: 0 0.25rem 0.75rem rgba(74, 64, 58, 0.05);
 }
 
@@ -43,15 +43,21 @@
 
 .title-row select {
     padding: 0.6vh 1vw;
-    border-radius: 0.5rem;
-    border: none;
     background: #f2e9d6;
     font-size: 0.95rem;
+    border-color: #f2e9d6;
+    border-radius: 1vh;
 }
 
-/* ============================================================
-   TOP 3 PODIUM
-   ============================================================ */
+.title-row select option{
+    padding: 0.6vh 1vw;
+    background: #f2e9d6;
+    font-size: 0.95rem;
+    border-color: #f2e9d6;
+    border-radius: 1vh;
+}
+
+/*podium*/
 
 .top3 {
     width: 100%;
@@ -75,7 +81,7 @@
     overflow: hidden;
 }
 
-/* top area color band */
+
 .card-top {
     height: 20vh;
     position: relative;
@@ -84,7 +90,7 @@
     align-items: center;
 }
 
-/* profile image inside card-top */
+
 .card-top img {
     width: 32%;
     aspect-ratio: 1/1;
@@ -94,7 +100,7 @@
     object-fit: cover;
 }
 
-/* rank badge on card */
+
 .rank {
     position: absolute;
     top: 1.8vh;
@@ -107,19 +113,19 @@
     font-size: 1rem;
 }
 
-/* podium colors */
+
 .gold .card-top { background: goldenrod; }
 .silver .card-top { background: #BABABA; }
 .bronze .card-top { background: #C89B62; }
 
-/* card bottom content */
+
 .card-bottom {
     background: white;
-    padding: 8vh 2vw 3vh; /* keeps vertical spacing as originally intended */
+    padding: 8vh 2vw 3vh;
     text-align: center;
 }
 
-/* Follow + heart icons in card-bottom arranged inline */
+
 .card-bottom .follow-btn {
     padding: 0.8vh 2vw;
     border-radius: var(--radius-md);
@@ -144,9 +150,7 @@
     transform: scale(1.12);
 }
 
-/* ============================================================
-   LIST (Scrollable)
-   ============================================================ */
+/*list*/
 
 .list {
     background: white;
@@ -160,9 +164,9 @@
 /* Use grid columns for consistent layout */
 .list .row {
     display: grid;
-    grid-template-columns: 6vw 1fr 1fr 10vw;
+    grid-template-columns: 3vw 1fr 1fr 10vw;
     align-items: center;
-    padding: 1.2vh 1.6vw;
+    padding: 1vh 1.5vw;
     border-bottom: 0.08vh solid #eee;
     gap: 1vw;
 }
@@ -187,9 +191,12 @@
 }
 
 /* user column */
-.col-user .username {
+.col-user {
     font-weight: 600;
     font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1vw;
 }
 
 /* rating column */
@@ -198,7 +205,7 @@
     color: var(--text-secondary);
 }
 
-/* follow column: heart + button aligned right */
+
 .col-follow {
     display: flex;
     align-items: center;
@@ -219,7 +226,7 @@
     background: rgba(255, 59, 59, 0.06);
 }
 
-/* follow button inside list */
+/* follow button dalem list */
 .follow-btn {
     padding: 0.6vh 1.8vw;
     border-radius: var(--radius-md);
@@ -231,18 +238,12 @@
     font-size: 0.95rem;
 }
 
-/* striped effect */
+
 .list .row:nth-child(odd) {
     background: #faf7f0;
 }
 
-/* ensure text doesn't overlap */
-.list .row .col-user,
-.list .row .col-rating {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
+
 
 /* Custom scrollbar inside list */
 .list::-webkit-scrollbar {
@@ -256,9 +257,7 @@
     background: rgba(0,0,0,0.2);
 }
 
-/* ============================================================
-   PROFILE HEADER + TABS (unchanged design, units adapted)
-   ============================================================ */
+
 
 .profile-header {
     display: flex;
@@ -299,9 +298,7 @@
 }
 
 
-/* ============================================================
-   MODAL / UPLOAD (units adapted)
-   ============================================================ */
+/*popup*/
 
 .modal {
     position: fixed;
@@ -324,7 +321,7 @@
     border-radius: 2vh;
     padding: 3vh;
     position: relative;
-    box-shadow: 0 0.4375rem 1.5625rem rgba(0, 0, 0, .2); /* 7px 25px -> rem */
+    box-shadow: 0 0.4375rem 1.5625rem rgba(0, 0, 0, .2);
     animation: fadeIn .3s ease;
     z-index: 1000;
     overflow-y: auto;
@@ -357,7 +354,7 @@
     opacity: .8;
 }
 
-/* caption & tag boxes */
+
 .caption-box {
     width: 100%;
     margin-top: 2vh;
@@ -384,7 +381,7 @@
     align-items: center;
 }
 
-/* add tag button */
+/*tag btn*/
 .tag-add-btn {
     padding: 0 2vw;
     background: var(--text-primary);
@@ -437,7 +434,7 @@
     opacity: .7;
 }
 
-/* keyframes */
+/* animasi */
 @keyframes fadeIn {
     from { opacity: 0; transform: scale(.95); }
     to { opacity: 1; transform: scale(1); }
