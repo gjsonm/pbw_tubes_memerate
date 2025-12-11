@@ -11,9 +11,20 @@ public class PageController {
   @RequiredRole("*")
   @GetMapping({ "/", "" })
   public String index() {
-    return "Login";
+    return "redirect:/homepage";
   }
 
+  @RequiredRole("*")
+  @GetMapping({ "/homepage" })
+  public String homepage() {
+    return "/home/homepage";
+  }
+
+  @RequiredRole("*")
+  @GetMapping({ "/explore" })
+  public String explore() {
+    return "/explore";
+  }
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/profile")
@@ -24,7 +35,7 @@ public class PageController {
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/setting")
   public String setting() {
-    return "setting";
+    return "settings";
   }
 
   @RequiredRole({ "MEMBER", "MODERATOR" })

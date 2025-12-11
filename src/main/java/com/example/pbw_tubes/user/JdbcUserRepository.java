@@ -17,6 +17,7 @@ public class JdbcUserRepository implements UserRepository {
   // query dml
   // buat nambahin user ke db aka register
   public void addUser(User user) throws Exception {
+    System.out.println("MASUK KE ADDUSER");
     String query = "INSERT INTO users (username, email, password_hash, full_name) VALUES(?,?,?,?)";
     jdbcTemplate.update(query, user.getUsername(), user.getEmail(), user.getPassword(), user.getFull_name());
   }
@@ -53,7 +54,12 @@ public class JdbcUserRepository implements UserRepository {
     String sql = "SELECT * FROM users WHERE username = ?";
     List<User> results = jdbcTemplate.query(sql, this::mapRowToUser, username);
     return results.size() == 0 ? Optional.empty() : Optional.of(results.get(0));
+  }
 
+  public Optional<User> getUserByEmail(String email) {
+    String sql = "SELECT * FROM users WHERE email = ?";
+    List<User> results = jdbcTemplate.query(sql, this::mapRowToUser, email);
+    return results.size() == 0 ? Optional.empty() : Optional.of(results.get(0));
   }
 
   // mapping dari row hasil query ke objek user, bisa ganti ganti pemakaian, nanti

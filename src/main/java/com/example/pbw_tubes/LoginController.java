@@ -13,7 +13,6 @@ import com.example.pbw_tubes.user.UserService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.RequestBody;
 
-
 @Controller
 public class LoginController {
 
@@ -23,27 +22,27 @@ public class LoginController {
   // return login page kalo belom login, kalo udah return ke index
   @GetMapping("/login")
   public String getLogin(HttpSession session) {
-    if (session.getAttribute("username") != null)
+    if (session.getAttribute("email") != null)
       return "redirect:/";
-    return "login";
+    return "Login";
   }
 
-  // post mapping buat ketika orang lagi mau login, login pake username dan
+  // post mapping buat ketika orang lagi mau login, login pake email dan
   // password, terus bikin session
   @PostMapping("/login")
-  public String login(@RequestParam String username, @RequestParam String password, Model model,
+  public String login(@RequestParam String email, @RequestParam String password, Model model,
       HttpSession session) {
-    User user = userService.login(username, password);
+    User user = userService.login(email, password);
 
     if (user == null) {
       // ini kalo misal ga ketemu user yang ini mau login atau salah password,
       // statusnya failed bakal ada kyk username or password failed dlsb
       model.addAttribute("status", "failed");
-      return "login";
+      return "Login";
     } else {
 
       // ini apa aja yang di set ke session, sementara masih username dan role
-      session.setAttribute("username", username);
+      session.setAttribute("email", email);
       session.setAttribute("role", user.getRole());
       return "redirect:/";
     }
@@ -56,11 +55,10 @@ public class LoginController {
 
   @PostMapping("/forget")
   public String forgetPassSubmitFOrm(@RequestBody String email, Model model) {
-      //TODO: logika forget passnya gmn
-      model.addAttribute("message", "Kode OTP dikirimkan melalui emailmu wkwkkw");
-      return "forget";
+    // TODO: logika forget passnya gmn
+    model.addAttribute("message", "Kode OTP dikirimkan melalui emailmu wkwkkw");
+    return "forget";
   }
-  
 
   // kalo logout ke redirect ke homepage(index for now)
   @GetMapping("/logout")
