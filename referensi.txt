@@ -6,3 +6,4 @@ REFERNSI
 - ResponseEntity (buat di backend): https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/http/ResponseEntity.html
 - keyholder jdbc (buat dapetin pk setelah query insert tanpa perlu query select lagi): https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/jdbc/support/KeyHolder.html
 - serve static content https://www.youtube.com/watch?v=lCMscwl7nK4
+- lazy loading https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Lazy_loading
