@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="/style/profileStyle.css" />
     <link rel="stylesheet" href="/style/styleGlobal.css" />
     <link rel="shortcut icon" href="/assets/LogoPic.png" type="image/x-icon" />
-    <script src="/script/explore.js" defer></script>
+    <script src="/script/profile.js" defer></script>
   </head>
   <body>
     <nav class="navbar">
@@ -86,15 +86,29 @@
         </div>
 
         <div class="meme-grid">
-          <div class="meme-card">
+          <div class="meme-card" th:each="meme : ${memelist}">
             <div class="card-header">
               <img src="/assets/PP.jpg" class="mini-avatar" />
-              <span>Meme_King</span>
-              <p>3m ago</p>
+              <span th:text="${username}">Meme_King</span>
             </div>
             <div class="card-image">
-              <img src="/assets/Meme1.jpg" alt="Meme" />
+              <img
+                th:if="${meme.mediaType.name().equals('IMAGE')}"
+                th:src="${meme.fileUrl}"
+                alt="Meme"
+              />
+              <video
+                th:if="${meme.mediaType.name().equals('VIDEO')}"
+                th:src="${meme.fileUrl}"
+                controls
+                muted
+                onmouseover="this.play()"
+                onmouseout="this.pause(); this.currentTime = 0;"
+                preload="metadata"
+                style="max-width: 100%; border-radius: 10px"
+              ></video>
             </div>
+
             <div class="card-footer">
               <div class="rating-badge"><i class="fas fa-star"></i> 8.7</div>
               <div class="actions">
@@ -103,74 +117,14 @@
               </div>
             </div>
             <div class="card-desc">
-              <p>When you realize it's Monday...</p>
-            </div>
-          </div>
-
-          <div class="meme-card">
-            <div class="card-header">
-              <img src="/assets/PP.jpg" class="mini-avatar" />
-              <span>Meme_King</span>
-              <p>15m ago</p>
-            </div>
-            <div class="card-image">
-              <img src="/assets/Meme2.jpg" alt="Meme" />
-            </div>
-            <div class="card-footer">
-              <div class="rating-badge"><i class="fas fa-star"></i> 9.2</div>
-              <div class="actions">
-                <i class="far fa-comment"></i>
-                <i class="far fa-bookmark"></i>
-              </div>
-            </div>
-            <div class="card-desc">
-              <p>Classic cat logic #relatable</p>
-            </div>
-          </div>
-
-          <div class="meme-card">
-            <div class="card-header">
-              <img src="/assets/PP.jpg" class="mini-avatar" />
-              <span>Meme_King</span>
-              <p>3m ago</p>
-            </div>
-            <div class="card-image">
-              <img src="/assets/Meme3.jpg" alt="Meme" />
-            </div>
-            <div class="card-footer">
-              <div class="rating-badge"><i class="fas fa-star"></i> 7.5</div>
-              <div class="actions">
-                <i class="far fa-comment"></i>
-                <i class="far fa-bookmark"></i>
-              </div>
-            </div>
-            <div class="card-desc">
-              <p>Waiting for the weekend like...</p>
-            </div>
-          </div>
-
-          <div class="meme-card">
-            <div class="card-header">
-              <img src="/assets/PP.jpg" class="mini-avatar" />
-              <span>Meme_King</span>
-              <p>3m ago</p>
-            </div>
-            <div class="card-image">
-              <img src="/assets/Meme4.jpg" alt="Meme" />
-            </div>
-            <div class="card-footer">
-              <div class="rating-badge"><i class="fas fa-star"></i> 8.0</div>
-              <div class="actions">
-                <i class="far fa-comment"></i>
-                <i class="far fa-bookmark"></i>
-              </div>
-            </div>
-            <div class="card-desc">
-              <p>Why is this so true? 😂</p>
+              <h3 th:text="${meme.title}">When you realize it's Monday...</h3>
+              <small
+                th:text="'Created at ' + ${#strings.substring(meme.createdAt,0,10)}"
+                >12/12/2025</small
+              >
             </div>
           </div>
         </div>
-
         <div class="load-more">
           <button>More posts</button>
         </div>
@@ -193,6 +147,105 @@
           </div>
         </div>
       </aside>
+    </div>
+
+    <!-- ===================  POPUP MODAL DETAIL MEME POSTAN  =================== -->
+    <div id="memeModal" class="meme-overlay hidden">
+      <div class="close-btn-wrapper" onclick="closeMemeModal()">
+        <i class="ri-close-line"></i>
+      </div>
+
+      <div class="main-container">
+        <div class="meme-container" id="modalMediaBox"></div>
+
+        <div class="info-container">
+          <div class="poster">
+            <div class="user">
+              <img th:src="@{/assets/PP.jpg}" alt="User Pic" />
+              <h3 id="modalUsername">username</h3>
+            </div>
+            <p class="caption" id="modalCaption">...</p>
+            <div class="date">
+              <span id="modalDate">...</span>
+            </div>
+          </div>
+
+          <div class="comments" id="modalCommentsList">
+            <p class="loading-text">Loading comments...</p>
+          </div>
+
+          <div class="post-actions">
+            <div
+              class="actions-left"
+              style="display: flex; align-items: center; gap: 15px"
+            >
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 5px;
+                  cursor: pointer;
+                "
+                onclick="upvoteMeme(currentOpenMemeId)"
+              >
+                <i
+                  id="modalLikeIcon"
+                  class="ri-heart-line"
+                  style="font-size: 1.4rem"
+                ></i>
+                <span id="modalLikeCountText" class="action-text">0 likes</span>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 5px">
+                <i class="ri-chat-1-line" style="font-size: 1.4rem"></i>
+                <span id="modalCommentCount" class="action-text"
+                  >0 comments</span
+                >
+              </div>
+            </div>
+
+            <div class="actions-right">
+              <i
+                class="ri-bookmark-line bookmark-icon"
+                style="font-size: 1.4rem"
+              ></i>
+            </div>
+          </div>
+
+          <div class="comment-input-area">
+            <div id="commentMediaPreview" class="comment-media-preview">
+              <img id="previewCommentImg" src="" class="preview-comment-img" />
+              <i
+                class="ri-close-circle-fill close-preview-icon"
+                onclick="clearCommentFile()"
+              ></i>
+            </div>
+
+            <div class="input-row">
+              <label for="commentFileInput" class="upload-icon-label">
+                <i class="ri-image-add-line upload-icon"></i>
+              </label>
+              <input
+                type="file"
+                id="commentFileInput"
+                accept="image/*,image/gif"
+                class="hidden"
+                onchange="previewCommentMedia(this)"
+              />
+
+              <input
+                type="text"
+                id="modalCommentInput"
+                placeholder="Add a comment..."
+                class="comment-text-input"
+              />
+              <button onclick="postComment()" class="post-comment-btn">
+                Post
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- ===================  POPUP CREATE POST  =================== -->
