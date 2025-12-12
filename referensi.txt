@@ -1,4 +1,5 @@
-REFERNSI 
+
+REFERENSI 
 - indexing postgre : https://www.postgresql.org/docs/current/indexes-intro.html
 - enum postgre : https://www.postgresql.org/docs/current/datatype-enum.html 
 - tipe mime (buat di browser): https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/MIME_types 
@@ -7,3 +8,8 @@ REFERNSI
 - keyholder jdbc (buat dapetin pk setelah query insert tanpa perlu query select lagi): https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/jdbc/support/KeyHolder.html
 - serve static content https://www.youtube.com/watch?v=lCMscwl7nK4
 - lazy loading https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Lazy_loading
+- thymeleaf templating https://www.thymeleaf.org/doc/tutorials/2.1/usingthymeleaf.html 
+- handle per-videoan https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video
+- encode uri component https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent
+- insert postgre https://www.postgresql.org/docs/current/sql-insert.html
+

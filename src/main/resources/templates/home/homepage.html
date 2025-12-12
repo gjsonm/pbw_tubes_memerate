@@ -1,77 +1,140 @@
 <!DOCTYPE html>
-<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meme Voting Arena - Home</title>
-    
+    <title>MemeRate - Home</title>
     <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
-    
-    <link rel="stylesheet" th:href="@{/style/styleGlobal.css}">
-    <link rel="stylesheet" th:href="@{/style/home/homepage.css}">
-    
-    <link rel="shortcut icon" th:href="@{/assets/LogoPic.png}" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style/homePageStyle.css">
+    <link rel="stylesheet" href="/style/styleGlobal.css">
+    <script src="/script/explore.js" defer></script>
+    <link rel="shortcut icon" href="/assets/LogoPic.png" type="image/x-icon">
+    <script src="/script/explore.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-element-bundle.min.js" defer></script>
 </head>
-<body>
 
+<body>
+    <!-- NAVBAR -->
     <nav class="navbar">
         <div class="nav-container">
             <div class="logo">
-                <img th:src="@{/assets/LogoMemeText.png}" alt="MemeArena">
+                <img src="/assets/LogoMemeText.png">
             </div>
+
             <div class="search-bar">
                 <i class="ri-search-line"></i>
-                <input type="text" id="searchInput" placeholder="Search memes..." onkeyup="handleSearch()">
+                <input type="text" placeholder="Search memes...">
             </div>
+
             <div class="nav-icons">
                 <i class="ri-notification-2-line"></i>
-                <a th:href="@{/create}"><i class="ri-add-box-line"></i></a>
-                <img th:src="@{/assets/PP.jpg}" alt="User" class="nav-avatar">
+                <i class="ri-add-box-line"></i>
+                <img src="/assets/PP.jpg" class="nav-avatar">
             </div>
         </div>
     </nav>
 
-    <div class="container main-layout">
-        
+    <div class="main-layout">
+        <!-- SIDEBAR KIRI -->
         <aside class="sidebar-left">
             <ul class="menu-list">
-                <li class="active"><a href="/"><i class="ri-home-fill"></i> Home</a></li>
-                <li><a href="#"><i class="ri-compass-line"></i> Explore</a></li>
+                <li class="active"><a href="#"><i class="ri-home-2-line"></i> Home</a></li>
+                <li><a href="/explore"><i class="ri-compass-line"></i> Explore</a></li>
                 <li><a href="/leaderboard"><i class="ri-trophy-line"></i> Leaderboard</a></li>
                 <li><a href="/saved"><i class="ri-bookmark-line"></i> Saved</a></li>
+                <li><a href="#" onclick="openUploadModal()"><i class="ri-add-large-line"></i> Create</a></li>
+                <li><a href="/profile"><i class="ri-user-3-line"></i> Profile</a></li>
             </ul>
         </aside>
 
-        <main class="content-feed">
-            <div class="category-chips">
-                <button class="chip active">All</button>
-                <button class="chip">Funny</button>
-                <button class="chip">Relatable</button>
-            </div>
-
-            <div id="memeGrid" class="meme-grid">
-                <p style="text-align:center; width:100%;">Loading...</p>
-            </div>
+        <!-- KONTEN TENGAH -->
+        <main class="content">
+            <swiper-container class="mySwiper" pagination="true" pagination-clickable="true" navigation="true"
+                space-between="30" loop="true">
+                <swiper-slide>Slide 1</swiper-slide>
+                <swiper-slide>Slide 2</swiper-slide>
+                <swiper-slide>Slide 3</swiper-slide>
+                <swiper-slide>Slide 4</swiper-slide>
+                <swiper-slide>Slide 5</swiper-slide>
+                <swiper-slide>Slide 6</swiper-slide>
+                <swiper-slide>Slide 7</swiper-slide>
+                <swiper-slide>Slide 8</swiper-slide>
+                <swiper-slide>Slide 9</swiper-slide>
+            </swiper-container>
         </main>
 
+        <!-- SIDEBAR KANAN -->
         <aside class="sidebar-right">
             <h3>Trending Memes</h3>
-            <div id="trendList">Loading...</div>
+
+            <div class="trend-item">
+                <img src="/assets/Grandma.jpg">
+                <div class="trend-info">
+                    <span>Grandma</span>
+                    <small>12k posts</small>
+                </div>
+            </div>
+
+            <div class="trend-item">
+                <img src="/assets/Bahlil.jpg">
+                <div class="trend-info">
+                    <span>Bahlil</span>
+                    <small>8k posts</small>
+                </div>
+            </div>
         </aside>
     </div>
 
 
-    
-    <div id="memeModal" class="meme-overlay" style="display: none;">
-        
-        <div class="close-btn-wrapper" onclick="closePopUp()">
+
+    <!-- ===================  POPUP CREATE POST  =================== -->
+    <div id="uploadModal" class="modal">
+        <div class="modal-content">
+            <h2>Create Post</h2>
+            <label class="upload-box" id="dropArea">
+                <input type="file" id="fileInput" accept="image/*,video/*" hidden>
+                <i class="ri-upload-cloud-2-line"></i>
+                <p>Upload Meme (Image/Video)</p>
+            </label>
+
+
+            <div id="preview"></div>
+
+
+            <textarea placeholder="Write a caption..." class="caption-box"></textarea>
+            <div class="tag-input-container">
+                <input type="text" id="tagInput" class="tag-box" placeholder="Add tag...">
+                <button id="addTagBtn" class="tag-add-btn">+</button>
+            </div>
+
+            <div id="tagList" class="tag-list"></div>
+
+            <div class="dropdown">
+                <button class="dropdown-btn">Categories <i class="ri-arrow-down-s-line"></i></button>
+
+                <div class="dropdown-content">
+                    <a href="#">Trending</a>
+                    <a href="#">School</a>
+                    <a href="#">The 90's</a>
+
+                </div>
+            </div>
+
+            <button class="btn-post">Post</button>
+            <span class="closeModal">&times;</span>
+        </div>
+    </div>
+
+    <div id="memeModal" class="meme-overlay hidden">
+
+        <div class="close-btn-wrapper" onclick="closeMemeModal()">
             <i class="ri-close-line"></i>
         </div>
 
         <div class="main-container">
-
             <div class="meme-container" id="modalMediaBox">
-                <img id="modalImage" th:src="@{/assets/ingfokan.jpg}" alt="Meme Image">
             </div>
 
             <div class="info-container">
@@ -81,59 +144,49 @@
                         <img th:src="@{/assets/PP.jpg}" alt="User Pic">
                         <h3 id="modalUsername">username</h3>
                     </div>
-                    <p class="caption" id="modalCaption">
-                        Lorem ipsum dolor sit amet...
-                    </p>
-                    <div style="font-size: 0.8rem; color: gray; margin-bottom: 5px;">
-                        <span id="modalDate">10 days ago</span>
+                    <p class="caption" id="modalCaption">...</p>
+                    <div class="date">
+                        <span id="modalDate">...</span>
                     </div>
-                    <hr>
                 </div>
 
                 <div class="comments" id="modalCommentsList">
-                    <p style="text-align: center; color: grey;">Loading comments...</p>
+                    <p class="loading-text">Loading comments...</p>
                 </div>
 
                 <div class="post-actions">
                     <div class="actions-left">
-                        <div onclick="toggleLike()" style="cursor: pointer; display: flex; align-items: center; gap: 5px;">
-                            <img th:src="@{/assets/liked.svg}" alt="Like">
-                            <span id="modalLikeCount">0 likes</span>
-                        </div>
-                        
-                        <div style="display: flex; align-items: center; gap: 5px;">
-                            <img th:src="@{/assets/comment.svg}" alt="Comment">
-                            <span id="modalCommentCount">0 comments</span>
-                        </div>
+                        <span id="modalLikeCount" class="action-text"><i class="ri-thumb-up-line"></i> 0 likes</span>
+                        <span id="modalCommentCount" class="action-text"><i class="ri-chat-1-line"></i> 0
+                            comments</span>
                     </div>
-                    
-                    <div class="actions-right" onclick="saveMeme()">
-                        <i class="ri-bookmark-line" style="font-size: 1.5rem; cursor: pointer;"></i>
+                    <div class="actions-right">
+                        <i class="ri-bookmark-line bookmark-icon"></i>
                     </div>
                 </div>
 
-                <div class="comment-input-area" style="flex-direction: column; gap: 5px;">
-                    <div id="commentMediaPreview" style="display: none; position: relative; width: fit-content;">
-                        <img id="previewCommentImg" src="" style="max-height: 60px; border-radius: 4px; border: 1px solid #ddd;">
-                        <i class="ri-close-circle-fill" onclick="clearCommentFile()" 
-                           style="position: absolute; top: -5px; right: -5px; color: red; cursor: pointer; background: white; border-radius: 50%;"></i>
+                <div class="comment-input-area">
+                    <div id="commentMediaPreview" class="comment-media-preview">
+                        <img id="previewCommentImg" src="" class="preview-comment-img">
+                        <i class="ri-close-circle-fill close-preview-icon" onclick="clearCommentFile()"></i>
                     </div>
 
-                    <div style="display: flex; width: 100%; align-items: center; gap: 10px;">
-                        <label for="commentFileInput" style="cursor: pointer; display: flex; align-items: center;">
-                            <i class="ri-image-add-line" style="font-size: 1.2rem; color: #555;"></i>
+                    <div class="input-row">
+                        <label for="commentFileInput" class="upload-icon-label">
+                            <i class="ri-image-add-line upload-icon"></i>
                         </label>
-                        <input type="file" id="commentFileInput" accept="image/*,image/gif" style="display: none;" onchange="previewCommentMedia(this)">
-                        
-                        <input type="text" id="modalCommentInput" placeholder="Add a comment..." style="flex-grow: 1; border: none; outline: none;">
-                        <button onclick="postComment()" style="background: none; border: none; color: #0095f6; font-weight: 600; cursor: pointer;">Post</button>
+                        <input type="file" id="commentFileInput" accept="image/*,image/gif" class="hidden"
+                            onchange="previewCommentMedia(this)">
+
+                        <input type="text" id="modalCommentInput" placeholder="Add a comment..."
+                            class="comment-text-input">
+                        <button onclick="postComment()" class="post-comment-btn">Post</button>
                     </div>
                 </div>
 
             </div>
         </div>
     </div>
-
-    <script th:src="@{/script/home/homepage.js}"></script>
 </body>
+
 </html>

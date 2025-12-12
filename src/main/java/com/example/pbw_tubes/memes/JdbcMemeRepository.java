@@ -367,4 +367,33 @@ public class JdbcMemeRepository implements MemeRepository {
         return count != null && count > 0;
     }
 
+    @Override
+    @Transactional
+    public void addTagsToMeme(Integer memeId, List<String> tags) {
+        if (tags == null || tags.isEmpty())
+            return;
+
+        for (String tagName : tags) {
+            //dibikin lowercase biar semuanya formatnya sa,a
+            tagName = tagName.trim().toLowerCase(); 
+            if (tagName.isEmpty())
+                continue;
+
+            // 1. Cek apakah tag sudah ada, jika belum insert
+            // Menggunakan ON CONFLICT DO NOTHING agar aman (PostgreSQL)
+            String insertTagSql = "INSERT INTO tags (name) VALUES (?) ON CONFLICT (name) DO NOTHING";
+            jdbcTemplate.update(insertTagSql, tagName);
+
+            // 2. Ambil ID Tag (Baik baru dibuat atau sudah ada)
+            String selectTagSql = "SELECT id FROM tags WHERE name = ?";
+            Integer tagId = jdbcTemplate.queryForObject(selectTagSql, Integer.class, tagName);
+
+            // 3. Hubungkan Meme dan Tag di tabel pivot (meme_tags)
+            if (tagId != null) {
+                String insertPivotSql = "INSERT INTO meme_tags (meme_id, tag_id) VALUES (?, ?) ON CONFLICT DO NOTHING";
+                jdbcTemplate.update(insertPivotSql, memeId, tagId);
+            }
+        }
+    }
+
 }

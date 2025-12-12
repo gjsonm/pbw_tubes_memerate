@@ -52,6 +52,6 @@ public class UserController {
       return "Register";
     }
 
-    return "redirect:/";
+    return "redirect:/login";
   }
 }
