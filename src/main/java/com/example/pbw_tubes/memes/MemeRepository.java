@@ -7,46 +7,47 @@ import com.example.pbw_tubes.dto.MemeDto;
 
 public interface MemeRepository {
 
-    Meme save(Meme meme);
+  Meme save(Meme meme);
 
-    Optional<Meme> findById(Integer id);
+  Optional<Meme> findById(Integer id);
 
   int delete(Integer id);
 
-    List<MemeDto> findAllForFeed(Integer currentUserId);
-    
-    List<MemeDto> findAllForFeed(Integer currentUserId, String category);
-    
-    List<MemeDto> findTrending(Integer currentUserId);
+  List<MemeDto> findAllForFeed(Integer currentUserId);
 
-    List<MemeDto> findRandom(Integer currentUserId, int limit);
+  List<MemeDto> findAllForFeed(Integer currentUserId, String category);
 
-    List<MemeDto> searchByTitle(String keyword, Integer currentUserId);
+  List<MemeDto> findTrending(Integer currentUserId);
 
-    List<MemeDto> searchByTitleOrderByUpvote(String keyword, Integer currentUserId);
+  List<MemeDto> findRandom(Integer currentUserId, int limit);
 
-    MemeDto findDetailById(Integer memeId, Integer currentUserId);
+  List<MemeDto> searchByTitle(String keyword, Integer currentUserId);
 
-    List<MemeDto> findSavedMemesByUserId(Integer userId);
+  List<MemeDto> searchByTitleOrderByUpvote(String keyword, Integer currentUserId);
 
-    void saveMeme(Integer userId, Integer memeId);
+  MemeDto findDetailById(Integer memeId, Integer currentUserId);
 
-    void unsaveMeme(Integer userId, Integer memeId);
+  List<MemeDto> findSavedMemesByUserId(Integer userId);
 
-    boolean isSaved(Integer userId, Integer memeId);
+  void saveMeme(Integer userId, Integer memeId);
 
-    boolean toggleUpvote(Integer userId, Integer memeId);
+  void unsaveMeme(Integer userId, Integer memeId);
 
-    boolean hasUserVoted(Integer userId, Integer memeId);
+  boolean isSaved(Integer userId, Integer memeId);
+
+  boolean toggleUpvote(Integer userId, Integer memeId);
+
+  boolean hasUserVoted(Integer userId, Integer memeId);
 
   void updateLockStatus(Integer memeId, boolean isLocked);
 
-    List<Meme> findByUserId(Integer userId);
+  List<Meme> findByUserId(Integer userId);
 
-    List<MemeDto> findByCategoryId(Integer categoryId, Integer currentUserId);
+  List<MemeDto> findByCategoryId(Integer categoryId, Integer currentUserId);
 
-    List<MemeDto> findByCategoryIdOrderByUpvote(Integer categoryId, Integer currentUserId);
+  List<MemeDto> findByCategoryIdOrderByUpvote(Integer categoryId, Integer currentUserId);
 
-    List<MemeDto> findByTagId(Integer tagId, Integer currentUserId);
-    List<MemeDto> findByTagIdOrderByUpvote(Integer tagId, Integer currentUserId);
+  List<MemeDto> findByTagId(Integer tagId, Integer currentUserId);
+
+  List<MemeDto> findByTagIdOrderByUpvote(Integer tagId, Integer currentUserId);
 }

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import com.example.pbw_tubes.aspect.RequiredRole;
 import com.example.pbw_tubes.comments.CommentService;
 import com.example.pbw_tubes.dto.CommentDto;
+import com.example.pbw_tubes.dto.MemeDto;
 import com.example.pbw_tubes.memes.Meme;
 import com.example.pbw_tubes.memes.MemeService;
 
@@ -73,9 +74,13 @@ public class PageController {
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/leaderboard")
-  public String leaderboard(HttpSession session) {
+  public String leaderboard(HttpSession session, Model model) {
     if (session.getAttribute("email") == null)
       return "redirect:/login";
+
+    List<MemeDto> trendlist = memeService.getTrending((int) session.getAttribute("id"));
+    model.addAttribute("username", session.getAttribute("username"));
+    model.addAttribute("trendlist", trendlist);
     return "Leaderboard";
   }
 

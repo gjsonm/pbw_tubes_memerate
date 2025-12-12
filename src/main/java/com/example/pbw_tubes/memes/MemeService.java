@@ -17,7 +17,7 @@ public class MemeService {
 
     @Autowired
     private MemeRepository memeRepository;
-    
+
     // path untuk nyimpen meme(relative ke project ini)
     private final Path fileStorageLocation;
 
@@ -32,7 +32,6 @@ public class MemeService {
         }
     }
 
-
     // ambil Feed (Bisa filter category)
     public List<MemeDto> getFeed(Integer currentUserId, String category) {
         return memeRepository.findAllForFeed(currentUserId, category);
@@ -41,7 +40,7 @@ public class MemeService {
     public List<MemeDto> getTrending(Integer currentUserId) {
         return memeRepository.findTrending(currentUserId);
     }
-    
+
     public List<MemeDto> getRandom(Integer currentUserId, int limit) {
         return memeRepository.findRandom(currentUserId, limit);
     }
@@ -57,22 +56,23 @@ public class MemeService {
         }
         return memeRepository.searchByTitle(keyword, currentUserId);
     }
-    
+
     public List<MemeDto> getSavedMemes(Integer currentUserId) {
         return memeRepository.findSavedMemesByUserId(currentUserId);
     }
 
-
     public Meme uploadMeme(String title, String caption, Integer userId, MultipartFile file) {
-        if (file.isEmpty()) throw new RuntimeException("Gagal: File tidak boleh kosong.");
-        
+        if (file.isEmpty())
+            throw new RuntimeException("Gagal: File tidak boleh kosong.");
+
         try {
             // file.getOriginFilename untuk ambil nama aseli file
             // object.requireNonNull( ) untuk memastikan namanya ga kosong / null, kalo null
             // return null pointer exception
             // StringUtils.cleanPath = buat keamanan, ngehapus .. dan / biar ga bisa ngacak
             // ngacak server
-            String fileName = UUID.randomUUID() + "_" + StringUtils.cleanPath(Objects.requireNonNull(file.getOriginalFilename()));
+            String fileName = UUID.randomUUID() + "_"
+                    + StringUtils.cleanPath(Objects.requireNonNull(file.getOriginalFilename()));
             // nentuin file path tujuan (relative soalnya fileStorageLocationnya juga
             // relative )
             Path targetLocation = this.fileStorageLocation.resolve(fileName);
@@ -86,14 +86,14 @@ public class MemeService {
             meme.setTitle(title);
             meme.setCaption(caption);
             meme.setUserId(userId);
-            
+
             // TODO : PASTIIN RESOURCE HANDLER DI KONFIGURASI BIAR BISA DIAKSES BROWSER
             // save dulu path di server (lokal) dan URL publik(di object)
             meme.setFilePath(targetLocation.toString());
             meme.setFileUrl("/uploads/memes/" + fileName);
             meme.setContentType(file.getContentType());
             meme.setFileSize(file.getSize());
-            
+
             // pilih enum media type (GIF, IMG, ato VIDEO) pake method helper
             String mime = file.getContentType();
             if (mime != null && mime.startsWith("image/gif")) {
@@ -118,11 +118,10 @@ public class MemeService {
         memeRepository.delete(id); // Soft delete
     }
 
-
     public boolean toggleUpvote(Integer userId, Integer memeId) {
         return memeRepository.toggleUpvote(userId, memeId);
     }
-    
+
     public boolean hasUserVoted(Integer userId, Integer memeId) {
         return memeRepository.hasUserVoted(userId, memeId);
     }

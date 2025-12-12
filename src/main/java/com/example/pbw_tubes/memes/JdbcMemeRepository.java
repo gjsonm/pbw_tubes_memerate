@@ -366,5 +366,4 @@ public class JdbcMemeRepository implements MemeRepository {
                 Integer.class, userId, memeId);
         return count != null && count > 0;
     }
-
 }
