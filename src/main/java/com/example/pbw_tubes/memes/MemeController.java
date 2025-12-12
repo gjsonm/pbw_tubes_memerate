@@ -31,16 +31,17 @@ public class MemeController {
     public List<MemeDto> getTrending(@RequestParam(defaultValue = "0") Integer userId) {
         return memeService.getTrending(userId);
     }
-    
+
     @GetMapping("/random")
-    public List<MemeDto> getRandom(@RequestParam(defaultValue = "0") Integer userId, @RequestParam(defaultValue = "20") int limit) {
+    public List<MemeDto> getRandom(@RequestParam(defaultValue = "0") Integer userId,
+            @RequestParam(defaultValue = "20") int limit) {
         return memeService.getRandom(userId, limit);
     }
 
     // ini buat show meme by id
     @GetMapping("/{id}")
     public ResponseEntity<MemeDto> getMemeDetail(
-            @PathVariable Integer id, 
+            @PathVariable Integer id,
             @RequestParam(defaultValue = "0") Integer userId) {
         try {
             return ResponseEntity.ok(memeService.getMemeDetail(id, userId));
@@ -53,21 +54,23 @@ public class MemeController {
     // localhost:8080/api/memes/search?q=kucing
     @GetMapping("/search")
     public List<MemeDto> search(
-            @RequestParam("q") String keyword, 
+            @RequestParam("q") String keyword,
             @RequestParam(defaultValue = "0") Integer userId) {
         return memeService.searchMemes(keyword, userId);
     }
 
     // upload meme
-    @PostMapping(consumes = {"multipart/form-data"})
+    @PostMapping(consumes = { "multipart/form-data" })
     public ResponseEntity<?> uploadMeme(
             @RequestParam String title,
             @RequestParam(required = false) String caption,
             @RequestParam Integer userId,
+            @RequestParam(required = false) Integer categoryId,
+            @RequestParam(required = false) List<String> tags,
             @RequestParam MultipartFile file) {
         try {
             // logika upload meme diatur di service soalnya berhubungan sama file gituan
-            Meme savedMeme = memeService.uploadMeme(title, caption, userId, file);
+            Meme savedMeme = memeService.uploadMeme(title, caption, userId, categoryId, tags, file);
             return ResponseEntity.status(HttpStatus.CREATED).body(savedMeme);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
@@ -81,8 +84,7 @@ public class MemeController {
         return ResponseEntity.ok("Meme berhasil dihapus.");
     }
 
-
-    // api buat buat upvoting 
+    // api buat buat upvoting
     @PostMapping("/{id}/upvote")
     public ResponseEntity<?> toggleUpvote(@PathVariable Integer id, @RequestParam Integer userId) {
         boolean isLiked = memeService.toggleUpvote(userId, id);
@@ -101,8 +103,8 @@ public class MemeController {
         memeService.toggleSaveMeme(userId, id);
         boolean isNowSaved = memeService.isMemeSaved(userId, id);
         return ResponseEntity.ok(Map.of(
-                "success", true, 
-                "isSaved", isNowSaved, 
+                "success", true,
+                "isSaved", isNowSaved,
                 "message", isNowSaved ? "Meme berhasil disimpan!" : "Meme dihapus dari simpanan."));
     }
 
@@ -111,7 +113,7 @@ public class MemeController {
     public boolean isSaved(@PathVariable Integer id, @RequestParam Integer userId) {
         return memeService.isMemeSaved(userId, id);
     }
-    
+
     // ambil semua yang udah penrah disave user
     @GetMapping("/saved")
     public List<MemeDto> getSavedList(@RequestParam Integer userId) {
