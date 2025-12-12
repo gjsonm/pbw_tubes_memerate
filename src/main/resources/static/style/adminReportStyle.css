@@ -698,3 +698,15 @@ body {
 #chart{
   margin-top: 10px;
 }
+
+.export-button{
+  border-radius: 5px;
+  background-color: #ebe6de;
+  border: none;
+  width: 5vw;
+  height: 3vh;
+}
+
+.export-button:hover{
+  background-color: #c9c5be;
+}
