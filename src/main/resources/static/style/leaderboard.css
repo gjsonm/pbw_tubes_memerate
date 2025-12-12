@@ -17,11 +17,13 @@
     --shadow: 0 0.25rem 0.75rem rgba(74, 64, 58, 0.05);
 }
 
-
-
-
-
-
+.main-layout {
+    display: grid;
+    grid-template-columns: 15vw 1fr 8vw;
+    gap: 30px;
+    max-width: 100vw;
+    margin: 0.5rem 1rem;
+}
 
 .leaderboard {
     max-width: 100%;
@@ -49,7 +51,7 @@
     border-radius: 1vh;
 }
 
-.title-row select option{
+.title-row select option {
     padding: 0.6vh 1vw;
     background: #f2e9d6;
     font-size: 0.95rem;
@@ -105,7 +107,7 @@
     position: absolute;
     top: 1.8vh;
     left: 1.5vw;
-    background: rgba(0,0,0,0.25);
+    background: rgba(0, 0, 0, 0.25);
     padding: 0.5vh 1.2vw;
     border-radius: 3vw;
     font-weight: bold;
@@ -114,9 +116,17 @@
 }
 
 
-.gold .card-top { background: goldenrod; }
-.silver .card-top { background: #BABABA; }
-.bronze .card-top { background: #C89B62; }
+.gold .card-top {
+    background: goldenrod;
+}
+
+.silver .card-top {
+    background: #BABABA;
+}
+
+.bronze .card-top {
+    background: #C89B62;
+}
 
 
 .card-bottom {
@@ -137,15 +147,17 @@
     margin-top: 1vh;
     display: inline-block;
     font-size: 0.95rem;
-    text-align :center;
+    text-align: center;
 }
 
 .col-follow .follow-btn {
 
-    white-space: nowrap;  /* biar ga 2 baris */
+    white-space: nowrap;
+    /* biar ga 2 baris */
     text-align: center;
 
 }
+
 .card-bottom .ri-heart-line {
     font-size: 1.6rem;
     margin-left: 1vw;
@@ -153,6 +165,7 @@
     cursor: pointer;
     transition: transform 0.15s ease, color 0.15s ease;
 }
+
 .card-bottom .ri-heart-line:hover {
     color: #ff4444;
     transform: scale(1.12);
@@ -228,6 +241,7 @@
     padding: 0.4vh 0.6vw;
     border-radius: 0.6rem;
 }
+
 .col-follow i:hover {
     color: #ff3b3b;
     transform: scale(1.18);
@@ -257,12 +271,14 @@
 .list::-webkit-scrollbar {
     width: 0.8vh;
 }
+
 .list::-webkit-scrollbar-thumb {
     background: var(--text-primary);
     border-radius: 5vh;
 }
+
 .list::-webkit-scrollbar-thumb:hover {
-    background: rgba(0,0,0,0.2);
+    background: rgba(0, 0, 0, 0.2);
 }
 
 
@@ -356,6 +372,7 @@
     cursor: pointer;
     transition: .2s;
 }
+
 .upload-box i {
     font-size: 6vh;
     margin-bottom: 1vh;
@@ -408,6 +425,7 @@
     flex-wrap: wrap;
     gap: 1vw;
 }
+
 .tag-item {
     background: var(--text-primary);
     color: white;
@@ -444,8 +462,15 @@
 
 /* animasi */
 @keyframes fadeIn {
-    from { opacity: 0; transform: scale(.95); }
-    to { opacity: 1; transform: scale(1); }
+    from {
+        opacity: 0;
+        transform: scale(.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 /* dropdown */
@@ -476,6 +501,7 @@
     max-height: 25vh;
     overflow-y: auto;
 }
+
 .dropdown-content a {
     display: block;
     padding: 1.5vh;

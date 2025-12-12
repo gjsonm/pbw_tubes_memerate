@@ -19,6 +19,8 @@ public interface MemeRepository {
 
   List<MemeDto> findTrending(Integer currentUserId);
 
+  List<MemeDto> findTrendingWeekly(Integer currentUserId);
+
   List<MemeDto> findRandom(Integer currentUserId, int limit);
 
   List<MemeDto> searchByTitle(String keyword, Integer currentUserId);
