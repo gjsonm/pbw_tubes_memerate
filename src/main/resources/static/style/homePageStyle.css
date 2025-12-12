@@ -576,28 +576,144 @@ body {
   height: 4vh;
 }
 
-swiper-container {
-  width: 50vw;
-  height: 30vw;
-}
-
-swiper-slide{
-  text-align: center;
-  font-size: 18px;
-  background: #444;
+.container {
+  height: 50%;
+  width: 100%;
+  /* border: 1px solid black; */
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
-swiper-slide img {
-  display: block;
+.container:nth-child(1) {
+  background-color: burlywood;
+}
+
+.container:nth-child(2) {
+  background-color: #ebe5c2;
+}
+
+.container:nth-child(3) {
+  background-color: #b9b28a;
+}
+
+#left-container,
+#right-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  width: 50%;
+  height: 100%;
+  text-align: center;
+}
+
+.login {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 1rem;
+  /* padding: 8% 0; */
+  height: 40vh;
+}
+
+.login h1 {
+  font-size: 1.5em;
+  width: 70%;
+  text-align: center;
+}
+
+#btn {
+  display: flex;
+  gap: 20px;
+}
+
+.login #btn button {
+  width: 6rem;
+  padding: 8% 0;
+  border: 1px solid var(--radius-lg);
+  background: var(--text-secondary);
+  color: white;
+  border-radius: 20px;
+  font-weight: bold;
+  font-size: 1em;
+}
+
+.container img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+}
+
+.container:last-of-type {
+  height: 25%;
+}
+
+.about-us {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 80%;
+  text-align: center;
+  height: 30vh;
+}
+
+small {
+  margin-top: 2em;
 }
 
 swiper-container {
-  margin-left: auto;
-  margin-right: auto;
+  height: 80vh;
+  width: 60vw;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+swiper-slide {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #eee;
+  font-size: 18px;
+  color: #333;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+swiper-slide img {
+  width: 100vw;
+  height: 100%;
+  object-fit: cover;
+  aspect-ratio: 1/1;
+  display: block;
+}
+
+.slide-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 40px 20px 20px 20px;
+
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+
+  color: white;
+  text-align: left;
+  box-sizing: border-box;
+  z-index: 10;
+}
+
+.slide-overlay h2 {
+  margin: 0 0 5px 0;
+  font-size: 2rem;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.slide-overlay p {
+  margin: 0;
+  font-size: 1.3rem;
+  opacity: 0.9;
 }
