@@ -579,9 +579,10 @@ body {
 swiper-container {
   width: 50vw;
   height: 30vw;
+  margin-bottom: 3em;
 }
 
-swiper-slide{
+swiper-slide {
   text-align: center;
   font-size: 18px;
   background: #444;
@@ -600,4 +601,95 @@ swiper-slide img {
 swiper-container {
   margin-left: auto;
   margin-right: auto;
+}
+
+.container {
+  height: 50%;
+  width: 100%;
+  /* border: 1px solid black; */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container:nth-child(1){
+  background-color: burlywood;
+  
+}
+
+.container:nth-child(2){
+  background-color: #EBE5C2;
+  
+}
+
+.container:nth-child(3){
+  background-color: #B9B28A;
+  
+}
+
+#left-container,
+#right-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  width: 50%;
+  height: 100%;
+  text-align: center;
+}
+
+
+.login {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 1rem;
+  /* padding: 8% 0; */
+  height: 40vh;
+}
+
+.login h1 {
+  font-size: 1.5em;
+  width: 70%;
+  text-align: center;
+}
+
+#btn{
+  display: flex;
+  gap: 20px;
+}
+
+.login #btn button{
+  width: 6rem;
+  padding: 8% 0;
+  border: 1px solid var(--radius-lg);
+  background: var(--text-secondary);
+  color: white;
+  border-radius: 20px;
+  font-weight: bold;
+  font-size: 1em;
+}
+
+.container img{
+  width: 100%;
+  height:100%;
+}
+
+.container:last-of-type{
+  height: 25%;
+}
+
+.about-us{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 80%;
+  text-align: center;
+  height: 30vh;
+}
+
+small{
+  margin-top: 2em;
 }
