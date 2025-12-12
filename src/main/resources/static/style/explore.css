@@ -582,3 +582,57 @@ body {
     margin-bottom: 1vh;
     height: 4vh;
 }
+
+.category-filter-container {
+    margin: 1.5vh 0;
+    display: flex;
+    gap: 1vh;
+    overflow-x: auto;
+    padding-bottom: 0.5vh;
+    scrollbar-width: none;
+}
+
+.category-filter-container::-webkit-scrollbar {
+    display: none;
+}
+
+.radio-chip {
+    position: relative;
+    display: inline-block;
+}
+
+.radio-chip input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+}
+
+.radio-chip span {
+    display: inline-block;
+    padding: 0.8vh 1.6vh;
+    background-color: var(--bg-card);
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.radio-chip input:checked+span {
+    background-color: var(--text-primary);
+    color: white;
+    border-color: var(--text-primary);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.radio-chip span:hover {
+    background-color: #eee;
+}
+
+.radio-chip input:checked+span:hover {
+    background-color: #333;
+}
