@@ -50,4 +50,7 @@ public interface MemeRepository {
   List<MemeDto> findByTagId(Integer tagId, Integer currentUserId);
 
   List<MemeDto> findByTagIdOrderByUpvote(Integer tagId, Integer currentUserId);
+
+  void addTagsToMeme(Integer memeId, List<String> tags);
+
 }

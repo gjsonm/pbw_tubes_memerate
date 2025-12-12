@@ -61,7 +61,8 @@ public class MemeService {
         return memeRepository.findSavedMemesByUserId(currentUserId);
     }
 
-    public Meme uploadMeme(String title, String caption, Integer userId, MultipartFile file) {
+    public Meme uploadMeme(String title, String caption, Integer userId, Integer categoryId, List<String> tags,
+            MultipartFile file) {
         if (file.isEmpty())
             throw new RuntimeException("Gagal: File tidak boleh kosong.");
 
@@ -87,6 +88,8 @@ public class MemeService {
             meme.setCaption(caption);
             meme.setUserId(userId);
 
+            meme.setCategoryId(categoryId);
+
             // TODO : PASTIIN RESOURCE HANDLER DI KONFIGURASI BIAR BISA DIAKSES BROWSER
             // save dulu path di server (lokal) dan URL publik(di object)
             meme.setFilePath(targetLocation.toString());
@@ -107,7 +110,12 @@ public class MemeService {
             meme.setLocked(false);
             meme.setActive(true);
 
-            return memeRepository.save(meme);
+            Meme savedMeme = memeRepository.save(meme);
+            if (tags != null && !tags.isEmpty()) {
+                memeRepository.addTagsToMeme(savedMeme.getId(), tags);
+            }
+
+            return savedMeme;
 
         } catch (IOException ex) {
             throw new RuntimeException("Gagal upload file", ex);
