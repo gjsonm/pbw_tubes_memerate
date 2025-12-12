@@ -1,6 +1,8 @@
 package com.example.pbw_tubes;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -8,6 +10,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import com.example.pbw_tubes.aspect.RequiredRole;
+import com.example.pbw_tubes.comments.CommentService;
+import com.example.pbw_tubes.dto.CommentDto;
 import com.example.pbw_tubes.memes.Meme;
 import com.example.pbw_tubes.memes.MemeService;
 
@@ -18,6 +22,9 @@ public class PageController {
 
   @Autowired
   MemeService memeService;
+
+  @Autowired
+  CommentService commentService;
 
   @RequiredRole("*")
   @GetMapping({ "/", "" })
@@ -35,9 +42,19 @@ public class PageController {
   @GetMapping("/profile")
   public String profile(Model model, HttpSession session) {
     List<Meme> memelist = memeService.getMemeForUser((int) session.getAttribute("id"));
+
+    // ini jadi mapping 1 1 setiap si meme ke komen, biar tinggal pake di thymeleaf
+    Map<Integer, List<CommentDto>> memeCommentsMap = new HashMap<>();
+    for (Meme meme : memelist) {
+      List<CommentDto> comments = commentService.getTopCommentsByMeme(meme.getId(),
+          (Integer) session.getAttribute("id")); // Ambil komentar berdasarkan memeId
+      memeCommentsMap.put(meme.getId(), comments);
+    }
     model.addAttribute("username", session.getAttribute("username"));
     model.addAttribute("post_count", memeService.getMemeForUser((int) session.getAttribute("id")).size());
     model.addAttribute("memelist", memelist);
+    model.addAttribute("memecommentsmap", memeCommentsMap); // Tambahkan data komentar ke model
+
     return "Profile";
   }
 
