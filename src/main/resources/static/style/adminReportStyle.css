@@ -694,3 +694,7 @@ body {
 .closeModal:hover {
     opacity: 1;
 }
+
+#chart{
+  margin-top: 10px;
+}
