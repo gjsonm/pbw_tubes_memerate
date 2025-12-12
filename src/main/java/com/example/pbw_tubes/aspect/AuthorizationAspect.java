@@ -22,7 +22,7 @@ public class AuthorizationAspect {
 
     String[] permitted = requiredRole.value();
     for (String role : permitted) {
-      if (role == session.getAttribute("role")) {
+      if (role.equals(session.getAttribute("role"))) {
         return;
       }
     }

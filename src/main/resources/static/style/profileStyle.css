@@ -780,3 +780,48 @@
         transform: scale(1);
     }
 }
+
+.comment-text-input {
+    flex-grow: 1;
+    border: none;
+    outline: none;
+}
+
+.post-comment-btn {
+    background: none;
+    border: none;
+    color: #0095f6;
+    font-weight: 600;
+    cursor: pointer;
+    padding-right: 10px;
+}
+
+.upload-icon-label {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.upload-icon {
+    font-size: 1.2rem;
+    color: #555;
+}
+
+.input-row {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 1vh;
+}
+
+.comment-media-preview {
+    display: none;
+    position: relative;
+    width: fit-content;
+}
+
+.preview-comment-img {
+    max-height: 6vh;
+    border-radius: 0.4vh;
+    border: 1px solid #ddd;
+}

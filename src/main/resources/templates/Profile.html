@@ -140,14 +140,14 @@
             <div class="left-header">
               <img src="/assets/PP.jpg" alt="" style="border-radius: 50%;" class="small-icon">
               <div class="detail-profil">
-                <p th:text="${meme.title}">name</p>
+                <h3 th:text="${meme.title}">name</h3>
                 <p th:text="${username}">name</p>
+                <small th:text="${#strings.substring(meme.createdAt,0,10)}">3 hour</small>
               </div>
             </div>
             <div class="right-header">
               <i class="ri-close-line" style="font-size: 1.5rem; cursor: pointer; margin-left: 10px;"
                 onclick="closePopup()"></i>
-              <small>3 hour</small>
             </div>
           </div>
           <div class="comment-container">
@@ -169,26 +169,23 @@
             </div>
           </div>
         </div>
-        <div class="bottom">
-
-          <div class="bottom-header">
-            <div class="bottom-left">
-              <div class="like-btn">
-                <i class="ri-heart-line"></i> 31k
-                <!-- <i class="ri-heart-fill"></i> Jika sudah klik love -->
-              </div>
-              <div class="comment-btn">
-                <i class="ri-chat-4-line"></i> 13
-
-              </div>
-            </div>
-            <div class="bottom-right">
-              <i class="ri-bookmark-line"></i>
-            </div>
+        <div class="comment-input-area">
+          <div id="commentMediaPreview" class="comment-media-preview">
+            <img id="previewCommentImg" src="" class="preview-comment-img" />
+            <i class="ri-close-circle-fill close-preview-icon" onclick="clearCommentFile()"></i>
           </div>
-          <div class="comment-input">
-            <textarea name="" id="" style="resize: none; overflow: auto;"></textarea>
-            <button type="submit">Post</button>
+
+          <div class="input-row">
+            <label for="commentFileInput" class="upload-icon-label">
+              <i class="ri-image-add-line upload-icon"></i>
+            </label>
+            <input type="file" id="commentFileInput" accept="image/*,image/gif" class="hidden"
+              onchange="previewCommentMedia(this)" />
+
+            <input type="text" id="modalCommentInput" placeholder="Add a comment..." class="comment-text-input" />
+            <button onclick="postComment()" class="post-comment-btn">
+              Post
+            </button>
           </div>
         </div>
       </div>

@@ -33,14 +33,19 @@ public class PageController {
   }
 
   @RequiredRole("*")
-  @GetMapping({ "/explore" })
-  public String explore() {
+  @GetMapping("/explore")
+  public String explore(HttpSession session) {
+    if (session.getAttribute("email") == null)
+      return "redirect:/login";
     return "Explore";
   }
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/profile")
   public String profile(Model model, HttpSession session) {
+    if (session.getAttribute("email") == null)
+      return "redirect:/login";
+
     List<Meme> memelist = memeService.getMemeForUser((int) session.getAttribute("id"));
 
     // ini jadi mapping 1 1 setiap si meme ke komen, biar tinggal pake di thymeleaf
@@ -60,37 +65,49 @@ public class PageController {
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/setting")
-  public String setting() {
+  public String setting(HttpSession session) {
+    if (session.getAttribute("email") == null)
+      return "redirect:/login";
     return "Settings";
   }
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/leaderboard")
-  public String leaderboard() {
+  public String leaderboard(HttpSession session) {
+    if (session.getAttribute("email") == null)
+      return "redirect:/login";
     return "Leaderboard";
   }
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/notifikasi")
-  public String notifikasi() {
+  public String notifikasi(HttpSession session) {
+    if (session.getAttribute("email") == null)
+      return "redirect:/login";
     return "Notifikasi";
   }
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/create")
-  public String create() {
+  public String create(HttpSession session) {
+    if (session.getAttribute("email") == null)
+      return "redirect:/login";
     return "Create";
   }
 
   @RequiredRole("MODERATOR")
   @GetMapping("/report")
-  public String report() {
+  public String report(HttpSession session) {
+    if (session.getAttribute("email") == null)
+      return "redirect:/login";
     return "ReportAdmin";
   }
 
   @RequiredRole("MODERATOR")
   @GetMapping("/usermanagement")
-  public String userManagement() {
+  public String userManagement(HttpSession session) {
+    if (session.getAttribute("email") == null)
+      return "redirect:/login";
     return "userManagement";
   }
 }

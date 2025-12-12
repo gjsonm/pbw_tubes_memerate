@@ -47,6 +47,59 @@ window.onclick = function (e) {
   }
 };
 
+// ini buat post comment
+async function postComment() {
+  const text = document.getElementById("modalCommentInput").value;
+  const fileInput = document.getElementById("commentFileInput");
+  const file = fileInput ? fileInput.files[0] : null;
+
+  if (!text && !file) return;
+
+  const formData = new FormData();
+  formData.append("userId", 1);
+  formData.append("memeId", currentOpenMemeId);
+  if (text) formData.append("content", text);
+  if (file) formData.append("file", file);
+  const commentCounter = document.getElementById("commentCounter");
+  if (commentCounter)
+    commentCounter.innerText =
+      parseInt(commentCounter.innerText) + 1 + " comments";
+
+  try {
+    const res = await fetch(API_COMMENT, { method: "POST", body: formData });
+    if (res.ok) {
+      document.getElementById("modalCommentInput").value = "";
+      clearCommentFile();
+      loadComments(currentOpenMemeId);
+    } else {
+      alert("Gagal mengirim komentar.");
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+function previewCommentMedia(input) {
+  const previewBox = document.getElementById("commentMediaPreview");
+  const previewImg = document.getElementById("previewCommentImg");
+
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      previewImg.src = e.target.result;
+      previewBox.style.display = "block";
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function clearCommentFile() {
+  const input = document.getElementById("commentFileInput");
+  if (input) input.value = "";
+  const preview = document.getElementById("commentMediaPreview");
+  if (preview) preview.style.display = "none";
+}
+
 
 // UNTUK MODAL CREATE POST
 function openUploadModal() {
