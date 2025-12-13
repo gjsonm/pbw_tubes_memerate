@@ -28,6 +28,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
 });
 
+fetch("api/report")
+  .then(res => res.json())
+  .then(data => {
+    chart.data.labels = data.map(d => d.title);
+    chart.data.datasets[0].data = data.map(d => d.upvoteCount);
+    chart.update();
+  })
+  .catch(error => {
+    console.error('Error fetching report data:', error);
+  });
+
+
 function download_pdf(){
   const pdf = document.getElementById("reportChart");
   html2pdf().from(pdf).save("Report");
