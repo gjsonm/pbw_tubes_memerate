@@ -58,10 +58,10 @@ public interface MemeRepository {
   // pagination dan filtering buat di bagian admin
   List<MemeDto> findAllWithPagination(int limit, int offset);
 
-  List<MemeDto> findCategoriesWithPagination(String categoryName, int limit, int offset);
+  List<MemeDto> findByCategoryWithPagination(Integer categoryId, int limit, int offset);
 
   int countAllMemes();
 
-  int countSearchMemes(String keyword);
+  int countMemesByCategory(Integer categoryId);
 
 }
