@@ -16,28 +16,31 @@
     <link rel="stylesheet" href="/style/styleGlobal.css" />
     <link rel="shortcut icon" href="/assets/LogoPic.png" type="image/x-icon" />
     <script src="/script/explore.js" defer></script>
+      <script th:src="@{/script/createPost.js}"></script>
+
+      <script th:src="@{/script/navbar.js}"></script>
   </head>
 
   <body>
-    <nav class="navbar">
+  <!-- NAVBAR -->
+  <nav class="navbar">
       <div class="nav-container">
-        <div class="logo">
-          <img src="/assets/LogoMemeText.png" alt="" />
-        </div>
-        <a href="/explore">
-          <div class="search-bar">
-            <i class="ri-search-line"></i>
-            <input type="text" placeholder="Search memes..." />
+          <div class="logo">
+              <img src="/assets/LogoMemeText.png"/>
           </div>
-        </a>
-        <div class="nav-icons">
-          <i class="ri-notification-2-line"></i>
-          <i class="ri-add-box-line"></i>
-          <img src="/assets/PP.jpg" alt="User" class="nav-avatar" />
-        </div>
-      </div>
-    </nav>
 
+          <div class="search-bar">
+              <i class="ri-search-line"></i>
+              <input type="text" placeholder="Search memes..."/>
+          </div>
+
+          <div class="nav-icons">
+              <i class="ri-logout-box-r-line"></i>
+
+              <img src="/PP.jpg" class="nav-avatar"/>
+          </div>
+      </div>
+  </nav>
     <div class="main-layout">
       <aside class="sidebar-left">
         <ul class="menu-list">

@@ -11,6 +11,33 @@ let searchTimeout = null;
 const currentUserId = window.currentUserId || 0;
 const currentUserRole = window.currentUserRole || 'GUEST';
 
+    // redirect ke profile page pas pp diclick
+    const navAvatar = document.querySelector(".nav-avatar");
+    if (navAvatar) {
+        navAvatar.addEventListener("click", () => {
+            window.location.href = "pbw_tubes/pbw_tubes.main/templates/home/profile.html";
+        });
+    }
+
+    // redirect ke login page pas logout diclick
+    const logout = document.querySelector(".ri-logout-box-r-line");
+    if (logout) {
+        logout.addEventListener("click", () => {
+            window.location.href = "pbw_tubes/pbw_tubes.main/templates/home/login.html";
+        });
+    }
+
+    //event listener untuk searchbar
+  const searchInput = document.getElementById("searchInput");
+  if (searchInput) {
+    searchInput.addEventListener("input", (e) => {
+      clearTimeout(searchTimeout);
+      //tunggu 500 detik biar ga request bombing
+      searchTimeout = setTimeout(() => {
+        handleSearch(e.target.value);
+      }, 500);
+    });
+  }
 document.addEventListener('DOMContentLoaded', () => {
     loadFeed();
     loadTrending();
