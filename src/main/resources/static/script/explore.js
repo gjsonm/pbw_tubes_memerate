@@ -1,8 +1,8 @@
-(function() {
+(function () {
     const API_MEME = '/api/memes';
     const API_COMMENT = '/api/comments';
     const API_CATEGORIES = '/api/categories';
-    
+
     // ambil session id sama role
     const currentUserId = window.currentUserId || 0;
     const currentUserRole = window.currentUserRole || 'GUEST';
@@ -14,7 +14,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         loadFeed();
         loadTrending();
-        loadCategories(); 
+        loadCategories();
 
         //event listener untuk searchbar
         const searchInput = document.getElementById("searchInput");
@@ -92,7 +92,7 @@
                 //loading lazy tuh biar kalo udah banyak datanya ga di load dulu, nunggu kita scroll deket ke conten baru di load
                 mediaHtml = `<img src="${m.fileUrl}" style="width:100%; height:100%; object-fit:cover;" loading="lazy">`;
             }
-            
+
             let tagsHtml = '';
             if (m.tags && m.tags.length > 0) {
                 tagsHtml = `<div style="font-size:0.8em; color:#007bff; margin-bottom:5px;">`;
@@ -165,10 +165,10 @@
         try {
             const res = await fetch(API_CATEGORIES);
             const categories = await res.json();
-            
+
             //buat chips categories diatas
             const categoriesChips = document.getElementById("category-chips");
-            
+
             if (categoriesChips) {
                 categoriesChips.innerHTML = `
                     <label class="radio-chip">
@@ -190,7 +190,7 @@
     }
 
     //ini buat upvote meme dengan system update ui dan backendnya terpisah jadi ga perlu load ulang 
-    window.upvoteMeme = async function(memeId, event = null) {
+    window.upvoteMeme = async function (memeId, event = null) {
         if (event) event.stopPropagation(); // ini tuh biar kalo user mencet di tombol likenya ya ga kebuka pop up nya soapnya pas bubbling di stop
 
         const userId = currentUserId;
@@ -253,7 +253,7 @@
             //update di backend secara "terpisah"
             const res = await fetch(`${API_MEME}/${memeId}/upvote`, { method: 'POST' }); // Tidak perlu userId param
 
-            if(res.status === 401) {
+            if (res.status === 401) {
                 alert("Silakan login untuk like.");
                 throw new Error("Unauthorized");
             }
@@ -286,7 +286,7 @@
     };
 
     // untuk save meme yang ga ga perlu reload (mirip sama yangn like)
-    window.saveMeme = async function(memeId, event = null) {
+    window.saveMeme = async function (memeId, event = null) {
         if (event) event.stopPropagation();
 
         const userId = currentUserId;
@@ -315,8 +315,8 @@
         // update di bagian backednnya secara terpisah sehingga ga usah load lagi 
         try {
             const res = await fetch(`${API_MEME}/${memeId}/save`, { method: 'POST' }); // Tidak perlu userId param
-            
-            if(res.status === 401) {
+
+            if (res.status === 401) {
                 alert("Silakan login untuk menyimpan.");
                 throw new Error("Unauthorized");
             }
@@ -363,7 +363,7 @@
     }
 
     //open pop up yang nampilin sebuah meme yang dipanggil / diklik
-    window.openMemeModal = async function(id) {
+    window.openMemeModal = async function (id) {
         currentOpenMemeId = id;
         const modal = document.getElementById("memeModal");
 
@@ -406,7 +406,14 @@
             //cek udah pernah di save blm
             const isSaved = m.savedByCurrentUser;
 
+            //username uploader meme
             document.getElementById('modalUsername').innerText = `${m.username || 'User #' + m.userId}`;
+            //foto profile uploader meme
+            const modalUserPic = document.getElementById('modalUserPic');
+            if (modalUserPic) {
+                modalUserPic.src = m.userProfilePic || '/assets/PP.jpg';
+                console.log(m.userProfilePic)
+            }
 
             //cek yang mau lockk olom komen itu admin atau owner
             const isOwner = (m.userId === currentUserId);
@@ -501,7 +508,7 @@
     };
 
     //lock kolom komentar meme 
-    window.toggleLockMeme = async function() {
+    window.toggleLockMeme = async function () {
         const lockBtn = document.getElementById('lockBtn');
         const isCurrentlyLocked = lockBtn.classList.contains('ri-lock-2-fill');
         const newStatus = !isCurrentlyLocked;
@@ -519,7 +526,7 @@
         }
     };
 
-    window.closeMemeModal = function() {
+    window.closeMemeModal = function () {
         document.getElementById("memeModal").style.display = "none";
         document.getElementById("modalMediaBox").innerHTML = "";
         currentOpenMemeId = null;
@@ -589,7 +596,7 @@
     }
 
     //fungsinya sih ngeupdate tampilan di frontend tapi send data di backend, ga perlu selalu reload page
-    window.upvoteComment = async function(commentId) {
+    window.upvoteComment = async function (commentId) {
 
         // ambil icon hati yg penuh ato yang garis doang skrg sama jumlah upvotenya
         const icon = document.getElementById(`heart-icon-${commentId}`);
@@ -620,7 +627,7 @@
             const res = await fetch(`${API_COMMENT}/${commentId}/upvote`, { method: 'POST' }); // userId dihapus
 
             if (res.status === 401) {
-                 //klo ada error revert icon dan jumlah upvote
+                //klo ada error revert icon dan jumlah upvote
                 icon.className = previousClass;
                 icon.style.color = previousColor;
                 countSpan.innerText = previousCount;
@@ -657,7 +664,7 @@
     };
 
     //buat liat dulu foto/gif yang ada di komen sblm di komen beneran, bisa di cancel juga
-    window.previewCommentMedia = function(input) {
+    window.previewCommentMedia = function (input) {
         const previewBox = document.getElementById("commentMediaPreview");
         const previewImg = document.getElementById("previewCommentImg");
 
@@ -672,7 +679,7 @@
     };
 
     //ini cuman ngereset si kontainernya ke kondisi kosong, buat pas mau upload lagi udah berih
-    window.clearCommentFile = function() {
+    window.clearCommentFile = function () {
         const input = document.getElementById("commentFileInput");
         if (input) input.value = "";
         const preview = document.getElementById("commentMediaPreview");
@@ -680,7 +687,7 @@
     };
 
     //komen yang udah nyambung ke api
-    window.postComment = async function() {
+    window.postComment = async function () {
         const text = document.getElementById("modalCommentInput").value;
         const fileInput = document.getElementById("commentFileInput");
         const file = fileInput ? fileInput.files[0] : null;
@@ -696,10 +703,10 @@
 
         try {
             const res = await fetch(API_COMMENT, { method: "POST", body: formData });
-            
+
             if (res.status === 401) {
-                 alert("Silakan login untuk komentar.");
-                 return;
+                alert("Silakan login untuk komentar.");
+                return;
             }
 
             if (res.ok) {

@@ -72,7 +72,13 @@
                 <h1>Top 10 Trending hari ini</h1>
                 <swiper-container class="mySwiper" pagination="true" pagination-dynamic-bullets="true">
                     <swiper-slide th:each="trend: ${trendweekly}">
-                        <img th:src="${trend.fileUrl}" alt="Meme" />
+
+                        <video th:if="${trend.mediaType.name() == 'VIDEO'}" th:src="${trend.fileUrl}" controls muted
+                            loop>
+                        </video>
+
+                        <img th:unless="${trend.mediaType.name() == 'VIDEO'}" th:src="${trend.fileUrl}" alt="Meme" />
+
                         <div class="slide-overlay">
                             <h2 th:text="${trend.title}">Meme Kucing Lucu</h2>
                             <p th:text="'Upvote: '+ ${trend.upvoteCount}">
