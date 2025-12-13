@@ -104,6 +104,7 @@ public class JdbcMemeRepository implements MemeRepository {
         } else {
             dto.setTags(new ArrayList<>());
         }
+        dto.setLocked(rs.getBoolean("is_locked"));
 
         return dto;
     };
@@ -379,16 +380,15 @@ public class JdbcMemeRepository implements MemeRepository {
             if (tagName.isEmpty())
                 continue;
 
-            // 1. Cek apakah tag sudah ada, jika belum insert
-            // Menggunakan ON CONFLICT DO NOTHING agar aman (PostgreSQL)
+            // cek klo udah ada ga usah ngapa ngapain, ON CONFLICT (name) DO NOTHING
             String insertTagSql = "INSERT INTO tags (name) VALUES (?) ON CONFLICT (name) DO NOTHING";
             jdbcTemplate.update(insertTagSql, tagName);
 
-            // 2. Ambil ID Tag (Baik baru dibuat atau sudah ada)
+            // ambil id tag yang udah di insert barusan
             String selectTagSql = "SELECT id FROM tags WHERE name = ?";
             Integer tagId = jdbcTemplate.queryForObject(selectTagSql, Integer.class, tagName);
 
-            // 3. Hubungkan Meme dan Tag di tabel pivot (meme_tags)
+            // gabungin di tabel relasi many to many memetag
             if (tagId != null) {
                 String insertPivotSql = "INSERT INTO meme_tags (meme_id, tag_id) VALUES (?, ?) ON CONFLICT DO NOTHING";
                 jdbcTemplate.update(insertPivotSql, memeId, tagId);
