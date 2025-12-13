@@ -40,122 +40,14 @@
     <div class="main-layout">
         <aside class="sidebar-left">
             <ul class="menu-list">
-                <li><a href="#"><i class="ri-home-2-line"></i> Home</a></li>
-                <li><a href="#"><i class="ri-trophy-line"></i> Leaderboard</a></li>
-                <li><a href="#"><i class="ri-bookmark-line"></i> Saved</a></li>
-                <li><a href="#"><i class="ri-add-large-line"></i> Create</a></li>
-                <li><a href="#"><i class="ri-user-3-line"></i> Profile</a></li>
+                <li><a href="#"><i class="ri-home-2-line"></i> Admin Area</a></li>
+                <li><a href="#"><i class="ri-user-3-line"></i> User Management</a></li>
                 <li class="active"><a href="#"><i class="ri-bar-chart-2-line"></i>Report</a></li>
 
             </ul>
         </aside>
 
         <main class="content">
-            <div class="header-content">
-                <div class="custom-dropdown">
-                    <div class="select-selected" id="displaySelect">
-                        <p>User</p>
-                        <i class="ri-arrow-drop-down-line"></i>
-                    </div>
-                    <div class="select-items hidden" id="optionList">
-                        <div class="option-item" data-value="user">User</div>
-                        <div class="option-item" data-value="meme">Meme</div>
-                        <div class="option-item" data-value="kategori">Kategori</div>
-                    </div>
-                    <input type="hidden" name="category" id="realValue" value="user">
-                </div>
-
-                <div class="toggle-container">
-                    <div class="toggle-switch">
-                        <input type="radio" id="alltime" name="period" value="alltime" checked
-                            onchange="Filter(this.value)">
-                        <label for="alltime">All Time</label>
-
-                        <input type="radio" id="monthly" name="period" value="monthly" onchange="Filter(this.value)">
-                        <label for="monthly">Monthly</label>
-
-                        <span class="glider"></span>
-                    </div>
-                </div>
-            </div>
-            <div class="list" id="user" style="display: none; visibility: hidden;">
-                <h2>List User</h2>
-                <div class="row user">
-                    <div class="left-section">
-                        <img src="/assets/PP.jpg" class="mini-avatar">
-                        <div class="detail-profil">
-                            <span>name</span>
-                            <span>username</span>
-                        </div>
-                    </div>
-                    <div class="right-section">
-                        <i class="ri-indeterminate-circle-line"></i>
-                    </div>
-                </div>
-                <div class="row user">
-                    <div class="left-section">
-                        <img src="/assets/PP.jpg" class="mini-avatar">
-                        <div class="detail-profil">
-                            <span>name</span>
-                            <span>username</span>
-                        </div>
-                    </div>
-                    <div class="right-section">
-                        <i class="ri-indeterminate-circle-line"></i>
-                    </div>
-                </div>
-                <div class="row user">
-                    <div class="left-section">
-                        <img src="/assets/PP.jpg" class="mini-avatar">
-                        <div class="detail-profil">
-                            <span>name</span>
-                            <span>username</span>
-                        </div>
-                    </div>
-                    <div class="right-section">
-                        <i class="ri-indeterminate-circle-line"></i>
-                    </div>
-                </div>
-            </div>
-            <div class="list" id="kategori" style="display: none; visibility: hidden;">
-                <h2>TOP 10 List Kategori</h2>
-                <div class="row kategori">
-                    <div class="left-section">
-                        <h3>1.</h3>
-                        <img src="/assets/PP.jpg" class="mini-avatar">
-                        <div class="detail-profil">
-                            <span>Fun</span>
-                        </div>
-                    </div>
-                    <div class="right-section">
-                        <i class="ri-indeterminate-circle-line"></i>
-                    </div>
-                </div>
-                <div class="row kategori">
-                    <div class="left-section">
-                        <h3>2.</h3>
-                        <img src="/assets/PP.jpg" class="mini-avatar">
-                        <div class="detail-profil">
-                            <span>Cat</span>
-                        </div>
-                    </div>
-                    <div class="right-section">
-                        <i class="ri-indeterminate-circle-line"></i>
-                    </div>
-                </div>
-                <div class="row kategori">
-                    <div class="left-section">
-                        <h3>3.</h3>
-                        <img src="/assets/PP.jpg" class="mini-avatar">
-                        <div class="detail-profil">
-                            <span>Swiper</span>
-                        </div>
-                    </div>
-                    <div class="right-section">
-                        <i class="ri-indeterminate-circle-line"></i>
-                    </div>
-                </div>
-            </div>
             <div class="list" id="meme">
                 <h2>Top 10 Meme</h2>
                 <div class="row meme">
@@ -197,7 +89,7 @@
                     </div>
                 </div>
             </div>
-            <div class="popup">
+            <div class="popup" style="visibility: hidden;">
                 <main class="container-popup">
                     <h4>Apakah anda yakin akan menghapus?</h4>
                     <div class="btn">
@@ -205,8 +97,6 @@
                         <button type="button" value="Accept">Accept</button>
                     </div>
                 </main>
-        
-                
             </div>
             <div class="list" id="chart">
                 <h2>Chart</h2>
@@ -216,66 +106,7 @@
                 <button onclick="download_pdf()" class="export-button">Export to PDF</button>
             </div>
         </main>
-        <aside class="sidebar-right">
-            <h3>Trending Memes</h3>
-            <div class="trend-item">
-                <img src="/assets/Grandma.jpg" alt="Trend Grandma">
-                <div class="trend-info">
-                    <span>Grandma</span>
-                    <small>12k posts</small>
-                </div>
-            </div>
-            <div class="trend-item">
-                <img src="/assets/Bahlil.jpg" alt="Trend Bahlil">
-                <div class="trend-info">
-                    <span>Bahlil</span>
-                    <small>8k posts</small>
-                </div>
-            </div>
-        </aside>
     </div>
-
-<!-- ===================  POPUP CREATE POST  =================== -->
-<div id="uploadModal" class="modal">
-    <div class="modal-content">
-
-        <h2>Create Post</h2>
-
-
-        <label class="upload-box" id="dropArea">
-            <input type="file" id="fileInput" accept="image/*,video/*" hidden>
-            <i class="ri-upload-cloud-2-line"></i>
-            <p>Upload Meme (Image/Video)</p>
-        </label>
-
-
-        <div id="preview"></div>
-
-
-        <textarea placeholder="Write a caption..." class="caption-box"></textarea>
-        <div class="tag-input-container">
-            <input type="text" id="tagInput" class="tag-box" placeholder="Add tag...">
-            <button id="addTagBtn" class="tag-add-btn">+</button>
-        </div>
-
-        <div id="tagList" class="tag-list"></div>
-
-        <div class="dropdown">
-            <button class="dropdown-btn">Categories <i class="ri-arrow-down-s-line"></i></button>
-
-            <div class="dropdown-content">
-                <a href="#">Trending</a>
-                <a href="#">School</a>
-                <a href="#">The 90's</a>
-
-            </div>
-        </div>
-
-        <button class="btn-post">Post</button>
-        <span class="closeModal">&times;</span>
-    </div>
-</div>
-
 </body>
 
 </html>
