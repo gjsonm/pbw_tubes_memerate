@@ -2,31 +2,67 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MemeRate - Explore</title>
-    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" th:href="@{/style/explore.css}" />
-    <link rel="stylesheet" th:href="@{/style/styleGlobal.css}" />
-    <link rel="shortcut icon" th:href="@{/assets/LogoPic.png}" type="image/x-icon" />
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/style/explore.css}">
+    <link rel="stylesheet" th:href="@{/style/styleGlobal.css}">
+    <link rel="shortcut icon" th:href="@{/assets/LogoPic.png}" type="image/x-icon">
+
+    <style>
+        .meme-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .main-container {
+            display: flex;
+            width: 900px;
+            height: 85vh;
+            background: white;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @media (max-width: 900px) {
+            .main-container {
+                flex-direction: column;
+                width: 100%;
+                height: 100%;
+            }
+        }
+    </style>
 </head>
 
 <body>
+
     <nav class="navbar">
         <div class="nav-container">
             <div class="logo">
-                <img th:src="@{/assets/LogoMemeText.png}" alt="Logo" />
+                <img th:src="@{/assets/LogoMemeText.png}" alt="Logo">
             </div>
 
             <div class="search-bar">
                 <i class="ri-search-line"></i>
-                <input type="text" id="searchInput" placeholder="Search memes..." />
+                <input type="text" id="searchInput" placeholder="Search memes...">
             </div>
 
             <div class="nav-icons">
                 <i class="ri-notification-2-line"></i>
-                <i class="ri-add-box-line" onclick="openUploadModal()" style="cursor: pointer"></i>
+                <i class="ri-add-box-line" onclick="openUploadModal()" style="cursor: pointer;"></i>
+
                 <a th:href="@{/profile}" th:if="${session.username != null}">
                     <img th:src="@{/assets/PP.jpg}" class="nav-avatar">
                 </a>
@@ -39,56 +75,21 @@
     </nav>
 
     <div class="main-layout">
+
         <aside class="sidebar-left">
             <ul class="menu-list">
-                <li>
-                    <a th:href="@{/}"><i class="ri-home-2-line"></i> Home</a>
-                </li>
-                <li class="active">
-                    <a th:href="@{/explore}"><i class="ri-compass-line"></i> Explore</a>
-                </li>
-                <li>
-                    <a th:href="@{/leaderboard}"><i class="ri-trophy-line"></i> Leaderboard</a>
-                </li>
-                <li>
-                    <a th:href="@{/saved}"><i class="ri-bookmark-line"></i> Saved</a>
-                </li>
-                <li>
-                    <a href="#" onclick="openUploadModal()"><i class="ri-add-large-line"></i> Create</a>
-                </li>
-                <li>
-                    <a th:href="@{/profile}"><i class="ri-user-3-line"></i> Profile</a>
-                </li>
+                <li><a th:href="@{/}"><i class="ri-home-2-line"></i> Home</a></li>
+                <li class="active"><a th:href="@{/explore}"><i class="ri-compass-line"></i> Explore</a></li>
+                <li><a th:href="@{/leaderboard}"><i class="ri-trophy-line"></i> Leaderboard</a></li>
+                <li><a th:href="@{/saved}"><i class="ri-bookmark-line"></i> Saved</a></li>
+                <li><a href="#" onclick="openUploadModal()"><i class="ri-add-large-line"></i> Create</a></li>
+                <li><a th:href="@{/profile}"><i class="ri-user-3-line"></i> Profile</a></li>
             </ul>
         </aside>
 
         <main class="content">
-
-            <div id="category-chips" class="category-filter-container">
-                <label class="radio-chip">
-                    <input type="radio" name="category" value="All" checked onchange="handleCategoryChange(this)">
-                    <span>All</span>
-                </label>
-                <label class="radio-chip">
-                    <input type="radio" name="category" value="Trending" onchange="handleCategoryChange(this)">
-                    <span>Trending</span>
-                </label>
-                <label class="radio-chip">
-                    <input type="radio" name="category" value="Funny" onchange="handleCategoryChange(this)">
-                    <span>Funny</span>
-                </label>
-                <label class="radio-chip">
-                    <input type="radio" name="category" value="School" onchange="handleCategoryChange(this)">
-                    <span>School</span>
-                </label>
-                <label class="radio-chip">
-                    <input type="radio" name="category" value="Dark Jokes" onchange="handleCategoryChange(this)">
-                    <span>Dark Jokes</span>
-                </label>
-                <label class="radio-chip">
-                    <input type="radio" name="category" value="Anime" onchange="handleCategoryChange(this)">
-                    <span>Anime</span>
-                </label>
+            <div class="category-filter-container">
+                <span id="category-chips"></span>
             </div>
 
             <div class="feed-grid" id="feedGrid">
@@ -102,6 +103,7 @@
                 <p>Loading...</p>
             </div>
         </aside>
+
     </div>
 
     <div id="uploadModal" class="modal hidden">
@@ -109,22 +111,22 @@
             <h2>Create Post</h2>
 
             <label class="upload-box" id="dropArea">
-                <input type="file" id="fileInput" accept="image/*,video/*" hidden onchange="previewFile()" />
+                <input type="file" id="fileInput" accept="image/*,video/*" hidden onchange="previewFile()">
                 <div id="uploadPlaceholder">
                     <i class="ri-upload-cloud-2-line"></i>
                     <p>Upload Meme (Image/Video)</p>
                 </div>
                 <div id="previewContainer" class="preview-container">
-                    <img id="imagePreview" class="preview-media" />
+                    <img id="imagePreview" class="preview-media">
                     <video id="videoPreview" class="preview-media" controls></video>
                 </div>
             </label>
 
-            <input type="text" id="titleInput" placeholder="Title..." class="caption-box title-input" />
+            <input type="text" id="titleInput" placeholder="Title..." class="caption-box title-input">
             <textarea id="captionInput" placeholder="Write a caption..." class="caption-box"></textarea>
 
             <div class="tag-input-container">
-                <input type="text" id="tagInput" class="tag-box" placeholder="Add tag..." />
+                <input type="text" id="tagInput" class="tag-box" placeholder="Add tag...">
                 <button id="addTagBtn" class="tag-add-btn">+</button>
             </div>
 
@@ -132,8 +134,7 @@
 
             <div class="dropdown">
                 <button class="dropdown-btn">Categories <i class="ri-arrow-down-s-line"></i></button>
-                <div class="dropdown-content" id="categoryDropdownContent">
-                </div>
+                <div class="dropdown-content" id="categoryDropdownContent"></div>
             </div>
 
             <button class="btn-post" onclick="uploadMeme()">Post</button>
@@ -142,6 +143,7 @@
     </div>
 
     <div id="memeModal" class="meme-overlay hidden">
+
         <div class="close-btn-wrapper" onclick="closeMemeModal()">
             <i class="ri-close-line"></i>
         </div>
@@ -151,9 +153,11 @@
 
             <div class="info-container">
                 <div class="poster">
-                    <div class="user">
-                        <img th:src="@{/assets/PP.jpg}" alt="User Pic" />
-                        <h3 id="modalUsername">username</h3>
+                    <div class="user" style="justify-content: space-between;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <img th:src="@{/assets/PP.jpg}" alt="User Pic">
+                            <h3 id="modalUsername">username</h3>
+                        </div>
 
                         <div id="ownerControls" style="display: none;">
                             <i id="lockBtn" class="ri-lock-unlock-line" style="cursor: pointer; font-size: 1.2rem;"
@@ -161,9 +165,7 @@
                         </div>
                     </div>
                     <p class="caption" id="modalCaption">...</p>
-                    <div class="date">
-                        <span id="modalDate">...</span>
-                    </div>
+                    <div class="date"><span id="modalDate">...</span></div>
                 </div>
 
                 <div class="comments" id="modalCommentsList">
@@ -176,25 +178,20 @@
                 </div>
 
                 <div class="post-actions">
-                    <div class="actions-left" style="display: flex; align-items: center; gap: 15px">
-                        <div style="
-                  display: flex;
-                  align-items: center;
-                  gap: 5px;
-                  cursor: pointer;
-                " onclick="upvoteMeme(currentOpenMemeId)">
-                            <i id="modalLikeIcon" class="ri-heart-line" style="font-size: 1.4rem"></i>
+                    <div class="actions-left" style="display: flex; align-items: center; gap: 15px;">
+                        <span onclick="upvoteMeme(currentOpenMemeId)"
+                            style="cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                            <i id="modalLikeIcon" class="ri-heart-line" style="font-size: 1.4rem;"></i>
                             <span id="modalLikeCountText" class="action-text">0 likes</span>
-                        </div>
-
-                        <div style="display: flex; align-items: center; gap: 5px">
-                            <i class="ri-chat-1-line" style="font-size: 1.4rem"></i>
+                        </span>
+                        <span style="display: flex; align-items: center; gap: 5px;">
+                            <i class="ri-chat-1-line" style="font-size: 1.4rem;"></i>
                             <span id="modalCommentCount" class="action-text">0 comments</span>
-                        </div>
+                        </span>
                     </div>
-
                     <div class="actions-right">
-                        <i class="ri-bookmark-line bookmark-icon" style="font-size: 1.4rem"></i>
+                        <i id="modalSaveIcon" class="ri-bookmark-line bookmark-icon"
+                            style="font-size: 1.4rem; cursor: pointer;" onclick="saveMeme(currentOpenMemeId)"></i>
                     </div>
                 </div>
 
@@ -215,19 +212,16 @@
                         <button onclick="postComment()" class="post-comment-btn">Post</button>
                     </div>
                 </div>
+
             </div>
         </div>
     </div>
 
-    <!-- kirim data session ke js  -->
     <script th:inline="javascript">
-        window.currentUserId = /*[[${session.id}]]*/ 0;
-        window.currentUserRole = /*[[${session.role}]]*/ 'GUEST';
-
+        window.currentUserId = [[${ session.id }]] || 0;
+        window.currentUserRole = [[${ session.role }]] || 'GUEST';
         console.log("Logged User ID:", window.currentUserId);
-        console.log("Logged User Role:", window.currentUserRole);
     </script>
-
 
     <script th:src="@{/script/explore.js}"></script>
 </body>

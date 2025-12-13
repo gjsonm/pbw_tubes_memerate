@@ -164,7 +164,7 @@ public class MemeService {
     }
 
     public void setLockStatus(Integer memeId, Integer requesterId, String requesterRole, boolean locked) {
-        //cuma pemilik meme atau admin yang bisa ngelock komen
+        // cuma pemilik meme atau admin yang bisa ngelock komen
         Meme meme = memeRepository.findById(memeId)
                 .orElseThrow(() -> new RuntimeException("Meme tidak ditemukan"));
 
@@ -178,4 +178,7 @@ public class MemeService {
         }
     }
 
+    public List<MemeDto> getTrendingWeekly() {
+        return memeRepository.findTrendingWeekly();
+    }
 }

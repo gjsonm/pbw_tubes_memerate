@@ -1,192 +1,286 @@
 <!DOCTYPE html>
 <html lang="id">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MemeRate - Home</title>
-    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style/homePageStyle.css">
-    <link rel="stylesheet" href="/style/styleGlobal.css">
+    <link
+      href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style/homePageStyle.css" />
+    <link rel="stylesheet" href="/style/styleGlobal.css" />
+    <link rel="shortcut icon" href="/assets/LogoPic.png" type="image/x-icon" />
     <script src="/script/explore.js" defer></script>
-    <link rel="shortcut icon" href="/assets/LogoPic.png" type="image/x-icon">
-    <script src="/script/explore.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-element-bundle.min.js" defer></script>
-</head>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-element-bundle.min.js"></script>
+  </head>
 
-<body>
+  <body>
     <!-- NAVBAR -->
     <nav class="navbar">
-        <div class="nav-container">
-            <div class="logo">
-                <img src="/assets/LogoMemeText.png">
-            </div>
-
-            <div class="search-bar">
-                <i class="ri-search-line"></i>
-                <input type="text" placeholder="Search memes...">
-            </div>
-
-            <div class="nav-icons">
-                <i class="ri-notification-2-line"></i>
-                <i class="ri-add-box-line"></i>
-                <img src="/assets/PP.jpg" class="nav-avatar">
-            </div>
+      <div class="nav-container">
+        <div class="logo">
+          <img src="/assets/LogoMemeText.png" />
         </div>
+
+        <div class="search-bar">
+          <i class="ri-search-line"></i>
+          <input type="text" placeholder="Search memes..." />
+        </div>
+
+        <div class="nav-icons">
+          <i class="ri-notification-2-line"></i>
+          <i class="ri-add-box-line"></i>
+          <img src="/assets/PP.jpg" class="nav-avatar" />
+        </div>
+      </div>
     </nav>
 
     <div class="main-layout">
-        <!-- SIDEBAR KIRI -->
-        <aside class="sidebar-left">
-            <ul class="menu-list">
-                <li class="active"><a href="#"><i class="ri-home-2-line"></i> Home</a></li>
-                <li><a href="/explore"><i class="ri-compass-line"></i> Explore</a></li>
-                <li><a href="/leaderboard"><i class="ri-trophy-line"></i> Leaderboard</a></li>
-                <li><a href="/saved"><i class="ri-bookmark-line"></i> Saved</a></li>
-                <li><a href="#" onclick="openUploadModal()"><i class="ri-add-large-line"></i> Create</a></li>
-                <li><a href="/profile"><i class="ri-user-3-line"></i> Profile</a></li>
-            </ul>
-        </aside>
+      <!-- SIDEBAR KIRI -->
+      <aside class="sidebar-left">
+        <ul class="menu-list">
+          <li class="active">
+            <a href="/"><i class="ri-home-2-line"></i> Home</a>
+          </li>
+          <li>
+            <a href="/explore"><i class="ri-compass-line"></i> Explore</a>
+          </li>
+          <li>
+            <a href="/leaderboard"
+              ><i class="ri-trophy-line"></i> Leaderboard</a
+            >
+          </li>
+          <li>
+            <a href="/saved"><i class="ri-bookmark-line"></i> Saved</a>
+          </li>
+          <li>
+            <a href=""><i class="ri-add-large-line"></i> Create</a>
+          </li>
+          <li>
+            <a href="/profile"><i class="ri-user-3-line"></i> Profile</a>
+          </li>
+        </ul>
+      </aside>
 
-        <!-- KONTEN TENGAH -->
-        <main class="content">
-            <swiper-container class="mySwiper" pagination="true" pagination-clickable="true" navigation="true"
-                space-between="30" loop="true">
-                <swiper-slide>Slide 1</swiper-slide>
-                <swiper-slide>Slide 2</swiper-slide>
-                <swiper-slide>Slide 3</swiper-slide>
-                <swiper-slide>Slide 4</swiper-slide>
-                <swiper-slide>Slide 5</swiper-slide>
-                <swiper-slide>Slide 6</swiper-slide>
-                <swiper-slide>Slide 7</swiper-slide>
-                <swiper-slide>Slide 8</swiper-slide>
-                <swiper-slide>Slide 9</swiper-slide>
-            </swiper-container>
-        </main>
+      <!-- KONTEN TENGAH -->
+      <main class="content">
+        <div class="content-slide">
+          <h1>Top 10 Trending hari ini</h1>
+          <swiper-container
+            class="mySwiper"
+            pagination="true"
+            pagination-dynamic-bullets="true"
+          >
+            <swiper-slide th:each="trend: ${trendweekly}">
+              <img th:src="${trend.fileUrl}" alt="Meme" />
+              <div class="slide-overlay">
+                <h2 th:text="${trend.title}">Meme Kucing Lucu</h2>
+                <p th:text="'Upvote: '+ ${trend.upvoteCount}">
+                  Dilihat 12k kali
+                </p>
+              </div>
+            </swiper-slide>
+            <swiper-slide>
+              <img src="/assets/Meme2.jpg" alt="" />
+            </swiper-slide>
+            <swiper-slide>
+              <img src="/assets/Meme1.jpg" alt="" />
+            </swiper-slide>
+          </swiper-container>
+        </div>
 
-        <!-- SIDEBAR KANAN -->
-        <aside class="sidebar-right">
-            <h3>Trending Memes</h3>
-
-            <div class="trend-item">
-                <img src="/assets/Grandma.jpg">
-                <div class="trend-info">
-                    <span>Grandma</span>
-                    <small>12k posts</small>
-                </div>
+        <div class="information">
+          <div class="container">
+            <div id="left-container">
+              <img src="/assets/Grandma.jpg" alt="" />
             </div>
-
-            <div class="trend-item">
-                <img src="/assets/Bahlil.jpg">
-                <div class="trend-info">
-                    <span>Bahlil</span>
-                    <small>8k posts</small>
-                </div>
+            <div id="right-container">
+              <h1>Cari meme lucu?</h1>
+              <p>
+                Website untuk menemukan dan menjelajahi meme populer dengan
+                pencarian cepat serta tampilan sederhana.
+              </p>
             </div>
-        </aside>
+          </div>
+          <div class="container">
+            <div id="left-container">
+              <h1>Punya meme mu sendiri?</h1>
+              <p>
+                Upload dan cari like sebanyak mungkin, masuki leaderboard dan
+                kalahkan semua
+              </p>
+            </div>
+            <div id="right-container">
+              <img src="/assets/Bahlil.jpg" alt="" />
+            </div>
+          </div>
+          <div class="container">
+            <div class="middle login">
+              <h1>Daftar atau masuk untuk mendapatkan tawa mu saat ini</h1>
+              <div id="btn">
+                <button>Sign-in</button>
+                <button>Sign-up</button>
+              </div>
+            </div>
+          </div>
+          <div class="container">
+            <div class="middle about-us">
+              <h1>About Us</h1>
+              <p>
+                Kami adalah platform untuk menemukan meme terbaru, terpopuler,
+                dan paling lucu dari seluruh internet. Misi kami adalah
+                menghadirkan tawa cepat dan hiburan ringan dalam satu tempat.
+              </p>
+              <small>©Kelompok B-3 meme</small>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- SIDEBAR KANAN -->
+      <!-- <aside class="sidebar-right">
+        <h3>Trending Memes</h3>
+
+        <div class="trend-item">
+          <img src="/assets/Grandma.jpg" />
+          <div class="trend-info">
+            <span>Grandma</span>
+            <small>12k posts</small>
+          </div>
+        </div>
+
+        <div class="trend-item">
+          <img src="/assets/Bahlil.jpg" />
+          <div class="trend-info">
+            <span>Bahlil</span>
+            <small>8k posts</small>
+          </div>
+        </div>
+      </aside> -->
     </div>
-
-
 
     <!-- ===================  POPUP CREATE POST  =================== -->
     <div id="uploadModal" class="modal">
-        <div class="modal-content">
-            <h2>Create Post</h2>
-            <label class="upload-box" id="dropArea">
-                <input type="file" id="fileInput" accept="image/*,video/*" hidden>
-                <i class="ri-upload-cloud-2-line"></i>
-                <p>Upload Meme (Image/Video)</p>
-            </label>
+      <div class="modal-content">
+        <h2>Create Post</h2>
+        <label class="upload-box" id="dropArea">
+          <input type="file" id="fileInput" accept="image/*,video/*" hidden />
+          <i class="ri-upload-cloud-2-line"></i>
+          <p>Upload Meme (Image/Video)</p>
+        </label>
 
+        <div id="preview"></div>
 
-            <div id="preview"></div>
-
-
-            <textarea placeholder="Write a caption..." class="caption-box"></textarea>
-            <div class="tag-input-container">
-                <input type="text" id="tagInput" class="tag-box" placeholder="Add tag...">
-                <button id="addTagBtn" class="tag-add-btn">+</button>
-            </div>
-
-            <div id="tagList" class="tag-list"></div>
-
-            <div class="dropdown">
-                <button class="dropdown-btn">Categories <i class="ri-arrow-down-s-line"></i></button>
-
-                <div class="dropdown-content">
-                    <a href="#">Trending</a>
-                    <a href="#">School</a>
-                    <a href="#">The 90's</a>
-
-                </div>
-            </div>
-
-            <button class="btn-post">Post</button>
-            <span class="closeModal">&times;</span>
+        <textarea
+          placeholder="Write a caption..."
+          class="caption-box"
+        ></textarea>
+        <div class="tag-input-container">
+          <input
+            type="text"
+            id="tagInput"
+            class="tag-box"
+            placeholder="Add tag..."
+          />
+          <button id="addTagBtn" class="tag-add-btn">+</button>
         </div>
+
+        <div id="tagList" class="tag-list"></div>
+
+        <div class="dropdown">
+          <button class="dropdown-btn">
+            Categories <i class="ri-arrow-down-s-line"></i>
+          </button>
+
+          <div class="dropdown-content">
+            <a href="#">Trending</a>
+            <a href="#">School</a>
+            <a href="#">The 90's</a>
+          </div>
+        </div>
+
+        <button class="btn-post">Post</button>
+        <span class="closeModal">&times;</span>
+      </div>
     </div>
 
     <div id="memeModal" class="meme-overlay hidden">
+      <div class="close-btn-wrapper" onclick="closeMemeModal()">
+        <i class="ri-close-line"></i>
+      </div>
 
-        <div class="close-btn-wrapper" onclick="closeMemeModal()">
-            <i class="ri-close-line"></i>
-        </div>
+      <div class="main-container">
+        <div class="meme-container" id="modalMediaBox"></div>
 
-        <div class="main-container">
-            <div class="meme-container" id="modalMediaBox">
+        <div class="info-container">
+          <div class="poster">
+            <div class="user">
+              <img th:src="@{/assets/PP.jpg}" alt="User Pic" />
+              <h3 id="modalUsername">username</h3>
+            </div>
+            <p class="caption" id="modalCaption">...</p>
+            <div class="date">
+              <span id="modalDate">...</span>
+            </div>
+          </div>
+
+          <div class="comments" id="modalCommentsList">
+            <p class="loading-text">Loading comments...</p>
+          </div>
+
+          <div class="post-actions">
+            <div class="actions-left">
+              <span id="modalLikeCount" class="action-text"
+                ><i class="ri-thumb-up-line"></i> 0 likes</span
+              >
+              <span id="modalCommentCount" class="action-text"
+                ><i class="ri-chat-1-line"></i> 0 comments</span
+              >
+            </div>
+            <div class="actions-right">
+              <i class="ri-bookmark-line bookmark-icon"></i>
+            </div>
+          </div>
+
+          <div class="comment-input-area">
+            <div id="commentMediaPreview" class="comment-media-preview">
+              <img id="previewCommentImg" src="" class="preview-comment-img" />
+              <i
+                class="ri-close-circle-fill close-preview-icon"
+                onclick="clearCommentFile()"
+              ></i>
             </div>
 
-            <div class="info-container">
+            <div class="input-row">
+              <label for="commentFileInput" class="upload-icon-label">
+                <i class="ri-image-add-line upload-icon"></i>
+              </label>
+              <input
+                type="file"
+                id="commentFileInput"
+                accept="image/*,image/gif"
+                class="hidden"
+                onchange="previewCommentMedia(this)"
+              />
 
-                <div class="poster">
-                    <div class="user">
-                        <img th:src="@{/assets/PP.jpg}" alt="User Pic">
-                        <h3 id="modalUsername">username</h3>
-                    </div>
-                    <p class="caption" id="modalCaption">...</p>
-                    <div class="date">
-                        <span id="modalDate">...</span>
-                    </div>
-                </div>
-
-                <div class="comments" id="modalCommentsList">
-                    <p class="loading-text">Loading comments...</p>
-                </div>
-
-                <div class="post-actions">
-                    <div class="actions-left">
-                        <span id="modalLikeCount" class="action-text"><i class="ri-thumb-up-line"></i> 0 likes</span>
-                        <span id="modalCommentCount" class="action-text"><i class="ri-chat-1-line"></i> 0
-                            comments</span>
-                    </div>
-                    <div class="actions-right">
-                        <i class="ri-bookmark-line bookmark-icon"></i>
-                    </div>
-                </div>
-
-                <div class="comment-input-area">
-                    <div id="commentMediaPreview" class="comment-media-preview">
-                        <img id="previewCommentImg" src="" class="preview-comment-img">
-                        <i class="ri-close-circle-fill close-preview-icon" onclick="clearCommentFile()"></i>
-                    </div>
-
-                    <div class="input-row">
-                        <label for="commentFileInput" class="upload-icon-label">
-                            <i class="ri-image-add-line upload-icon"></i>
-                        </label>
-                        <input type="file" id="commentFileInput" accept="image/*,image/gif" class="hidden"
-                            onchange="previewCommentMedia(this)">
-
-                        <input type="text" id="modalCommentInput" placeholder="Add a comment..."
-                            class="comment-text-input">
-                        <button onclick="postComment()" class="post-comment-btn">Post</button>
-                    </div>
-                </div>
-
+              <input
+                type="text"
+                id="modalCommentInput"
+                placeholder="Add a comment..."
+                class="comment-text-input"
+              />
+              <button onclick="postComment()" class="post-comment-btn">
+                Post
+              </button>
             </div>
+          </div>
         </div>
+      </div>
     </div>
-</body>
-
+  </body>
 </html>
