@@ -10,7 +10,7 @@ public interface UserRepository {
 
   void updateUser(User user) throws Exception;
 
-  void disableUser(User user) throws Exception;
+  void disableUser(Integer userId);
 
   // query dql (select select)
   List<User> getAllUser();

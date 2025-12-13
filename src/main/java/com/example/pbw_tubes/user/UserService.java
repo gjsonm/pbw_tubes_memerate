@@ -45,4 +45,8 @@ public class UserService {
   public List<User> getAllUser() {
     return userRepository.getAllUser();
   }
+
+  public void deleteUser(Integer userId) {
+    userRepository.disableUser(userId);
+  }
 }

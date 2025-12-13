@@ -555,3 +555,11 @@ select[name="categoryId"] {
   background-color: #fff;
   cursor: pointer;
 }
+
+.icon-btn {
+  all: unset;
+  /* ngilangin SEMUA style bawaan button */
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}

@@ -29,9 +29,9 @@ public class JdbcUserRepository implements UserRepository {
   }
 
   // menonaktifkan user
-  public void disableUser(User user) throws Exception {
-    String query = "UPDATE users SET is_active = FALSE WHERE username = ?";
-    jdbcTemplate.update(query, user.getUsername());
+  public void disableUser(Integer userId) {
+    String query = "UPDATE users SET is_active = FALSE WHERE id = ?";
+    jdbcTemplate.update(query, userId);
   }
 
   // mengaktifkan user
