@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MemeRate - Report</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style/userManagement.css">
+    <link rel="stylesheet" href="/style/styleGlobal.css">
+    <link rel="shortcut icon" href="/assets/LogoPic.png" type="image/x-icon">
+    <!-- line 14 script buat export. ya memeang panjang -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/script/reportChart.js" defer></script>
+    <script src="/script/headerReport.js" defer></script>
+    <script src="/script/explore.js" defer></script>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <img src="/assets/LogoMemeText.png" alt="">
+            </div>
+            <div class="search-bar">
+                <i class="ri-search-line"></i>
+                <input type="text" placeholder="Search memes...">
+            </div>
+            <div class="nav-icons">
+                <i class="ri-notification-2-line"></i>
+                <i class="ri-add-box-line"></i>
+                <img src="/assets/PP.jpg" alt="User" class="nav-avatar">
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-layout">
+        <aside class="sidebar-left">
+            <ul class="menu-list">
+                <li class="active"><a href="#"><i class="ri-list-settings-line"></i>User Management</a></li>
+                <li><a href="#"><i class="ri-bar-chart-2-line"></i>Report</a></li>
+                <li><a href="#"><i class="ri-arrow-left-line"></i>Exit Admin</a></li>
+
+            </ul>
+        </aside>
+            <div class="list" id="user">
+                <h2>List User</h2>
+                <div class="row user">
+                    <div class="left-section">
+                        <img src="/assets/PP.jpg" class="mini-avatar">
+                        <div class="detail-profil">
+                            <span>name</span>
+                            <span>username</span>
+                        </div>
+                    </div>
+                    <div class="right-section">
+                        <i class="ri-indeterminate-circle-line"></i>
+                    </div>
+                </div>
+                <div class="row user">
+                    <div class="left-section">
+                        <img src="/assets/PP.jpg" class="mini-avatar">
+                        <div class="detail-profil">
+                            <span>name</span>
+                            <span>username</span>
+                        </div>
+                    </div>
+                    <div class="right-section">
+                        <i class="ri-indeterminate-circle-line"></i>
+                    </div>
+                </div>
+                <div class="row user">
+                    <div class="left-section">
+                        <img src="/assets/PP.jpg" class="mini-avatar">
+                        <div class="detail-profil">
+                            <span>name</span>
+                            <span>username</span>
+                        </div>
+                    </div>
+                    <div class="right-section">
+                        <i class="ri-indeterminate-circle-line"></i>
+                    </div>
+                </div>
+                <div class="row user">
+                    <div class="left-section">
+                        <img src="/assets/PP.jpg" class="mini-avatar">
+                        <div class="detail-profil">
+                            <span>name</span>
+                            <span>username</span>
+                        </div>
+                    </div>
+                    <div class="right-section">
+                        <i class="ri-indeterminate-circle-line"></i>
+                    </div>
+                </div>
+                <div class="row user">
+                    <div class="left-section">
+                        <img src="/assets/PP.jpg" class="mini-avatar">
+                        <div class="detail-profil">
+                            <span>name</span>
+                            <span>username</span>
+                        </div>
+                    </div>
+                    <div class="right-section">
+                        <i class="ri-indeterminate-circle-line"></i>
+                    </div>
+                </div>
+                <div class="row user">
+                    <div class="left-section">
+                        <img src="/assets/PP.jpg" class="mini-avatar">
+                        <div class="detail-profil">
+                            <span>name</span>
+                            <span>username</span>
+                        </div>
+                    </div>
+                    <div class="right-section">
+                        <i class="ri-indeterminate-circle-line"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="popup" style="visibility: hidden;display: none;">
+                <main class="container-popup">
+                    <h4>Apakah anda yakin akan menghapus?</h4>
+                    <div class="btn">
+                        <button type="button" value="cancel">Cancel</button>
+                        <button type="button" value="Accept">Accept</button>
+                    </div>
+                </main>
+        </main>
+    </div>
+
+<!-- ===================  POPUP CREATE POST  =================== -->
+<div id="uploadModal" class="modal">
+    <div class="modal-content">
+
+        <h2>Create Post</h2>
+
+
+        <label class="upload-box" id="dropArea">
+            <input type="file" id="fileInput" accept="image/*,video/*" hidden>
+            <i class="ri-upload-cloud-2-line"></i>
+            <p>Upload Meme (Image/Video)</p>
+        </label>
+
+
+        <div id="preview"></div>
+
+
+        <textarea placeholder="Write a caption..." class="caption-box"></textarea>
+        <div class="tag-input-container">
+            <input type="text" id="tagInput" class="tag-box" placeholder="Add tag...">
+            <button id="addTagBtn" class="tag-add-btn">+</button>
+        </div>
+
+        <div id="tagList" class="tag-list"></div>
+
+        <div class="dropdown">
+            <button class="dropdown-btn">Categories <i class="ri-arrow-down-s-line"></i></button>
+
+            <div class="dropdown-content">
+                <a href="#">Trending</a>
+                <a href="#">School</a>
+                <a href="#">The 90's</a>
+
+            </div>
+        </div>
+
+        <button class="btn-post">Post</button>
+        <span class="closeModal">&times;</span>
+    </div>
+</div>
+
+</body>
+
+</html>
