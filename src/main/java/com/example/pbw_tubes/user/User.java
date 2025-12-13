@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class User {
 
-  private int id;
+  private Integer id; 
 
   @NotNull
   @Size(min = 4, max = 50, message = "username must between 4-50 words")
@@ -37,4 +37,7 @@ public class User {
   private String full_name;
 
   private boolean is_active = true;
+
+  private String profilePic;
+
 }

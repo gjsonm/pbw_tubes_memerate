@@ -30,7 +30,14 @@
 
             <div class="nav-icons">
                 <i class="ri-logout-box-r-line"></i>
-                <img src="/assets/PP.jpg" class="nav-avatar" />
+                <!-- klo user udah login -->
+                <a th:href="@{/profile}" th:if="${session.username != null}">
+                    <img th:src="${session.profile_pic}" class="nav-avatar">
+                </a>
+                <!-- klo user blm login -->
+                <a th:href="@{/login}" th:unless="${session.username != null}">
+                    <img th:src="@{/assets/PP.jpg}" class="nav-avatar">
+                </a>
             </div>
         </div>
     </nav>
@@ -110,9 +117,12 @@
                 <div class="container">
                     <div class="middle login">
                         <h1>Daftar atau masuk untuk mendapatkan tawa mu saat ini</h1>
-                        <div id="btn">
-                            <button>Sign-in</button>
-                            <button>Sign-up</button>
+
+                        <div id="btn" th:if="${session.username == null}">
+                            <a href=" /login">Sign-in</a>
+                            <a href="/register">Sign-up</a>
+                            <!-- <button>Sign-in</button>
+                            <button>Sign-up</button> -->
                         </div>
                     </div>
                 </div>

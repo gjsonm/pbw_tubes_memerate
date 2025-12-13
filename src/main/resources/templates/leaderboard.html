@@ -34,7 +34,7 @@
       <div class="nav-icons">
         <i class="ri-logout-box-r-line"></i>
 
-        <img src="assets/PP.jpg" class="nav-avatar" />
+        <img th:src="@{${session.profile_pic}}" class="nav-avatar" style="object-fit: cover;">
       </div>
     </div>
   </nav>
@@ -220,7 +220,6 @@
       </aside> -->
   </div>
 
-  <!-- ===================  POPUP CREATE POST  =================== -->
   <div id="uploadModal" class="modal hidden">
     <div class="modal-content">
       <h2>Create Post</h2>

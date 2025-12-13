@@ -7,11 +7,11 @@
   <title>MemeRate - Profile</title>
   <link href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/style/profileStyle.css" />
-  <link rel="stylesheet" href="/style/styleGlobal.css" />
+  <link rel="stylesheet" th:href="@{/style/profileStyle.css}" />
+
+  <link rel="stylesheet" th:href="@{/style/styleGlobal.css}" />
   <link rel="shortcut icon" href="/assets/LogoPic.png" type="image/x-icon" />
   <script th:src="@{/script/createPost.js}"></script>
-
   <script th:src="@{/script/navbar.js}"></script>
 </head>
 
@@ -31,7 +31,14 @@
       <div class="nav-icons">
         <i class="ri-logout-box-r-line"></i>
 
-        <img src="assets/PP.jpg" class="nav-avatar" />
+        <!-- klo user udah login -->
+        <a th:href="@{/profile}" th:if="${session.username != null}">
+          <img th:src="${session.profile_pic}" class="nav-avatar">
+        </a>
+        <!-- klo user blm login -->
+        <a th:href="@{/login}" th:unless="${session.username != null}">
+          <img th:src="@{/assets/PP.jpg}" class="nav-avatar">
+        </a>
       </div>
     </div>
   </nav>
@@ -69,7 +76,10 @@
     <main class="content">
       <div class="profile-header">
         <div class="profile-pic">
-          <img src="/assets/PP.jpg" alt="Meme King" />
+          <a th:href="@{/profile}" th:if="${session.username != null}">
+            <img th:src="${session.profile_pic}" class="nav-avatar">
+          </a>
+
         </div>
         <div class="profile-info">
           <div class="profile-top">
@@ -91,9 +101,10 @@
         <div class="meme-card" th:each="meme : ${memelist}" th:data-meme-id="${meme.id}"
           onclick="openMemeModal(this.getAttribute('data-meme-id'))">
           <div class="card-header">
-            <img src="/assets/PP.jpg" class="mini-avatar" />
-            <span th:text="${username}">Meme_King</span>
-          </div>
+            <a th:href="@{/profile}" th:if="${session.username != null}">
+              <img th:src="${session.profile_pic}" class="mini-avatar">
+            </a>
+          </div>  
           <div class="card-image">
             <img th:if="${meme.mediaType.name().equals('IMAGE')}" th:src="${meme.fileUrl}" alt="Meme" />
             <video th:if="${meme.mediaType.name().equals('VIDEO')}" th:src="${meme.fileUrl}" controls muted
@@ -241,9 +252,7 @@
           Categories <i class="ri-arrow-down-s-line"></i>
         </button>
         <div class="dropdown-content">
-          <a href="#">Trending</a>
-          <a href="#">School</a>
-          <a href="#">The 90's</a>
+
         </div>
       </div>
 

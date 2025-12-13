@@ -32,8 +32,7 @@
 
             <div class="nav-icons">
                 <i class="ri-logout-box-r-line"></i>
-
-                <img src="assets/PP.jpg" class="nav-avatar" />
+                <img th:src="@{${session.profile_pic}}" class="nav-avatar" style="object-fit: cover;">
             </div>
         </div>
     </nav>
