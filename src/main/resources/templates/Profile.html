@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="/style/profileStyle.css" />
     <link rel="stylesheet" href="/style/styleGlobal.css" />
     <link rel="shortcut icon" href="/assets/LogoPic.png" type="image/x-icon" />
-    <script src="/script/profile.js" defer></script>
+    <script src="/script/explore.js" defer></script>
   </head>
 
   <body>
@@ -24,10 +24,12 @@
         <div class="logo">
           <img src="/assets/LogoMemeText.png" alt="" />
         </div>
-        <div class="search-bar">
-          <i class="ri-search-line"></i>
-          <input type="text" placeholder="Search memes..." />
-        </div>
+        <a href="/explore">
+          <div class="search-bar">
+            <i class="ri-search-line"></i>
+            <input type="text" placeholder="Search memes..." />
+          </div>
+        </a>
         <div class="nav-icons">
           <i class="ri-notification-2-line"></i>
           <i class="ri-add-box-line"></i>
@@ -97,7 +99,7 @@
             class="meme-card"
             th:each="meme : ${memelist}"
             th:data-meme-id="${meme.id}"
-            onclick="showMemeDetail(this.getAttribute('data-meme-id'))"
+            onclick="openMemeModal(this.getAttribute('data-meme-id'))"
           >
             <div class="card-header">
               <img src="/assets/PP.jpg" class="mini-avatar" />
@@ -142,7 +144,7 @@
         </div>
       </main>
 
-      <aside class="sidebar-right">
+      <!-- <aside class="sidebar-right">
         <h3>Trending Memes</h3>
         <div class="trend-item">
           <img src="/assets/Grandma.jpg" alt="Trend Grandma" />
@@ -158,72 +160,34 @@
             <small>8k posts</small>
           </div>
         </div>
-      </aside>
+      </aside> -->
     </div>
 
     <!-- ===================  POPUP MODAL DETAIL MEME POSTAN  =================== -->
-    <div
-      class="memepopup hidden"
-      th:each="meme : ${memelist}"
-      th:id="'popup-' + ${meme.id}"
-    >
-      <main class="popup">
-        <div class="left-container">
-          <img th:src="${meme.fileUrl}" alt="Meme" />
-        </div>
-        <div class="right-container">
-          <div class="top">
-            <div class="header">
-              <div class="left-header">
-                <img
-                  src="/assets/PP.jpg"
-                  alt=""
-                  style="border-radius: 50%"
-                  class="small-icon"
-                />
-                <div class="detail-profil">
-                  <h3 th:text="${meme.title}">name</h3>
-                  <p th:text="${username}">name</p>
-                  <small th:text="${#strings.substring(meme.createdAt,0,10)}"
-                    >3 hour</small
-                  >
-                </div>
-              </div>
-              <div class="right-header">
-                <i
-                  class="ri-close-line"
-                  style="font-size: 1.5rem; cursor: pointer; margin-left: 10px"
-                  onclick="closePopup()"
-                ></i>
-              </div>
+    <div id="memeModal" class="meme-overlay hidden">
+      <div class="close-btn-wrapper" onclick="closeMemeModal()">
+        <i class="ri-close-line"></i>
+      </div>
+
+      <div class="main-container">
+        <div class="meme-container" id="modalMediaBox"></div>
+
+        <div class="info-container">
+          <div class="poster">
+            <div class="user">
+              <img th:src="@{/assets/PP.jpg}" alt="User Pic" />
+              <h3 id="modalUsername">username</h3>
             </div>
-            <div class="comment-container">
-              <div
-                class="comment"
-                th:each="comment : ${memecommentsmap.get(meme.id)}"
-              >
-                <div class="left-header">
-                  <div class="left-header">
-                    <img
-                      src="../static/assets/PP.jpg"
-                      alt=""
-                      style="border-radius: 50%"
-                      class="small-icon"
-                    />
-                    <div class="detail-profil">
-                      <p th:text="${comment.username}">username</p>
-                    </div>
-                  </div>
-                  <div class="right-header">
-                    <i class="ri-spam-3-line"></i>
-                  </div>
-                </div>
-                <div class="main-comment">
-                  <p th:text="${comment.content}">Ganteng banget</p>
-                </div>
-              </div>
+            <p class="caption" id="modalCaption">...</p>
+            <div class="date">
+              <span id="modalDate">...</span>
             </div>
           </div>
+
+          <div class="comments" id="modalCommentsList">
+            <p class="loading-text">Loading comments...</p>
+          </div>
+
           <div class="post-actions">
             <div
               class="actions-left"
@@ -261,6 +225,7 @@
               ></i>
             </div>
           </div>
+
           <div class="comment-input-area">
             <div id="commentMediaPreview" class="comment-media-preview">
               <img id="previewCommentImg" src="" class="preview-comment-img" />
@@ -294,7 +259,7 @@
             </div>
           </div>
         </div>
-      </main>
+      </div>
     </div>
 
     <!-- ===================  POPUP CREATE POST  =================== -->

@@ -374,8 +374,8 @@ public class JdbcMemeRepository implements MemeRepository {
             return;
 
         for (String tagName : tags) {
-            //dibikin lowercase biar semuanya formatnya sa,a
-            tagName = tagName.trim().toLowerCase(); 
+            // dibikin lowercase biar semuanya formatnya sa,a
+            tagName = tagName.trim().toLowerCase();
             if (tagName.isEmpty())
                 continue;
 
@@ -394,6 +394,13 @@ public class JdbcMemeRepository implements MemeRepository {
                 jdbcTemplate.update(insertPivotSql, memeId, tagId);
             }
         }
+    }
+
+    @Override
+    public List<MemeDto> findTrendingWeekly() {
+        String sql = getBaseDtoQuery()
+                + " AND m.created_at >= NOW() - INTERVAL '7 days' ORDER BY m.upvote_count DESC LIMIT 10";
+        return jdbcTemplate.query(sql, memeDtoMapper, 1, 1);
     }
 
 }
