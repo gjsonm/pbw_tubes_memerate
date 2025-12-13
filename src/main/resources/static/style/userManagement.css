@@ -130,6 +130,7 @@
 .row .right-section i {
   font-size: 1.5rem;
   color: red;
+  margin-left: 1em;
 }
 
 .popup {
@@ -548,7 +549,7 @@ form {
 }
 
 select[name="categoryId"] {
-  padding: 0.5rem 0.2rem;
+  padding: 0.5rem 0.rem;
   border-radius: 8px;
   border: 1px solid var(--border-color);
   background-color: #fff;
