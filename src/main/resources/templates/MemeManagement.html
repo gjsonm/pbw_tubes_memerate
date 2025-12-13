@@ -1,148 +1,182 @@
 <!DOCTYPE html>
 <html lang="id">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MemeRate - Report</title>
-    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style/userManagement.css">
-    <link rel="stylesheet" href="/style/styleGlobal.css">
-    <link rel="shortcut icon" href="/assets/LogoPic.png" type="image/x-icon">
+    <link
+      href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style/styleGlobal.css" />
+    <link rel="stylesheet" href="/style/userManagement.css" />
+    <link rel="shortcut icon" href="/assets/LogoPic.png" type="image/x-icon" />
     <!-- line 14 script buat export. ya memang panjang -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
-        integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg=="
-        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
+      integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="/script/reportChart.js" defer></script>
     <script src="/script/explore.js" defer></script>
-</head>
+  </head>
 
-<body>
+  <body>
     <nav class="navbar">
-        <div class="nav-container">
-            <div class="logo">
-                <img src="/assets/LogoMemeText.png" alt="">
-            </div>
-            <!-- <div class="search-bar">
+      <div class="nav-container">
+        <div class="logo">
+          <img src="/assets/LogoMemeText.png" alt="" />
+        </div>
+        <!-- <div class="search-bar">
                 <i class="ri-search-line"></i>
                 <input type="text" placeholder="Search memes...">
             </div> -->
-            <div class="nav-icons">
-                <i class="ri-notification-2-line"></i>
-                <i class="ri-add-box-line"></i>
-                <img src="/assets/PP.jpg" alt="User" class="nav-avatar">
-            </div>
+        <div class="nav-icons">
+          <i class="ri-notification-2-line"></i>
+          <i class="ri-add-box-line"></i>
+          <img src="/assets/PP.jpg" alt="User" class="nav-avatar" />
         </div>
+      </div>
     </nav>
 
     <div class="main-layout">
-        <aside class="sidebar-left">
-            <ul class="menu-list">
-                <li><a href="/usermanagement"><i class="ri-list-settings-line"></i>User Management</a>
-                </li>
-                <li class="active"><a href="/mememanagement"><i class="ri-list-settings-line"></i>Meme Management</a>
-                </li>
-                <li><a href="/report"><i class="ri-bar-chart-2-line"></i>Report</a></li>
-                <li><a href="/"><i class="ri-arrow-left-line"></i>Exit Admin</a></li>
-            </ul>
-        </aside>
-        <div class="list" id="user">
-            <div class="table-container">
-                <h2>List Meme</h2>
-                <table class="custom-table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Meme</th>
-                            <th>Judul</th>
-                            <th>Kategori</th>
-                            <th>Pemilik</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>1</td>
-                            <td><img src="/assets/Meme1.jpg" alt=""></td>
-                            <td>Meme dengan humor gelap</td>
-                            <td>Dark Jokes</td>
-                            <td>felix</td>
-                            <td><span class="status-active">Aktif</span></td>
-                        </tr>
-                        <tr>
-                            <td>2</td>
-                            <td><img src="/assets/Meme3.jpg" alt=""></td>
-                            <td>Mencuri kode orang</td>
-                            <td>Pencuri</td>
-                            <td>Nathan</td>
-                            <td><span class="status-active">Aktif</span></td>
-                        </tr>
-                        <tr>
-                            <td>3</td>
-                            <td><img src="/assets/Meme2.jpg" alt=""></td>
-                            <td>Sindiran Mahasiswa terkini</td>
-                            <td>Swiper</td>
-                            <td>Jack Danniel</td>
-                            <td><span class="status-inactive">Non-Aktif</span></td>
-                        </tr>
-                    </tbody>
-                </table>
+      <aside class="sidebar-left">
+        <ul class="menu-list">
+          <li>
+            <a href="/usermanagement"
+              ><i class="ri-list-settings-line"></i>User Management</a
+            >
+          </li>
+          <li class="active">
+            <a href="/mememanagement"
+              ><i class="ri-list-settings-line"></i>Meme Management</a
+            >
+          </li>
+          <li>
+            <a href="/report"><i class="ri-bar-chart-2-line"></i>Report</a>
+          </li>
+          <li>
+            <a href="/"><i class="ri-arrow-left-line"></i>Exit Admin</a>
+          </li>
+        </ul>
+      </aside>
+      <div class="list" id="user">
+        <div class="table-container">
+          <h2>List Meme</h2>
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Post</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Creator</th>
+                <th>Upvote Count</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="meme : ${memelist}">
+                <td th:text="${meme.id}">1</td>
+                <td>
+                  <img
+                    th:if="${meme.mediaType.name().equals('IMAGE') || meme.mediaType.name().equals('GIF')}"
+                    th:src="${meme.fileUrl}"
+                    alt="Meme"
+                  />
+                  <video
+                    th:if="${meme.mediaType.name().equals('VIDEO')}"
+                    th:src="${meme.fileUrl}"
+                    controls
+                    muted
+                    onmouseover="this.play()"
+                    onmouseout="this.pause(); this.currentTime = 0;"
+                    preload="metadata"
+                    style="max-width: 100%; border-radius: 10px"
+                  ></video>
+                </td>
+                <td th:text="${meme.title}">Meme dengan humor gelap</td>
+                <td th:text="${meme.categoryName}">Dark Jokes</td>
+                <td th:text="${meme.username}">felix</td>
+                <td th:text="${meme.upvoteCount}">
+                  <span class="status-active">100</span>
+                </td>
+                <td>
+                  <i class="ri-lock-2-line status-active"></i>
+                  <i class="ri-indeterminate-circle-line verbotten"></i>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="popup" style="visibility: hidden; display: none">
+          <main class="container-popup">
+            <h4>Apakah anda yakin akan menghapus?</h4>
+            <div class="btn">
+              <button type="button" value="cancel">Cancel</button>
+              <button type="button" value="Accept">Accept</button>
+            </div>
+          </main>
+        </div>
+
+        <!-- ===================  POPUP CREATE POST  =================== -->
+        <div id="uploadModal" class="modal">
+          <div class="modal-content">
+            <h2>Create Post</h2>
+
+            <label class="upload-box" id="dropArea">
+              <input
+                type="file"
+                id="fileInput"
+                accept="image/*,video/*"
+                hidden
+              />
+              <i class="ri-upload-cloud-2-line"></i>
+              <p>Upload Meme (Image/Video)</p>
+            </label>
+
+            <div id="preview"></div>
+
+            <textarea
+              placeholder="Write a caption..."
+              class="caption-box"
+            ></textarea>
+            <div class="tag-input-container">
+              <input
+                type="text"
+                id="tagInput"
+                class="tag-box"
+                placeholder="Add tag..."
+              />
+              <button id="addTagBtn" class="tag-add-btn">+</button>
             </div>
 
-            <div class="popup" style="visibility: hidden;display: none;">
-                <main class="container-popup">
-                    <h4>Apakah anda yakin akan menghapus?</h4>
-                    <div class="btn">
-                        <button type="button" value="cancel">Cancel</button>
-                        <button type="button" value="Accept">Accept</button>
-                    </div>
-                </main>
-                </main>
+            <div id="tagList" class="tag-list"></div>
+
+            <div class="dropdown">
+              <button class="dropdown-btn">
+                Categories <i class="ri-arrow-down-s-line"></i>
+              </button>
+
+              <div class="dropdown-content">
+                <a href="#">Trending</a>
+                <a href="#">School</a>
+                <a href="#">The 90's</a>
+              </div>
             </div>
 
-            <!-- ===================  POPUP CREATE POST  =================== -->
-            <div id="uploadModal" class="modal">
-                <div class="modal-content">
-
-                    <h2>Create Post</h2>
-
-
-                    <label class="upload-box" id="dropArea">
-                        <input type="file" id="fileInput" accept="image/*,video/*" hidden>
-                        <i class="ri-upload-cloud-2-line"></i>
-                        <p>Upload Meme (Image/Video)</p>
-                    </label>
-
-
-                    <div id="preview"></div>
-
-
-                    <textarea placeholder="Write a caption..." class="caption-box"></textarea>
-                    <div class="tag-input-container">
-                        <input type="text" id="tagInput" class="tag-box" placeholder="Add tag...">
-                        <button id="addTagBtn" class="tag-add-btn">+</button>
-                    </div>
-
-                    <div id="tagList" class="tag-list"></div>
-
-                    <div class="dropdown">
-                        <button class="dropdown-btn">Categories <i class="ri-arrow-down-s-line"></i></button>
-
-                        <div class="dropdown-content">
-                            <a href="#">Trending</a>
-                            <a href="#">School</a>
-                            <a href="#">The 90's</a>
-
-                        </div>
-                    </div>
-
-                    <button class="btn-post">Post</button>
-                    <span class="closeModal">&times;</span>
-                </div>
-            </div>
-
-</body>
-
+            <button class="btn-post">Post</button>
+            <span class="closeModal">&times;</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
 </html>

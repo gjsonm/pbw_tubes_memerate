@@ -133,8 +133,8 @@ public class PageController {
     if (session.getAttribute("email") == null)
       return "redirect:/login";
 
-    List<User> userlist = userService.getAllUser();
-    model.addAttribute("userlist", userlist);
+    List<MemeDto> memelist = memeService.getFeed((int) session.getAttribute("id"), null);
+    model.addAttribute("memelist", memelist);
 
     return "MemeManagement";
   }
