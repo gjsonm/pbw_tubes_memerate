@@ -43,7 +43,7 @@ public class JdbcUserRepository implements UserRepository {
   // query dql (select select)
   // ngambil semua user yang ada di db
   public List<User> getAllUser() {
-    String query = "SELECT username, email, password_hash, role, full_name FROM users";
+    String query = "SELECT * FROM users";
 
     return jdbcTemplate.query(query, this::mapRowToUser);
   }
