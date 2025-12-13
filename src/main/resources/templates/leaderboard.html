@@ -9,35 +9,35 @@
   <link href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" th:href="@{/style/styleGlobal.css}" />
   <link rel="stylesheet" th:href="@{/style/leaderboard.css}" />
+  <link rel="stylesheet" th:href="@{/style/styleGlobal.css}" />
 
   <link rel="icon" th:href="@{/assets/LogoPic.png}" type="image/png" />
   <script th:src="@{/script/createPost.js}" defer></script>
-    <script th:src="@{/script/navbar.js}"></script>
+  <script th:src="@{/script/navbar.js}"></script>
 
 </head>
 
 <body>
-<!-- NAVBAR -->
-<nav class="navbar">
+  <!-- NAVBAR -->
+  <nav class="navbar">
     <div class="nav-container">
-        <div class="logo">
-            <img src="/assets/LogoMemeText.png"/>
-        </div>
+      <div class="logo">
+        <img src="/assets/LogoMemeText.png" />
+      </div>
 
-        <div class="search-bar">
-            <i class="ri-search-line"></i>
-            <input type="text" placeholder="Search memes..."/>
-        </div>
+      <div class="search-bar">
+        <i class="ri-search-line"></i>
+        <input type="text" placeholder="Search memes..." />
+      </div>
 
-        <div class="nav-icons">
-            <i class="ri-logout-box-r-line"></i>
+      <div class="nav-icons">
+        <i class="ri-logout-box-r-line"></i>
 
-            <img src="/PP.jpg" class="nav-avatar"/>
-        </div>
+        <img src="assets/PP.jpg" class="nav-avatar" />
+      </div>
     </div>
-</nav>
+  </nav>
   <div class="main-layout">
     <!-- SIDEBAR KIRI -->
     <aside class="sidebar-left">
@@ -54,9 +54,8 @@
         <li>
           <a href="#"><i class="ri-bookmark-line"></i> Saved</a>
         </li>
-        <li class="btn-create">
-          <a href="#"><i class="ri-add-large-line" id="createPost"></i> Create</a>
-        </li>
+        <li><a href="#" onclick="openUploadModal()"><i class="ri-add-large-line"></i> Create</a></li>
+
         <li>
           <a href="/profile"><i class="ri-user-3-line"></i> Profile</a>
         </li>
@@ -222,40 +221,39 @@
   </div>
 
   <!-- ===================  POPUP CREATE POST  =================== -->
-  <div id="uploadModal" class="modal">
+  <div id="uploadModal" class="modal hidden">
     <div class="modal-content">
       <h2>Create Post</h2>
 
       <label class="upload-box" id="dropArea">
-        <input type="file" id="fileInput" accept="image/*,video/*" hidden />
-        <i class="ri-upload-cloud-2-line"></i>
-        <p>Upload Meme (Image/Video)</p>
+        <input type="file" id="fileInput" accept="image/*,video/*" hidden onchange="previewFile()">
+        <div id="uploadPlaceholder">
+          <i class="ri-upload-cloud-2-line"></i>
+          <p>Upload Meme (Image/Video)</p>
+        </div>
+        <div id="previewContainer" class="preview-container">
+          <img id="imagePreview" class="preview-media">
+          <video id="videoPreview" class="preview-media" controls></video>
+        </div>
       </label>
 
-      <div id="preview"></div>
+      <input type="text" id="titleInput" placeholder="Title..." class="caption-box title-input">
+      <textarea id="captionInput" placeholder="Write a caption..." class="caption-box"></textarea>
 
-      <textarea placeholder="Write a caption..." class="caption-box"></textarea>
       <div class="tag-input-container">
-        <input type="text" id="tagInput" class="tag-box" placeholder="Add tag..." />
+        <input type="text" id="tagInput" class="tag-box" placeholder="Add tag...">
         <button id="addTagBtn" class="tag-add-btn">+</button>
       </div>
 
       <div id="tagList" class="tag-list"></div>
 
       <div class="dropdown">
-        <button class="dropdown-btn">
-          Categories <i class="ri-arrow-down-s-line"></i>
-        </button>
-
-        <div class="dropdown-content">
-          <a href="#">Trending</a>
-          <a href="#">School</a>
-          <a href="#">The 90's</a>
-        </div>
+        <button class="dropdown-btn">Categories <i class="ri-arrow-down-s-line"></i></button>
+        <div class="dropdown-content" id="categoryDropdownContent"></div>
       </div>
 
-      <button class="btn-post">Post</button>
-      <span class="closeModal">&times;</span>
+      <button class="btn-post" onclick="uploadMeme()">Post</button>
+      <span class="closeModal" onclick="closeUploadModal()">&times;</span>
     </div>
   </div>
 </body>

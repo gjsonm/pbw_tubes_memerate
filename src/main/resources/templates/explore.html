@@ -5,48 +5,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MemeRate - Explore</title>
-    <link
-      href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" th:href="@{/style/explore.css}" />
     <link rel="stylesheet" th:href="@{/style/styleGlobal.css}" />
-    <link
-      rel="shortcut icon"
-      th:href="@{/assets/LogoPic.png}"
-      type="image/x-icon"
-    />
-      <script th:src="@{/script/explore.js}"></script>
-      <script th:src="@{/script/createPost.js}"></script>
+    <link rel="shortcut icon" th:href="@{/assets/LogoPic.png}" type="image/x-icon" />
+    <script defer th:src="@{/script/createPost.js}"></script>
+    <script defer th:src="@{/script/explore.js}"></script>
+    <script defer th:src="@{/script/navbar.js}"></script>
 
-      <script th:src="@{/script/navbar.js}"></script>
 
-  </head>
+</head>
 
-  <body>
-  <!-- NAVBAR -->
-  <nav class="navbar">
-      <div class="nav-container">
-          <div class="logo">
-              <img src="/assets/LogoMemeText.png"/>
-          </div>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <img src="/assets/LogoMemeText.png" />
+            </div>
 
-          <div class="search-bar">
-              <i class="ri-search-line"></i>
-              <input type="text" placeholder="Search memes..."/>
-          </div>
+            <div class="search-bar">
+                <i class="ri-search-line"></i>
+                <input type="text" placeholder="Search memes..." />
+            </div>
 
-          <div class="nav-icons">
-              <i class="ri-logout-box-r-line"></i>
+            <div class="nav-icons">
+                <i class="ri-logout-box-r-line"></i>
 
-              <img src="/PP.jpg" class="nav-avatar"/>
-          </div>
-      </div>
-  </nav>
+                <img src="assets/PP.jpg" class="nav-avatar" />
+            </div>
+        </div>
+    </nav>
 
     <div class="main-layout">
 
