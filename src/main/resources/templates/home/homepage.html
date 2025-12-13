@@ -74,10 +74,7 @@
           <swiper-container
             class="mySwiper"
             pagination="true"
-            pagination-clickable="true"
-            navigation="true"
-            space-between="30"
-            loop="true"
+            pagination-dynamic-bullets="true"
           >
             <swiper-slide th:each="trend: ${trendweekly}">
               <img th:src="${trend.fileUrl}" alt="Meme" />

@@ -6,11 +6,8 @@ body {
 
 .feed-grid {
   display: grid;
-  grid-template-columns: repeat(1, 1fr);
-  gap: 1.8vw;
   align-self: center;
   padding: 0 5em;
-  padding-right: 1.4vw;
 }
 
 .modal {
@@ -111,8 +108,6 @@ body {
 .caption-box {
   width: 100%;
   margin-top: 2vh;
-  padding: 1.5vh;
-  border-radius: 1.5vh;
   border: 0.2vh solid #ccc;
   height: 15vh;
   background: var(--bg-body);
@@ -120,8 +115,6 @@ body {
 
 .tag-box {
   width: 100%;
-  padding: 1.5vh;
-  border-radius: 1.5vh;
   border: 0.2vh solid #ccc;
   height: 5.5vh;
   background: var(--bg-body);
@@ -135,7 +128,6 @@ body {
 }
 
 #tagInput {
-  flex: 1;
 }
 
 .tag-add-btn {
@@ -154,7 +146,6 @@ body {
 }
 
 .tag-list {
-  margin-top: 1.2vh;
   display: flex;
   flex-wrap: wrap;
   gap: 1vw;
@@ -163,7 +154,6 @@ body {
 .tag-item {
   background: var(--text-primary);
   color: white;
-  padding: 1vh 1.4vh;
   border-radius: 1vh;
   display: flex;
   align-items: center;
@@ -178,7 +168,6 @@ body {
 }
 
 .tag-item i:hover {
-  opacity: 1;
 }
 
 .btn-post {
@@ -186,7 +175,6 @@ body {
   background: var(--text-primary);
   color: white;
   padding: 2vh;
-  border-radius: 1.5vh;
   font-size: 1rem;
   margin-top: 2.5vh;
   cursor: pointer;
@@ -207,7 +195,6 @@ body {
 #preview video {
   width: 100%;
   margin-top: 1vh;
-  border-radius: 1.2vh;
 }
 
 .closeModal {
@@ -220,7 +207,6 @@ body {
 }
 
 .closeModal:hover {
-  opacity: 1;
 }
 
 @keyframes fadeIn {
@@ -230,8 +216,6 @@ body {
   }
 
   to {
-    opacity: 1;
-    transform: scale(1);
   }
 }
 
@@ -252,7 +236,6 @@ body {
 
 .feed-image {
   width: 100%;
-  aspect-ratio: 1/1;
   overflow: hidden;
   background-size: cover;
   background-position: center;
@@ -303,13 +286,11 @@ body {
 
 .feed-desc {
   font-size: 0.9rem;
-  margin: 0.6vh 0 1.5vh 0;
 }
 
 .feed-actions {
   display: flex;
   gap: 1vw;
-  font-size: 1.2rem;
   color: var(--text-primary);
 }
 
@@ -318,15 +299,12 @@ body {
 }
 
 .sidebar-right h3 {
-  font-size: 1.1rem;
-  margin-bottom: 1.5vh;
 }
 
 .trend-item {
   display: flex;
   gap: 1vw;
   align-items: center;
-  margin-bottom: 1.5vh;
   padding-bottom: 0.8vh;
 }
 
@@ -353,7 +331,6 @@ body {
 .dropdown-btn {
   background: var(--bg-body);
   border: none;
-  padding: 1.4vh 2vh;
   cursor: pointer;
   border-radius: 1vh;
   font-weight: 600;
@@ -385,7 +362,6 @@ body {
 
 .dropdown-content a {
   display: block;
-  padding: 1.5vh;
   text-decoration: none;
   color: var(--text-primary);
   font-weight: 500;
@@ -416,7 +392,6 @@ body {
 }
 
 .meme-container {
-  flex: 1.5;
   background: black;
   display: flex;
   justify-content: center;
@@ -424,7 +399,6 @@ body {
 }
 
 .info-container {
-  flex: 1;
   display: flex;
   flex-direction: column;
   background: white;
@@ -432,7 +406,6 @@ body {
 }
 
 .poster {
-  padding: 1.5vh;
   border-bottom: 1px solid #efefef;
 }
 
@@ -465,9 +438,7 @@ body {
 }
 
 .comments {
-  flex-grow: 1;
   overflow-y: auto;
-  padding: 1.5vh;
 }
 
 .loading-text {
@@ -476,7 +447,6 @@ body {
 }
 
 .post-actions {
-  padding: 1vh 1.5vh;
   border-top: 1px solid #efefef;
   display: flex;
   justify-content: space-between;
@@ -484,7 +454,6 @@ body {
 
 .actions-left {
   display: flex;
-  gap: 1.5vh;
 }
 
 .action-text {
@@ -493,12 +462,10 @@ body {
 }
 
 .bookmark-icon {
-  font-size: 1.2rem;
   cursor: pointer;
 }
 
 .comment-input-area {
-  padding: 1vh 1.5vh;
   border-top: 1px solid #efefef;
   display: flex;
   flex-direction: column;
@@ -541,12 +508,10 @@ body {
 }
 
 .upload-icon {
-  font-size: 1.2rem;
   color: #555;
 }
 
 .comment-text-input {
-  flex-grow: 1;
   border: none;
   outline: none;
 }
@@ -585,7 +550,6 @@ body {
   align-items: center;
 }
 
-.container:nth-child(1) {
   background-color: burlywood;
 }
 
@@ -619,7 +583,6 @@ body {
 }
 
 .login h1 {
-  font-size: 1.5em;
   width: 70%;
   text-align: center;
 }
@@ -686,8 +649,7 @@ swiper-slide {
 swiper-slide img {
   width: 100vw;
   height: 100%;
-  object-fit: cover;
-  aspect-ratio: 1/1;
+  object-fit: contain;
   display: block;
 }
 
@@ -714,6 +676,5 @@ swiper-slide img {
 
 .slide-overlay p {
   margin: 0;
-  font-size: 1.3rem;
   opacity: 0.9;
 }
