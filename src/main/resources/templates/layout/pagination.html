@@ -4,7 +4,7 @@
       <!-- Previous Button -->
       <li>
         <a
-          th:href="@{/mememanagement/(page=${currentPage} - 1, filter=${filter})}"
+          th:href="@{/mememanagement/(page=${currentPage} - 1, categoryId=${categoryId})}"
           aria-label="Previous"
           th:class="${currentPage}==1 ? 'disabled' : null"
         >
@@ -15,7 +15,7 @@
       <!-- Page Numbers -->
       <li th:each="i : ${#numbers.sequence(1, pageCount)}">
         <a
-          th:href="@{/mememanagement/(page=${i}, filter=${filter})}"
+          th:href="@{/mememanagement/(page=${i}, categoryId=${categoryId})}"
           th:text="${i}"
           th:class="${currentPage}==${i} ? 'disabled' : null"
         ></a>
@@ -24,7 +24,7 @@
       <!-- Next Button -->
       <li>
         <a
-          th:href="@{/mememanagement/(page=${currentPage} + 1, filter=${filter})}"
+          th:href="@{/mememanagement/(page=${currentPage} + 1, categoryId=${categoryId})}"
           aria-label="Next"
           th:class="${currentPage}==${pageCount} ? 'disabled' : null"
         >
