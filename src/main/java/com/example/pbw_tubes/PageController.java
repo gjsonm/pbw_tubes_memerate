@@ -1,5 +1,6 @@
 package com.example.pbw_tubes;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -134,6 +135,7 @@ public class PageController {
       return "redirect:/login";
 
     List<MemeDto> memelist = memeService.getFeed((int) session.getAttribute("id"), null);
+    Collections.reverse(memelist);
     model.addAttribute("memelist", memelist);
 
     return "MemeManagement";

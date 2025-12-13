@@ -486,13 +486,9 @@
   text-align: left;
   border-bottom: 1px solid #ddd;
   max-width: 200px;
-  /* 1. Batasi lebar maksimal kolom (sesuaikan angka ini) */
   white-space: normal;
-  /* 2. Pastikan text boleh turun ke baris baru */
   word-wrap: break-word;
-  /* 3. Memutus kata yang sangat panjang (opsional) */
-  vertical-align: top;
-  /* 4. Agar teks mulai dari atas (lebih rapi) */
+  vertical-align: middle;
 }
 
 td img {
