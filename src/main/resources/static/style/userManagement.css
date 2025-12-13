@@ -471,7 +471,7 @@
 .custom-table {
   width: 100%;
   border-collapse: collapse;
-  /*Membuat jadi 1 baris, tidak kebawah*/
+  /* Menghilangkan garis garis diantara td tr*/
   background-color: #fff;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
 }
@@ -537,4 +537,116 @@ td video {
   border-radius: 4px;
   font-size: 1.5rem;
   font-weight: bold;
+}
+
+/* Pagination */
+.pagination-container {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  list-style: none;
+  padding: 1em 0;
+  gap: 8px;
+}
+
+.pagination-container li a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0 10px;
+  background-color: white;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 1em;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow);
+}
+
+li a:not(.disabled):hover {
+  background-color: var(--text-secondary);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+  box-shadow: var(--shadow);
+}
+
+li a .disabled:not([aria-label]) {
+  background-color: #333;
+  color: var(--text-primary);
+  border-color: var(--border-color);
+  cursor: default;
+  pointer-events: none;
+}
+
+li a .disabled[aria-label] {
+  background-color: white;
+  color: var(--text-primary);
+  border-color: var(--border-color);
+  box-shadow: none;
+  pointer-events: none;
+}
+
+/* DROPDOWN */
+.custom-dropdown {
+  position: relative;
+  width: 5rem;
+  font-family: Arial, sans-serif;
+}
+
+.select-selected {
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 0.5em 0.8em;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8em;
+  color: var(--text-primary);
+}
+
+.select-selected i {
+  font-size: 2em;
+}
+
+.select-items {
+  position: absolute;
+  background-color: #ffffff;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 99;
+
+  border: 1px solid #eee;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  margin-top: 5px;
+  overflow: hidden;
+}
+
+.hidden {
+  display: none;
+}
+
+.option-item {
+  padding: 10px 15px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  border-bottom: 1px solid #f9f9f9;
+  transition: background 0.2s;
+  font-size: 0.8em;
+}
+
+.option-item:last-child {
+  border-bottom: none;
+}
+
+.option-item:hover {
+  background-color: var(--text-primary);
+  color: white;
 }

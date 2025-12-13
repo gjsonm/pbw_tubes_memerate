@@ -1,74 +1,104 @@
 <!DOCTYPE html>
 <html lang="id">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MemeRate - Report</title>
-    <link
-      href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="/style/styleGlobal.css" />
-    <link rel="stylesheet" href="/style/userManagement.css" />
-    <link rel="shortcut icon" href="/assets/LogoPic.png" type="image/x-icon" />
-    <!-- line 14 script buat export. ya memang panjang -->
-    <script
-      src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
-      integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    ></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="/script/reportChart.js" defer></script>
-    <script src="/script/explore.js" defer></script>
-  </head>
 
-  <body>
-    <nav class="navbar">
-      <div class="nav-container">
-        <div class="logo">
-          <img src="/assets/LogoMemeText.png" alt="" />
-        </div>
-        <!-- <div class="search-bar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemeRate - Report</title>
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style/styleGlobal.css" />
+  <link rel="stylesheet" href="/style/userManagement.css" />
+  <link rel="shortcut icon" href="/assets/LogoPic.png" type="image/x-icon" />
+  <!-- line 14 script buat export. ya memang panjang -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
+    integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg=="
+    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="/script/reportChart.js" defer></script>
+  <script src="/script/explore.js" defer></script>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">
+        <img src="/assets/LogoMemeText.png" alt="" />
+      </div>
+      <!-- <div class="search-bar">
                 <i class="ri-search-line"></i>
                 <input type="text" placeholder="Search memes...">
             </div> -->
-        <div class="nav-icons">
-          <i class="ri-notification-2-line"></i>
-          <i class="ri-add-box-line"></i>
-          <img src="/assets/PP.jpg" alt="User" class="nav-avatar" />
-        </div>
+      <div class="nav-icons">
+        <i class="ri-notification-2-line"></i>
+        <i class="ri-add-box-line"></i>
+        <img src="/assets/PP.jpg" alt="User" class="nav-avatar" />
       </div>
-    </nav>
+    </div>
+  </nav>
 
-    <div class="main-layout">
-      <aside class="sidebar-left">
-        <ul class="menu-list">
-          <li>
-            <a href="/usermanagement"
-              ><i class="ri-list-settings-line"></i>User Management</a
-            >
-          </li>
-          <li class="active">
-            <a href="/mememanagement"
-              ><i class="ri-list-settings-line"></i>Meme Management</a
-            >
-          </li>
-          <li>
-            <a href="/report"><i class="ri-bar-chart-2-line"></i>Report</a>
-          </li>
-          <li>
-            <a href="/"><i class="ri-arrow-left-line"></i>Exit Admin</a>
-          </li>
-        </ul>
-      </aside>
-      <div class="list" id="user">
+  <div class="main-layout">
+    <aside class="sidebar-left">
+      <ul class="menu-list">
+        <li>
+          <a href="/usermanagement"><i class="ri-list-settings-line"></i>User Management</a>
+        </li>
+        <li class="active">
+          <a href="/mememanagement"><i class="ri-list-settings-line"></i>Meme Management</a>
+        </li>
+        <li>
+          <a href="/report"><i class="ri-bar-chart-2-line"></i>Report</a>
+        </li>
+        <li>
+          <a href="/"><i class="ri-arrow-left-line"></i>Exit Admin</a>
+        </li>
+      </ul>
+    </aside>
+    <div class="list" id="user">
+      <h2>List Meme</h2>
+      <div class="header-content">
+        <div class="custom-dropdown">
+          <div class="select-selected" id="displaySelect">
+            <p>Funny</p>
+            <i class="ri-arrow-drop-down-line"></i>
+          </div>
+          <div class="select-items hidden" id="optionList">
+            <div class="option-item" data-value="Funny">Funny</div>
+            <div class="option-item" data-value="Dark">Dark</div>
+            <div class="option-item" data-value="Swiper">Swiper</div>
+          </div>
+          <input type="hidden" name="category" id="realValue" value="user">
+        </div>
+        <!-- Script Dropdown -->
+        <script>
+          const displaySelect = document.getElementById("displaySelect");
+          const optionList = document.getElementById("optionList");
+          const options = document.querySelectorAll(".option-item");
+          const realValue = document.getElementById("realValue");
+
+          displaySelect.addEventListener("click", () => {
+            optionList.classList.toggle("hidden");
+          });
+
+          options.forEach((option) => {
+            option.addEventListener("click", function () {
+              const text = this.innerText;
+              const value = this.getAttribute("data-value");
+
+              displaySelect.innerText = text;
+              realValue.value = value;
+              optionList.classList.add("hidden");
+              Filter(value);
+            });
+          });
+
+          document.addEventListener("click", (e) => {
+            if (!displaySelect.contains(e.target) && !optionList.contains(e.target)) {
+              optionList.classList.add("hidden");
+            }
+          });
+        </script>
         <div class="table-container">
-          <h2>List Meme</h2>
           <table class="custom-table">
             <thead>
               <tr>
@@ -85,21 +115,11 @@
               <tr th:each="meme : ${memelist}">
                 <td th:text="${meme.id}">1</td>
                 <td>
-                  <img
-                    th:if="${meme.mediaType.name().equals('IMAGE') || meme.mediaType.name().equals('GIF')}"
-                    th:src="${meme.fileUrl}"
-                    alt="Meme"
-                  />
-                  <video
-                    th:if="${meme.mediaType.name().equals('VIDEO')}"
-                    th:src="${meme.fileUrl}"
-                    controls
-                    muted
-                    onmouseover="this.play()"
-                    onmouseout="this.pause(); this.currentTime = 0;"
-                    preload="metadata"
-                    style="max-width: 100%; border-radius: 10px"
-                  ></video>
+                  <img th:if="${meme.mediaType.name().equals('IMAGE') || meme.mediaType.name().equals('GIF')}"
+                    th:src="${meme.fileUrl}" alt="Meme" />
+                  <video th:if="${meme.mediaType.name().equals('VIDEO')}" th:src="${meme.fileUrl}" controls muted
+                    onmouseover="this.play()" onmouseout="this.pause(); this.currentTime = 0;" preload="metadata"
+                    style="max-width: 100%; border-radius: 10px"></video>
                 </td>
                 <td th:text="${meme.title}">Meme dengan humor gelap</td>
                 <td th:text="${meme.categoryName}">Dark Jokes</td>
@@ -124,6 +144,33 @@
               <button type="button" value="Accept">Accept</button>
             </div>
           </main>
+          <div th:fragment="pagination">
+            <nav th:if="${pageCount > 1}">
+              <ul class="pagination-container">
+                <!-- Previous Button -->
+                <li>
+                  <a th:href="@{/users/(page=${currentPage} - 1, filter=${filter})}" aria-label="Previous"
+                    th:class="${currentPage}==1 ? 'disabled' : null">
+                    <span aria-hidden="true">&laquo;</span>
+                  </a>
+                </li>
+
+                <!-- Page Numbers -->
+                <li th:each="i : ${#numbers.sequence(1, pageCount)}">
+                  <a th:href="@{/users/(page=${i}, filter=${filter})}" th:text="${i}"
+                    th:class="${currentPage}==${i} ? 'disabled' : null">10</a>
+                </li>
+
+                <!-- Next Button -->
+                <li>
+                  <a th:href="@{/users/(page=${currentPage} + 1, filter=${filter})}" aria-label="Next"
+                    th:class="${currentPage}==${pageCount} ? 'disabled' : null">
+                    <span aria-hidden="true">&raquo;</span>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
         </div>
 
         <!-- ===================  POPUP CREATE POST  =================== -->
@@ -132,29 +179,16 @@
             <h2>Create Post</h2>
 
             <label class="upload-box" id="dropArea">
-              <input
-                type="file"
-                id="fileInput"
-                accept="image/*,video/*"
-                hidden
-              />
+              <input type="file" id="fileInput" accept="image/*,video/*" hidden />
               <i class="ri-upload-cloud-2-line"></i>
               <p>Upload Meme (Image/Video)</p>
             </label>
 
             <div id="preview"></div>
 
-            <textarea
-              placeholder="Write a caption..."
-              class="caption-box"
-            ></textarea>
+            <textarea placeholder="Write a caption..." class="caption-box"></textarea>
             <div class="tag-input-container">
-              <input
-                type="text"
-                id="tagInput"
-                class="tag-box"
-                placeholder="Add tag..."
-              />
+              <input type="text" id="tagInput" class="tag-box" placeholder="Add tag..." />
               <button id="addTagBtn" class="tag-add-btn">+</button>
             </div>
 
@@ -178,5 +212,6 @@
         </div>
       </div>
     </div>
-  </body>
+</body>
+
 </html>
