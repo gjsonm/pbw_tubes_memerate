@@ -30,7 +30,7 @@ public class PageController {
   @RequiredRole("*")
   @GetMapping({ "/", "" })
   public String index(HttpSession session, Model model) {
-    List<MemeDto> trendweekly = memeService.getTrendingWeekly((int) session.getAttribute("id"));
+    List<MemeDto> trendweekly = memeService.getTrendingWeekly();
     model.addAttribute("trendweekly", trendweekly);
     return "/home/Homepage";
   }

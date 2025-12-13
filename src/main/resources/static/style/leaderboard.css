@@ -539,3 +539,16 @@
 .trend-info small {
     color: var(--text-secondary);
 }
+
+.placeholdleaderboard {
+    background: white;
+    margin-top: 3vh;
+    border-radius: 1.2rem;
+    height: 35vh;
+    overflow-y: hidden;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 1rem;
+}
