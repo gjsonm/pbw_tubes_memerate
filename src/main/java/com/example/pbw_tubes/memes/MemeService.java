@@ -153,4 +153,19 @@ public class MemeService {
     public List<MemeDto> getTrendingWeekly(Integer userId) {
         return memeRepository.findTrendingWeekly(userId);
     }
+
+    public int countMemes(Integer categoryId) {
+        if (categoryId == null)
+            return memeRepository.countAllMemes();
+        else
+            return memeRepository.countMemesByCategory(categoryId);
+    }
+
+    public List<MemeDto> getMemeWithPagination(Integer categoryId, int limit, int offset) {
+        if (categoryId == null)
+            return memeRepository.findAllWithPagination(limit, offset);
+        else
+            return memeRepository.findByCategoryWithPagination(categoryId, limit, offset);
+    }
+
 }

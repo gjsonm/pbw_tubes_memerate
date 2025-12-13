@@ -55,4 +55,12 @@ public interface MemeRepository {
 
   void addTagsToMeme(Integer memeId, List<String> tags);
 
+  List<MemeDto> findAllWithPagination(int limit, int offset);
+
+  List<MemeDto> findByCategoryWithPagination(Integer categoryId, int limit, int offset);
+
+  int countAllMemes();
+
+  int countMemesByCategory(Integer categoryId);
+
 }

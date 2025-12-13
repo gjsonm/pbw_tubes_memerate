@@ -1,5 +1,6 @@
 package com.example.pbw_tubes;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -8,8 +9,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.example.pbw_tubes.aspect.RequiredRole;
+import com.example.pbw_tubes.categories.Category;
+import com.example.pbw_tubes.categories.CategoryController;
 import com.example.pbw_tubes.comments.CommentService;
 import com.example.pbw_tubes.dto.CommentDto;
 import com.example.pbw_tubes.dto.MemeDto;
@@ -31,6 +35,9 @@ public class PageController {
 
   @Autowired
   UserService userService;
+
+  @Autowired
+  CategoryController categoryController;
 
   @RequiredRole("*")
   @GetMapping({ "/", "" })
@@ -128,14 +135,27 @@ public class PageController {
   }
 
   @RequiredRole("MODERATOR")
-  @GetMapping("/mememanagement")
-  public String memeManagement(HttpSession session, Model model) {
+  @GetMapping({ "/mememanagement", "/mememanagement/" })
+  public String memeManagement(HttpSession session, Model model, @RequestParam(required = false) Integer categoryId,
+      @RequestParam(required = false, defaultValue = "1") int page) {
     if (session.getAttribute("email") == null)
       return "redirect:/login";
 
-    List<User> userlist = userService.getAllUser();
-    model.addAttribute("userlist", userlist);
+    List<MemeDto> memelist;
+    List<Category> categories = categoryController.getAllCategories();
+    int limit = 3;
+    int offset = (page - 1) * limit;
 
+    int rowCount = memeService.countMemes(categoryId);
+    int pageCount = (int) Math.ceil((double) rowCount / limit);
+
+    memelist = memeService.getMemeWithPagination(categoryId, limit, offset);
+
+    model.addAttribute("memelist", memelist);
+    model.addAttribute("categories", categories);
+    model.addAttribute("categoryId", categoryId);
+    model.addAttribute("pageCount", pageCount);
+    model.addAttribute("currentPage", page);
     return "MemeManagement";
   }
 }
