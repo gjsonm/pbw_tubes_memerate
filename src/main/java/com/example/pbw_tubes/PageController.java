@@ -128,7 +128,7 @@ public class PageController {
   }
 
   @RequiredRole("MODERATOR")
-  @GetMapping("/adminarea")
+  @GetMapping("/mememanagement")
   public String memeManagement(HttpSession session, Model model) {
     if (session.getAttribute("email") == null)
       return "redirect:/login";
