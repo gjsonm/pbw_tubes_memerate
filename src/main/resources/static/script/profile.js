@@ -7,6 +7,7 @@ const currentUserId = 1;
 let currentCategory = "All";
 let selectedCategoryId = null;
 let searchTimeout = null;
+let selectedMeme;
 
 document.addEventListener("DOMContentLoaded", () => {
   setupTagInput();
@@ -34,8 +35,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
-async function upvoteMeme(memeId, event = null) {
+async function upvoteMeme(event = null) {
   if (event) event.stopPropagation();
+  memeId = selectedMeme;
 
   const userId = currentUserId;
 
@@ -300,6 +302,7 @@ function renderTags() {
 
 //open pop up yang nampilin sebuah meme yang dipanggil / diklik
 async function openMemeModal(id) {
+  selectedMeme = id;
   currentOpenMemeId = id;
   const modal = document.getElementById("memeModal");
 
@@ -369,9 +372,7 @@ async function openMemeModal(id) {
     const actionsLeft = document.querySelector("#memeModal .actions-left");
     if (actionsLeft) {
       actionsLeft.innerHTML = `
-                <span onclick="upvoteMeme(${
-                  m.id
-                })" style="cursor:pointer; display:flex; align-items:center; gap:5px;">
+                <span onclick="upvoteMeme()" style="cursor:pointer; display:flex; align-items:center; gap:5px;">
                     <i id="modalLikeIcon" class="${heartClass}" style="color:${heartColor}; font-size:1.1rem;"></i> 
                     <span id="modalLikeCountText" class="action-text">${
                       m.upvoteCount
@@ -390,16 +391,16 @@ async function openMemeModal(id) {
                 <i id="modalSaveIcon" 
                    class="${saveClass}" 
                    style="font-size: 1.4rem; cursor: pointer;"
-                   onclick="saveMeme(${m.id})"></i>
+                   onclick="saveMeme()"></i>
             `;
     }
 
     //masukon meme video atau fotonya
     const mediaBox = document.getElementById("modalMediaBox");
     if (m.mediaType === "VIDEO") {
-      mediaBox.innerHTML = `<video src="${m.fileUrl}" controls autoplay style="width:100%; height:100%" ondblclick="upvoteMeme(${m.id}, event)";></video>`;
+      mediaBox.innerHTML = `<video src="${m.fileUrl}" controls autoplay style="width:100%; height:100%" ondblclick="upvoteMeme(event)";></video>`;
     } else {
-      mediaBox.innerHTML = `<img src="${m.fileUrl}" style="width:100%; height:100%; object-fit:contain;" ondblclick="upvoteMeme(${m.id}, event)";>`;
+      mediaBox.innerHTML = `<img src="${m.fileUrl}" style="width:100%; height:100%; object-fit:contain;" ondblclick="upvoteMeme(event)";>`;
     }
 
     //load commentnya
@@ -631,9 +632,10 @@ window.onclick = function (e) {
   }
 };
 // untuk save meme yang ga ga perlu reload (mirip sama yangn like)
-async function saveMeme(memeId, event = null) {
+async function saveMeme(event = null) {
   if (event) event.stopPropagation();
 
+  let memeId = selectedMeme;
   //dummy dulu aja blm ada session
   const userId = 1;
 
