@@ -397,10 +397,10 @@ public class JdbcMemeRepository implements MemeRepository {
     }
 
     @Override
-    public List<MemeDto> findTrendingWeekly() {
+    public List<MemeDto> findTrendingWeekly(Integer currentUserId) {
         String sql = getBaseDtoQuery()
                 + " AND m.created_at >= NOW() - INTERVAL '7 days' ORDER BY m.upvote_count DESC LIMIT 10";
-        return jdbcTemplate.query(sql, memeDtoMapper, 1, 1);
+        return jdbcTemplate.query(sql, memeDtoMapper, currentUserId, currentUserId);
     }
 
 }

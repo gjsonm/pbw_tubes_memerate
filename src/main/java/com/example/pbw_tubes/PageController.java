@@ -15,6 +15,8 @@ import com.example.pbw_tubes.dto.CommentDto;
 import com.example.pbw_tubes.dto.MemeDto;
 import com.example.pbw_tubes.memes.Meme;
 import com.example.pbw_tubes.memes.MemeService;
+import com.example.pbw_tubes.user.User;
+import com.example.pbw_tubes.user.UserService;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -27,10 +29,13 @@ public class PageController {
   @Autowired
   CommentService commentService;
 
+  @Autowired
+  UserService userService;
+
   @RequiredRole("*")
   @GetMapping({ "/", "" })
   public String index(HttpSession session, Model model) {
-    List<MemeDto> trendweekly = memeService.getTrendingWeekly();
+    List<MemeDto> trendweekly = memeService.getTrendingWeekly(1);
     model.addAttribute("trendweekly", trendweekly);
     return "/home/Homepage";
   }
@@ -112,9 +117,25 @@ public class PageController {
 
   @RequiredRole("MODERATOR")
   @GetMapping("/usermanagement")
-  public String userManagement(HttpSession session) {
+  public String userManagement(HttpSession session, Model model) {
     if (session.getAttribute("email") == null)
       return "redirect:/login";
-    return "userManagement";
+
+    List<User> userlist = userService.getAllUser();
+    model.addAttribute("userlist", userlist);
+
+    return "UserManagement";
+  }
+
+  @RequiredRole("MODERATOR")
+  @GetMapping("/adminarea")
+  public String memeManagement(HttpSession session, Model model) {
+    if (session.getAttribute("email") == null)
+      return "redirect:/login";
+
+    List<User> userlist = userService.getAllUser();
+    model.addAttribute("userlist", userlist);
+
+    return "MemeManagement";
   }
 }

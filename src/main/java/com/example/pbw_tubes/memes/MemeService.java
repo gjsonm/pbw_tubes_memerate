@@ -150,7 +150,7 @@ public class MemeService {
         return memeRepository.findByUserId(userId);
     }
 
-    public List<MemeDto> getTrendingWeekly() {
-        return memeRepository.findTrendingWeekly();
+    public List<MemeDto> getTrendingWeekly(Integer userId) {
+        return memeRepository.findTrendingWeekly(userId);
     }
 }

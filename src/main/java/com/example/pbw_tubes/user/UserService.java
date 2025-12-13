@@ -1,5 +1,6 @@
 package com.example.pbw_tubes.user;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,5 +40,9 @@ public class UserService {
     } else {
       return null;
     }
+  }
+
+  public List<User> getAllUser() {
+    return userRepository.getAllUser();
   }
 }
