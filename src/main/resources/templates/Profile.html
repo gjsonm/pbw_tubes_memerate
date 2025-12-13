@@ -102,11 +102,25 @@
         </div>
 
         <div class="profile-tabs">
-          <div class="tab activetabs">POST</div>
-          <div class="tab">SAVE</div>
+          <a
+            href="/profile"
+            class="tab"
+            th:classappend="${activeTab == 'post'} ? 'activetabs' : ''"
+          >
+            POST
+          </a>
+
+          <a
+            href="/profile/saved"
+            class="tab"
+            th:classappend="${activeTab == 'saved'} ? 'activetabs' : ''"
+          >
+            SAVE
+          </a>
         </div>
 
-        <div class="meme-grid">
+        <!-- INI BUAT YANG POST -->
+        <div class="meme-grid" th:if="${activeTab == 'post'}">
           <div
             class="meme-card"
             th:each="meme : ${memelist}"
@@ -153,9 +167,58 @@
             </div>
           </div>
         </div>
-        <div class="load-more hidden">
-          <button>More posts</button>
+
+        <!-- INI BUAT YANG SAVED -->
+        <div class="meme-grid" th:if="${activeTab == 'saved'}">
+          <div
+            class="meme-card"
+            th:each="meme : ${memelist}"
+            th:id="'meme-' + ${meme.id}"
+            th:data-meme-id="${meme.id}"
+            onclick="openMemeModal(this.getAttribute('data-meme-id'))"
+          >
+            <div class="card-header">
+              <a th:href="@{/profile}" th:if="${session.username != null}">
+                <img th:src="${session.profile_pic}" class="mini-avatar" />
+              </a>
+            </div>
+            <div class="card-image">
+              <img
+                th:if="${meme.mediaType.name().equals('IMAGE')}"
+                th:src="${meme.fileUrl}"
+                alt="Meme"
+              />
+              <video
+                th:if="${meme.mediaType.name().equals('VIDEO')}"
+                th:src="${meme.fileUrl}"
+                controls
+                muted
+                onmouseover="this.play()"
+                onmouseout="this.pause(); this.currentTime = 0;"
+                preload="metadata"
+                style="max-width: 100%; border-radius: 10px"
+              ></video>
+            </div>
+
+            <div class="card-footer">
+              <div class="rating-badge"><i class="fas fa-star"></i> 8.7</div>
+              <div class="actions">
+                <i class="far fa-comment"></i>
+                <i class="far fa-bookmark"></i>
+              </div>
+            </div>
+            <div class="card-desc">
+              <h3 th:text="${meme.title}">When you realize it's Monday...</h3>
+              <small
+                th:text="'Created at ' + ${#strings.substring(meme.createdAt,0,10)}"
+                >12/12/2025</small
+              >
+            </div>
+          </div>
         </div>
+        <!-- <div class="load-more hidden">
+          <button>More posts</button>
+        </div> -->
       </main>
 
       <!-- <aside class="sidebar-right">
