@@ -31,7 +31,6 @@ public class Comment {
     @NotNull(message = "Status aktif/nonaktif harus ada")
     private boolean isActive; // kalo aktif adrtinya delete(oleh admint)
 
-
     private Integer upvoteCount = 0;
 
     // fitur buat komen as a gif / gambar (mirip tiktok sama ig )
@@ -40,5 +39,4 @@ public class Comment {
     private CommentMediaType mediaType; // IMAGE atau GIF
 
     private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
 }

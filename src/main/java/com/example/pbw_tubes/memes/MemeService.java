@@ -82,7 +82,6 @@ public class MemeService {
             Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
 
             // ngambil tipe mime (yang juga dipake di backend, db, dan frontend)
-            // 2. Buat Entity Meme
             Meme meme = new Meme();
             meme.setTitle(title);
             meme.setCaption(caption);

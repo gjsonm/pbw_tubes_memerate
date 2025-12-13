@@ -69,9 +69,7 @@ public class JdbcCommentRepository implements CommentRepository {
 
         comment.setActive(rs.getBoolean("is_active"));
         comment.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
-        if (rs.getTimestamp("updated_at") != null) {
-            comment.setUpdatedAt(rs.getTimestamp("updated_at").toLocalDateTime());
-        }
+
         return comment;
     };
 
