@@ -3,11 +3,12 @@ const API_COMMENT = '/api/comments';
 const API_CATEGORIES = '/api/categories';
 let tags = [];
 let currentOpenMemeId = null;
-const currentUserId = 1;
 let currentCategory = "All";
 let selectedCategoryId = null;
 let searchTimeout = null;
-
+//ambil session id sama role
+const currentUserId = window.currentUserId || 0;
+const currentUserRole = window.currentUserRole || 'GUEST';
 
 document.addEventListener('DOMContentLoaded', () => {
     loadFeed();
@@ -58,7 +59,7 @@ async function handleSearch(keyword) {
 
     try {
         //panggil api untuk search
-        const res = await fetch(`${API_MEME}/search?q=${encodeURIComponent(keyword)}&userId=${currentUserId}`);
+        const res = await fetch(`${API_MEME}/search?q=${encodeURIComponent(keyword)}`);
         const memes = await res.json();
 
         renderMemesToGrid(memes, `Tidak ada meme dengan kata kunci "<strong>${keyword}</strong>".`);
@@ -112,7 +113,7 @@ function renderMemesToGrid(memes, emptyMessage) {
             <div class="feed-body">
                 <div class="feed-top">
                     <div>
-                        <h4>User #${m.userId}</h4> <!-- Nanti bisa ganti m.username jika DTO sudah ada username -->
+                        <h4>${m.username}</h4> <!-- Nanti bisa ganti m.username jika DTO sudah ada username -->
                         <small>${m.createdAt ? new Date(m.createdAt).toLocaleDateString() : 'Just now'}</small>
                     </div>
                     <span class="rating" id="feed-like-count-${m.id}">${m.upvoteCount}</span>
@@ -146,7 +147,7 @@ async function loadFeed() {
     const grid = document.getElementById('feedGrid');
 
     try {
-        let url = `${API_MEME}?userId=${currentUserId}`;
+        let url = `${API_MEME}`;
         if (currentCategory && currentCategory !== 'All') {
             //encode uri biar karakter non ascii ga dimasukin ke uri atoga spasi tar eibuat jadi %20 biar ga error di pemrorsesan uri/urlnya
             url += `&category=${encodeURIComponent(currentCategory)}`;
@@ -221,7 +222,6 @@ function selectCategory(id, name) {
 async function upvoteMeme(memeId, event = null) {
     if (event) event.stopPropagation();
 
-    const userId = currentUserId;
 
     const feedIcon = document.getElementById(`feed-heart-${memeId}`);
     const feedCount = document.getElementById(`feed-like-count-${memeId}`);
@@ -266,7 +266,7 @@ async function upvoteMeme(memeId, event = null) {
     }
 
     try {
-        const res = await fetch(`${API_MEME}/${memeId}/upvote?userId=${userId}`, { method: 'POST' });
+        const res = await fetch(`${API_MEME}/${memeId}/upvote`, { method: 'POST' });
 
         if (!res.ok) throw new Error("Gagal update di server " + res.status);
 
@@ -300,13 +300,13 @@ async function upvoteMeme(memeId, event = null) {
 async function loadTrending() {
     const container = document.getElementById('trendList');
     try {
-        const res = await fetch(`${API_MEME}/trending?userId=${currentUserId}`);
+        const res = await fetch(`${API_MEME}/trending`);
         const memes = await res.json();
 
-        
+
         container.innerHTML = '';
         memes.slice(0, 5).forEach(m => {
-            
+
             let mediaHtml = '';
             if (m.mediaType === 'VIDEO') {
                 mediaHtml = `<video src="${m.fileUrl}" muted onmouseover="this.play()" onmouseout="this.pause()" loop style="width:40px; height:40px; object-fit:cover;"></video>`;
@@ -385,7 +385,6 @@ async function uploadMeme() {
     formData.append('file', fileInput.files[0]);
     formData.append('title', title);
     formData.append('caption', caption);
-    formData.append('userId', currentUserId);
 
     if (selectedCategoryId) {
         formData.append('categoryId', selectedCategoryId);
@@ -494,12 +493,19 @@ async function openMemeModal(id) {
     const modalSaveIcon = document.getElementById('modalSaveIcon');
     if (modalSaveIcon) { modalSaveIcon.className = 'ri-bookmark-line'; }
 
+    // untuk fitur lock koom komentar oleh owener atau admin
+    const inputArea = document.getElementById('commentInputArea');
+    const lockedMsg = document.getElementById('lockedMessage');
+    const ownerControls = document.getElementById('ownerControls');
+    const lockBtn = document.getElementById('lockBtn');
+
     //tampilkan popup
     modal.classList.remove('hidden')
     modal.style.display = 'flex';
+    if (ownerControls) ownerControls.style.display = 'none';
 
     try {
-        const res = await fetch(`${API_MEME}/${id}?userId=${currentUserId}`);
+        const res = await fetch(`${API_MEME}/${id}`);
         const m = await res.json();
         console.log(m)
 
@@ -509,8 +515,33 @@ async function openMemeModal(id) {
         //cek udah pernah di save blm
         const isSaved = m.savedByCurrentUser;
 
+        document.getElementById('modalUsername').innerText = `${m.username}`;
 
-        document.getElementById('modalUsername').innerText = `User #${m.userId}`;
+        //cek yang mau lockk olom komen itu admin atau owner
+        const isOwner = (m.userId === currentUserId);
+        const isModerator = (currentUserRole === 'MODERATOR');
+
+        if (isOwner || isModerator) {
+            if (ownerControls) {
+                ownerControls.style.display = 'block';
+                if (m.locked) {
+                    lockBtn.className = "ri-lock-2-fill"; lockBtn.style.color = "red";
+                } else {
+                    lockBtn.className = "ri-lock-unlock-line"; lockBtn.style.color = "inherit";
+                }
+            }
+        }
+
+        // Atur visibilitas input komentar
+        if (m.locked) {
+            if (inputArea) inputArea.style.display = 'none';
+            if (lockedMsg) lockedMsg.style.display = 'block';
+            console.log("WOI INI DITUTUP")
+        } else {
+            if (inputArea) inputArea.style.display = 'flex';
+            if (lockedMsg) lockedMsg.style.display = 'none';
+            console.log("WOI INI DIUBUKAS")
+        }
 
         //buat render tags
         let tagsHtml = '';
@@ -544,7 +575,7 @@ async function openMemeModal(id) {
                     <i id="modalLikeIcon" class="${heartClass}" style="color:${heartColor}; font-size:1.1rem;"></i> 
                     <span id="modalLikeCountText" class="action-text">${m.upvoteCount} likes</span>
                 </span>
-                <span class="action-text" id="commentCounter"><i class="ri-chat-1-line"></i> ${m.commentCount || 0} comments</span>
+                <span class="action-text"><i class="ri-chat-1-line"></i> ${m.commentCount || 0} comments</span>
             `;
         }
 
@@ -571,10 +602,12 @@ async function openMemeModal(id) {
         loadComments(id);
 
     } catch (e) {
+        console.error(e);
         alert("Error loading meme");
         closeMemeModal();
     }
 }
+
 
 function closeMemeModal() {
     document.getElementById('memeModal').style.display = 'none';
@@ -596,11 +629,7 @@ async function loadComments(id) {
 
     for (const c of comments) {
         // tiap komen diliat apakah sudah pernah user ini ngeupvote blm komennya
-        let isLiked = false;
-        try {
-            const likeRes = await fetch(`${API_COMMENT}/${c.id}/hasVoted?userId=${currentUserId}`);
-            isLiked = await likeRes.json();
-        } catch (e) { console.error(e); }
+        let isLiked = c.likedByCurrentUser;
 
         //buat nentuin tampilan upvote dan unvote
         const heartClass = isLiked ? 'ri-heart-fill' : 'ri-heart-line';
@@ -625,7 +654,7 @@ async function loadComments(id) {
                         <img src="/assets/PP.jpg" style="width:30px; height:30px; border-radius:50%; object-fit: cover;">
                     </div>
                     <div style="word-break: break-word;">
-                        <h4 style="margin:0; font-size:0.9rem;">User #${c.userId}</h4>
+                        <h4 style="margin:0; font-size:0.9rem;">${c.username}</h4>
                         <p style="margin: 2px 0; font-size: 0.9rem;">${c.content || ''}</p>
                         ${mediaHtml}
                         <div class="meta" style="font-size: 0.75rem; color: grey; margin-top: 2px;">
@@ -649,10 +678,28 @@ async function loadComments(id) {
     }
 }
 
+//lock kolom komentar meme 
+async function toggleLockMeme() {
+    const lockBtn = document.getElementById('lockBtn');
+    const isCurrentlyLocked = lockBtn.classList.contains('ri-lock-2-fill');
+    const newStatus = !isCurrentlyLocked;
+
+    try {
+        const res = await fetch(`${API_MEME}/${currentOpenMemeId}/lock?locked=${newStatus}`, { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+            openMemeModal(currentOpenMemeId);
+        } else {
+            alert("Gagal: " + data.message);
+        }
+    } catch (e) {
+        alert("Terjadi kesalahan koneksi.");
+    }
+}
+
 //fungsinya sih ngeupdate tampilan di frontend tapi send data di backend, ga perlu selalu reload page
 async function upvoteComment(commentId) {
     //dummy dulu aja blm ada session 
-    const userId = 1;
 
     // ambil icon hati yg penuh ato yang garis doang skrg sama jumlah upvotenya
     const icon = document.getElementById(`heart-icon-${commentId}`);
@@ -680,7 +727,7 @@ async function upvoteComment(commentId) {
 
     try {
         //kirim ke backend tapi ga perlu load karena tampilan udah dibenerin 
-        const res = await fetch(`${API_COMMENT}/${commentId}/upvote?userId=${userId}`, { method: 'POST' });
+        const res = await fetch(`${API_COMMENT}/${commentId}/upvote`, { method: 'POST' });
 
         if (!res.ok) {
             throw new Error("Gagal update di server  " + res.status);
@@ -743,7 +790,6 @@ async function postComment() {
     if (!text && !file) return;
 
     const formData = new FormData();
-    formData.append('userId', 1);
     formData.append('memeId', currentOpenMemeId);
     if (text) formData.append('content', text);
     if (file) formData.append('file', file);
@@ -779,7 +825,6 @@ async function saveMeme(memeId, event = null) {
     if (event) event.stopPropagation();
 
     //dummy dulu aja blm ada session
-    const userId = 1;
 
     // simpen state awal saved atau belom
     const feedSaveIcon = document.getElementById(`feed-save-${memeId}`);
@@ -801,7 +846,7 @@ async function saveMeme(memeId, event = null) {
 
     // update di bagian backednnya secara terpisah sehingga ga usah load lagi 
     try {
-        const res = await fetch(`${API_MEME}/${memeId}/save?userId=${userId}`, { method: 'POST' });
+        const res = await fetch(`${API_MEME}/${memeId}/save`, { method: 'POST' });
         const data = await res.json();
         if (!data.success) throw new Error("Gagal");
     } catch (err) {

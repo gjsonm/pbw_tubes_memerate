@@ -27,7 +27,13 @@
             <div class="nav-icons">
                 <i class="ri-notification-2-line"></i>
                 <i class="ri-add-box-line" onclick="openUploadModal()" style="cursor: pointer"></i>
-                <img th:src="@{/assets/PP.jpg}" class="nav-avatar" />
+                <a th:href="@{/profile}" th:if="${session.username != null}">
+                    <img th:src="@{/assets/PP.jpg}" class="nav-avatar">
+                </a>
+                <a th:href="@{/login}" th:if="${session.username == null}"
+                    style="text-decoration:none; color:inherit; font-size:0.9rem;">
+                    <i class="ri-user-line"></i> Login
+                </a>
             </div>
         </div>
     </nav>
@@ -148,6 +154,11 @@
                     <div class="user">
                         <img th:src="@{/assets/PP.jpg}" alt="User Pic" />
                         <h3 id="modalUsername">username</h3>
+
+                        <div id="ownerControls" style="display: none;">
+                            <i id="lockBtn" class="ri-lock-unlock-line" style="cursor: pointer; font-size: 1.2rem;"
+                                onclick="toggleLockMeme()" title="Lock/Unlock Comments"></i>
+                        </div>
                     </div>
                     <p class="caption" id="modalCaption">...</p>
                     <div class="date">
@@ -157,6 +168,11 @@
 
                 <div class="comments" id="modalCommentsList">
                     <p class="loading-text">Loading comments...</p>
+                </div>
+
+                <div id="lockedMessage"
+                    style="display: none; padding: 15px; text-align: center; color: gray; border-top: 1px solid #efefef; font-style: italic;">
+                    <i class="ri-lock-2-fill"></i> Komentar dinonaktifkan.
                 </div>
 
                 <div class="post-actions">
@@ -182,9 +198,9 @@
                     </div>
                 </div>
 
-                <div class="comment-input-area">
+                <div class="comment-input-area" id="commentInputArea">
                     <div id="commentMediaPreview" class="comment-media-preview">
-                        <img id="previewCommentImg" src="" class="preview-comment-img" />
+                        <img id="previewCommentImg" src="" class="preview-comment-img">
                         <i class="ri-close-circle-fill close-preview-icon" onclick="clearCommentFile()"></i>
                     </div>
 
@@ -193,18 +209,25 @@
                             <i class="ri-image-add-line upload-icon"></i>
                         </label>
                         <input type="file" id="commentFileInput" accept="image/*,image/gif" class="hidden"
-                            onchange="previewCommentMedia(this)" />
-
+                            onchange="previewCommentMedia(this)">
                         <input type="text" id="modalCommentInput" placeholder="Add a comment..."
-                            class="comment-text-input" />
-                        <button onclick="postComment()" class="post-comment-btn">
-                            Post
-                        </button>
+                            class="comment-text-input">
+                        <button onclick="postComment()" class="post-comment-btn">Post</button>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- kirim data session ke js  -->
+    <script th:inline="javascript">
+        window.currentUserId = /*[[${session.id}]]*/ 0;
+        window.currentUserRole = /*[[${session.role}]]*/ 'GUEST';
+
+        console.log("Logged User ID:", window.currentUserId);
+        console.log("Logged User Role:", window.currentUserRole);
+    </script>
+
 
     <script th:src="@{/script/explore.js}"></script>
 </body>
