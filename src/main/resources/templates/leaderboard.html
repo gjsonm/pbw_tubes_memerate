@@ -14,28 +14,30 @@
 
   <link rel="icon" th:href="@{/assets/LogoPic.png}" type="image/png" />
   <script th:src="@{/script/createPost.js}" defer></script>
+    <script th:src="@{/script/navbar.js}"></script>
+
 </head>
 
 <body>
-  <!-- NAVBAR -->
-  <nav class="navbar">
+<!-- NAVBAR -->
+<nav class="navbar">
     <div class="nav-container">
-      <div class="logo">
-        <img th:src="@{/assets/LogoMemeText.png}" />
-      </div>
+        <div class="logo">
+            <img src="/assets/LogoMemeText.png"/>
+        </div>
 
-      <div class="search-bar">
-        <i class="ri-search-line"></i>
-        <input type="text" placeholder="Search memes..." />
-      </div>
+        <div class="search-bar">
+            <i class="ri-search-line"></i>
+            <input type="text" placeholder="Search memes..."/>
+        </div>
 
-      <div class="nav-icons">
-        <i class="ri-notification-2-line"></i>
-        <i class="btn-create ri-add-box-line"></i>
-        <img th:src="@{/assets/PP.jpg}" class="nav-avatar" />
-      </div>
+        <div class="nav-icons">
+            <i class="ri-logout-box-r-line"></i>
+
+            <img src="/PP.jpg" class="nav-avatar"/>
+        </div>
     </div>
-  </nav>
+</nav>
   <div class="main-layout">
     <!-- SIDEBAR KIRI -->
     <aside class="sidebar-left">

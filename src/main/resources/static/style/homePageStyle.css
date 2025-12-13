@@ -550,8 +550,8 @@ body {
   align-items: center;
 }
 
-  background-color: burlywood;
-}
+/*  background-color: burlywood;*/
+/*}*/
 
 .container:nth-child(2) {
   background-color: #ebe5c2;
