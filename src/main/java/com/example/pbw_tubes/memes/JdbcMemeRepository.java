@@ -403,4 +403,32 @@ public class JdbcMemeRepository implements MemeRepository {
         return jdbcTemplate.query(sql, memeDtoMapper, 1, 1);
     }
 
+    @Override
+    public List<MemeDto> findAllWithPagination(int limit, int offset) {
+        // useridnya diset aja 0 biar ga eror (soalnya base querynya perlu untuk isliked nya itu tapi ga penting soalnya ini buat di admin)
+        String sql = getBaseDtoQuery() + " ORDER BY m.created_at DESC LIMIT ? OFFSET ?";
+        return jdbcTemplate.query(sql, memeDtoMapper, 0, 0, limit, offset);
+    }
+
+    @Override
+    public List<MemeDto> findByCategoryWithPagination(Integer categoryId, int limit, int offset) {
+        // useridnya diset aja 0 biar ga eror (soalnya base querynya perlu untuk isliked nya itu tapi ga penting soalnya ini buat di admin)
+        String sql = getBaseDtoQuery() + " AND m.category_id = ? ORDER BY m.created_at DESC LIMIT ? OFFSET ?";
+        return jdbcTemplate.query(sql, memeDtoMapper, 0, 0, categoryId, limit, offset);
+    }
+
+    @Override
+    public int countAllMemes() {
+        String sql = "SELECT COUNT(*) FROM memes WHERE is_active = TRUE";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class);
+        return count != null ? count : 0;
+    }
+
+    @Override
+    public int countMemesByCategory(Integer categoryId) {
+        String sql = "SELECT COUNT(*) FROM memes WHERE is_active = TRUE AND category_id = ?";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, categoryId);
+        return count != null ? count : 0;
+    }
+
 }

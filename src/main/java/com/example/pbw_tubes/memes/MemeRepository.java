@@ -55,4 +55,13 @@ public interface MemeRepository {
 
   void addTagsToMeme(Integer memeId, List<String> tags);
 
+  // pagination dan filtering buat di bagian admin
+  List<MemeDto> findAllWithPagination(int limit, int offset);
+
+  List<MemeDto> findCategoriesWithPagination(String categoryName, int limit, int offset);
+
+  int countAllMemes();
+
+  int countSearchMemes(String keyword);
+
 }
