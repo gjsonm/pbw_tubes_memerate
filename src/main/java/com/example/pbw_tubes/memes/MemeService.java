@@ -153,4 +153,8 @@ public class MemeService {
     public List<MemeDto> getTrendingWeekly(Integer userId) {
         return memeRepository.findTrendingWeekly(userId);
     }
+
+    public List<MemeDto> getMemeWithPagination() {
+
+    }
 }

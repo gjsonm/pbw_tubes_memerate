@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.example.pbw_tubes.aspect.RequiredRole;
 import com.example.pbw_tubes.comments.CommentService;
@@ -130,11 +131,19 @@ public class PageController {
 
   @RequiredRole("MODERATOR")
   @GetMapping("/mememanagement")
-  public String memeManagement(HttpSession session, Model model) {
+  public String memeManagement(HttpSession session, Model model, @RequestParam(required = false) String filter,
+      @RequestParam(required = false, defaultValue = "1") int page) {
     if (session.getAttribute("email") == null)
       return "redirect:/login";
 
-    List<MemeDto> memelist = memeService.getFeed((int) session.getAttribute("id"), null);
+    List<MemeDto> memelist;
+    int limit = 10;
+    int offset = (page - 1) * limit;
+
+    if (filter != null && !filter.trim().isEmpty()) {
+      memelist = memeService.getFeed(0, filter);
+    }
+    memelist = memeService.getFeed((int) session.getAttribute("id"), null);
     Collections.reverse(memelist);
     model.addAttribute("memelist", memelist);
 
