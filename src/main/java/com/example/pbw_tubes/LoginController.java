@@ -47,6 +47,8 @@ public class LoginController {
       session.setAttribute("email", email);
       session.setAttribute("role", user.getRole());
       session.setAttribute("full_name", user.getFull_name());
+      session.setAttribute("profile_pic", user.getProfilePic());
+      System.out.println(user.getProfilePic());
       return "redirect:/";
     }
   }

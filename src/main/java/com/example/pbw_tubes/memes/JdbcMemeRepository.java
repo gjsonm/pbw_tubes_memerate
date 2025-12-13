@@ -92,7 +92,7 @@ public class JdbcMemeRepository implements MemeRepository {
 
         // siapa yang upload
         dto.setUsername(rs.getString("username"));
-        dto.setUserProfilePic("/assets/PP.jpg");
+        dto.setUserProfilePic(rs.getString("profile_pic"));
 
         // category dari meme
         dto.setCategoryName(rs.getString("category_name"));
@@ -104,6 +104,7 @@ public class JdbcMemeRepository implements MemeRepository {
         } else {
             dto.setTags(new ArrayList<>());
         }
+        dto.setLocked(rs.getBoolean("is_locked"));
 
         return dto;
     };
@@ -112,7 +113,7 @@ public class JdbcMemeRepository implements MemeRepository {
     // data ada, ini juga jadi base lain buat query lainnya biar sama
     private String getBaseDtoQuery() {
         return """
-                    SELECT m.*, u.username, c.name AS category_name,
+                    SELECT m.*, u.username, u.profile_pic, c.name AS category_name,
                         (SELECT COUNT(*) > 0 FROM votes v WHERE v.meme_id = m.id AND v.user_id = ?) AS is_liked,
                         (SELECT COUNT(*) > 0 FROM saved_memes s WHERE s.meme_id = m.id AND s.user_id = ?) AS is_saved,
                         (
@@ -319,7 +320,7 @@ public class JdbcMemeRepository implements MemeRepository {
     public List<MemeDto> findSavedMemesByUserId(Integer userId) {
         // Reuse DTO Mapper & Query, but modify WHERE clause
         String sql = """
-                    SELECT m.*, u.username, c.name AS category_name,
+                    SELECT m.*, u.username, u.profile_pic, c.name AS category_name,
                         TRUE AS is_saved, -- Karena di halaman saved, pasti saved=true
                         (SELECT COUNT(*) > 0 FROM votes v WHERE v.meme_id = m.id AND v.user_id = ?) AS is_liked,
                         (SELECT STRING_AGG(t.name, ',') FROM tags t JOIN meme_tags mt ON t.id = mt.tag_id WHERE mt.meme_id = m.id) AS tags_agg
@@ -379,16 +380,15 @@ public class JdbcMemeRepository implements MemeRepository {
             if (tagName.isEmpty())
                 continue;
 
-            // 1. Cek apakah tag sudah ada, jika belum insert
-            // Menggunakan ON CONFLICT DO NOTHING agar aman (PostgreSQL)
+            // cek klo udah ada ga usah ngapa ngapain, ON CONFLICT (name) DO NOTHING
             String insertTagSql = "INSERT INTO tags (name) VALUES (?) ON CONFLICT (name) DO NOTHING";
             jdbcTemplate.update(insertTagSql, tagName);
 
-            // 2. Ambil ID Tag (Baik baru dibuat atau sudah ada)
+            // ambil id tag yang udah di insert barusan
             String selectTagSql = "SELECT id FROM tags WHERE name = ?";
             Integer tagId = jdbcTemplate.queryForObject(selectTagSql, Integer.class, tagName);
 
-            // 3. Hubungkan Meme dan Tag di tabel pivot (meme_tags)
+            // gabungin di tabel relasi many to many memetag
             if (tagId != null) {
                 String insertPivotSql = "INSERT INTO meme_tags (meme_id, tag_id) VALUES (?, ?) ON CONFLICT DO NOTHING";
                 jdbcTemplate.update(insertPivotSql, memeId, tagId);
@@ -401,6 +401,36 @@ public class JdbcMemeRepository implements MemeRepository {
         String sql = getBaseDtoQuery()
                 + " AND m.created_at >= NOW() - INTERVAL '7 days' ORDER BY m.upvote_count DESC LIMIT 10";
         return jdbcTemplate.query(sql, memeDtoMapper, 1, 1);
+    }
+
+    @Override
+    public List<MemeDto> findAllWithPagination(int limit, int offset) {
+        // useridnya diset aja 0 biar ga eror (soalnya base querynya perlu untuk isliked
+        // nya itu tapi ga penting soalnya ini buat di admin)
+        String sql = getBaseDtoQuery() + " ORDER BY m.created_at DESC LIMIT ? OFFSET ?";
+        return jdbcTemplate.query(sql, memeDtoMapper, 0, 0, limit, offset);
+    }
+
+    @Override
+    public List<MemeDto> findByCategoryWithPagination(Integer categoryId, int limit, int offset) {
+        // useridnya diset aja 0 biar ga eror (soalnya base querynya perlu untuk isliked
+        // nya itu tapi ga penting soalnya ini buat di admin)
+        String sql = getBaseDtoQuery() + " AND m.category_id = ? ORDER BY m.created_at DESC LIMIT ? OFFSET ?";
+        return jdbcTemplate.query(sql, memeDtoMapper, 0, 0, categoryId, limit, offset);
+    }
+
+    @Override
+    public int countAllMemes() {
+        String sql = "SELECT COUNT(*) FROM memes WHERE is_active = TRUE";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class);
+        return count != null ? count : 0;
+    }
+
+    @Override
+    public int countMemesByCategory(Integer categoryId) {
+        String sql = "SELECT COUNT(*) FROM memes WHERE is_active = TRUE AND category_id = ?";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, categoryId);
+        return count != null ? count : 0;
     }
 
 }

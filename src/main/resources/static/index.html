@@ -1,22 +1,71 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Meme Arena - Backend API Test</title>
     <style>
-        body { font-family: sans-serif; max-width: 800px; margin: 20px auto; padding: 0 10px; }
-        .card { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; border-radius: 8px; background-color: #f9f9f9; }
-        .media-container { margin-top: 10px; }
-        img, video { max-width: 100%; height: auto; max-height: 400px; border-radius: 4px; }
-        .form-group { margin-bottom: 10px; }
-        label { display: inline-block; width: 100px; }
-        input[type="text"], input[type="file"] { padding: 5px; }
-        button { padding: 10px 20px; background-color: #007bff; color: white; border: none; cursor: pointer; }
-        button:hover { background-color: #0056b3; }
-        .refresh-btn { background-color: #28a745; margin-bottom: 20px; }
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 10px;
+        }
+
+        .card {
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+
+        .media-container {
+            margin-top: 10px;
+        }
+
+        img,
+        video {
+            max-width: 100%;
+            height: auto;
+            max-height: 400px;
+            border-radius: 4px;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        label {
+            display: inline-block;
+            width: 100px;
+        }
+
+        input[type="text"],
+        input[type="file"] {
+            padding: 5px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .refresh-btn {
+            background-color: #28a745;
+            margin-bottom: 20px;
+        }
     </style>
 </head>
+
 <body>
 
     <h1>Meme Voting Arena (Test Page)</h1>
@@ -61,9 +110,9 @@
             try {
                 const response = await fetch(API_URL);
                 if (!response.ok) throw new Error("Gagal mengambil data");
-                
+
                 const memes = await response.json();
-                container.innerHTML = ''; 
+                container.innerHTML = '';
 
                 if (memes.length === 0) {
                     container.innerHTML = '<p>Belum ada meme. Silakan upload dulu!</p>';
@@ -72,7 +121,7 @@
 
                 memes.forEach(meme => {
                     let mediaElement = '';
-                    
+
                     // Cek mediaType dari response JSON Backend (IMAGE, GIF, VIDEO)
                     if (meme.mediaType === 'VIDEO') {
                         // Tag <video> HTML5 standard
@@ -108,9 +157,9 @@
             }
         }
 
-        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
-            e.preventDefault(); 
-            
+        document.getElementById('uploadForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
             const formData = new FormData();
             formData.append('title', document.getElementById('title').value);
             formData.append('caption', document.getElementById('caption').value);
@@ -120,13 +169,13 @@
             try {
                 const response = await fetch(API_URL, {
                     method: 'POST',
-                    body: formData 
+                    body: formData
                 });
 
                 if (response.ok) {
                     alert('Upload Berhasil!');
-                    document.getElementById('uploadForm').reset(); 
-                    loadMemes(); 
+                    document.getElementById('uploadForm').reset();
+                    loadMemes();
                 } else {
                     const errorText = await response.text();
                     alert('Upload Gagal: ' + errorText);
@@ -137,7 +186,7 @@
         });
 
         async function deleteMeme(id) {
-            if(!confirm('Yakin ingin menghapus meme ini?')) return;
+            if (!confirm('Yakin ingin menghapus meme ini?')) return;
 
             try {
                 const response = await fetch(`${API_URL}/${id}`, {
@@ -145,7 +194,7 @@
                 });
 
                 if (response.ok) {
-                    loadMemes(); 
+                    loadMemes();
                 } else {
                     alert('Gagal menghapus meme');
                 }
@@ -157,4 +206,5 @@
         loadMemes();
     </script>
 </body>
+
 </html>

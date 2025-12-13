@@ -23,6 +23,7 @@ public class MemeDto {
     //   buat tar frontend nentuin apakah udah perna like blm, udah perna saved blm
     private boolean likedByCurrentUser;
     private boolean savedByCurrentUser;
+    private boolean locked;
 
     //buat tau siapa yang uploadnya
     private String username;

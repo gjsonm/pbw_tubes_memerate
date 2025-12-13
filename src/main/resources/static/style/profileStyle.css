@@ -234,7 +234,7 @@
 
 .modal-content {
     width: 32vw;
-    max-height: 90vh;
+    /* max-height: 90vh; */
     background: var(--bg-card);
     border-radius: 2vh;
     padding: 3vh;
@@ -631,7 +631,7 @@
 
 .preview-media {
     max-width: 100%;
-    max-height: 20vh;
+    /* max-height: 20vh; */
     border-radius: 1.2vh;
 }
 
@@ -876,7 +876,7 @@ body {
 
 .modal-content {
     width: 32vw;
-    max-height: 90vh;
+    /* max-height: 90vh; */
     background: var(--bg-card);
     border-radius: 2vh;
     padding: 3vh;

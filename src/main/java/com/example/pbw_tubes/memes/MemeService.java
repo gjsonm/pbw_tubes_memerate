@@ -122,8 +122,21 @@ public class MemeService {
         }
     }
 
-    public void deleteMeme(Integer id) {
-        memeRepository.delete(id); // Soft delete
+    public void deleteMeme(Integer id, Integer requesterId, String requesterRole) {
+
+        Meme meme = memeRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Meme tidak ditemukan"));
+
+        // cek apakah yang ingin menghapus adalah pemilik atau moderator
+        boolean isOwner = meme.getUserId().equals(requesterId);
+
+        boolean isModerator = "MODERATOR".equalsIgnoreCase(requesterRole);
+
+        if (isOwner || isModerator) {
+            memeRepository.delete(id); // sodt deletee
+        } else {
+            throw new RuntimeException("Akses Ditolak: Anda bukan pemilik meme ini atau Moderator.");
+        }
     }
 
     public boolean toggleUpvote(Integer userId, Integer memeId) {
@@ -148,6 +161,21 @@ public class MemeService {
 
     public List<Meme> getMemeForUser(Integer userId) {
         return memeRepository.findByUserId(userId);
+    }
+
+    public void setLockStatus(Integer memeId, Integer requesterId, String requesterRole, boolean locked) {
+        // cuma pemilik meme atau admin yang bisa ngelock komen
+        Meme meme = memeRepository.findById(memeId)
+                .orElseThrow(() -> new RuntimeException("Meme tidak ditemukan"));
+
+        boolean isOwner = meme.getUserId().equals(requesterId);
+        boolean isModerator = "MODERATOR".equalsIgnoreCase(requesterRole);
+
+        if (isOwner || isModerator) {
+            memeRepository.updateLockStatus(memeId, locked);
+        } else {
+            throw new RuntimeException("Akses Ditolak: Anda bukan pemilik meme ini.");
+        }
     }
 
     public List<MemeDto> getTrendingWeekly() {
