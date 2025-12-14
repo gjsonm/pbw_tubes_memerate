@@ -64,4 +64,5 @@ public interface MemeRepository {
 
   int countMemesByCategory(Integer categoryId);
 
+  List<MemeDto> findLikedMemesByUserId(Integer userId);
 }
