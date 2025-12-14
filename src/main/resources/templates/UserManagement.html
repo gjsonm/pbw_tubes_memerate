@@ -70,7 +70,7 @@
         <!-- POKOKNYA DISINI TUH BUAT LOOPING TIAP CARD DARI USER NYA -->
         <div class="row user" th:each="user : ${userlist}">
           <div class="left-section">
-            <img src="/assets/PP.jpg" class="mini-avatar" />
+            <img th:src="${user.profilePic}" class="mini-avatar" />
             <div class="detail-profil">
               <b><span th:text="${user.full_name}">name</span></b>
               <span th:text="${user.username}">username</span>

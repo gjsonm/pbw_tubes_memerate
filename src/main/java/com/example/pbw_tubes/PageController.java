@@ -180,7 +180,7 @@ public class PageController {
 
     List<MemeDto> memelist;
     List<Category> categories = categoryController.getAllCategories();
-    int limit = 3;
+    int limit = 10;
     int offset = (page - 1) * limit;
 
     int rowCount = memeService.countMemes(categoryId);
