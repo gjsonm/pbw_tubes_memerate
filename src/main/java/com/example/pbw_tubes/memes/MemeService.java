@@ -162,6 +162,24 @@ public class MemeService {
         return memeRepository.findByUserId(userId);
     }
 
+    public List<MemeDto> getTrendingWeekly(Integer userId) {
+        return memeRepository.findTrendingWeekly(userId);
+    }
+
+    public int countMemes(Integer categoryId) {
+        if (categoryId == null)
+            return memeRepository.countAllMemes();
+        else
+            return memeRepository.countMemesByCategory(categoryId);
+    }
+
+    public List<MemeDto> getMemeWithPagination(Integer categoryId, int limit, int offset) {
+        if (categoryId == null)
+            return memeRepository.findAllWithPagination(limit, offset);
+        else
+            return memeRepository.findByCategoryWithPagination(categoryId, limit, offset);
+    }
+
     public void setLockStatus(Integer memeId, Integer requesterId, String requesterRole, boolean locked) {
         // cuma pemilik meme atau admin yang bisa ngelock komen
         Meme meme = memeRepository.findById(memeId)
@@ -185,3 +203,4 @@ public class MemeService {
         return memeRepository.findTop10ByUpvoteCount();
     }
 }
+

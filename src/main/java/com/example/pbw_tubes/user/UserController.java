@@ -1,9 +1,14 @@
 package com.example.pbw_tubes.user;
 
 import org.springframework.beans.factory.annotation.Autowired;
+
+import org.springframework.boot.autoconfigure.graphql.GraphQlProperties.Http;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
@@ -52,5 +57,11 @@ public class UserController {
     }
 
     return "redirect:/login";
+  }
+
+  @DeleteMapping("/user/{id}")
+  public ResponseEntity<?> deleteUser(@PathVariable Integer id) {
+    userService.deleteUser(id);
+    return ResponseEntity.ok("User berhasil dinonaktifkan.");
   }
 }

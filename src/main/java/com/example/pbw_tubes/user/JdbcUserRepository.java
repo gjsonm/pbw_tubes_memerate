@@ -37,9 +37,9 @@ public class JdbcUserRepository implements UserRepository {
   }
 
   // menonaktifkan user
-  public void disableUser(User user) throws Exception {
-    String query = "UPDATE users SET is_active = FALSE WHERE username = ?";
-    jdbcTemplate.update(query, user.getUsername());
+  public void disableUser(Integer userId) {
+    String query = "UPDATE users SET is_active = FALSE WHERE id = ?";
+    jdbcTemplate.update(query, userId);
   }
 
   // mengaktifkan user
@@ -51,7 +51,7 @@ public class JdbcUserRepository implements UserRepository {
   // query dql (select select)
   // ngambil semua user yang ada di db
   public List<User> getAllUser() {
-    String query = "SELECT username, email, password_hash, role, full_name FROM users";
+    String query = "SELECT * FROM users";
 
     return jdbcTemplate.query(query, this::mapRowToUser);
   }

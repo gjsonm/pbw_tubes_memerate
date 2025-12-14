@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MemeRate - Report</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style/styleGlobal.css" />
+    <link rel="stylesheet" href="/style/userManagement.css" />
+    <link rel="shortcut icon" href="/assets/LogoPic.png" type="image/x-icon" />
+    <!-- line 14 script buat export. ya memang panjang -->
+    <script src="/script/memeManagement.js" defer></script>
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="logo">
+          <img src="/assets/LogoMemeText.png" alt="" />
+        </div>
+        <!-- <div class="search-bar">
+          <i class="ri-search-line"></i>
+          <input type="text" placeholder="Search memes..." />
+        </div> -->
+        <!-- <div class="nav-icons">
+        <i class="ri-notification-2-line"></i>
+        <i class="ri-add-box-line"></i>
+        <img src="/assets/PP.jpg" alt="User" class="nav-avatar">
+      </div> -->
+      </div>
+    </nav>
+
+    <div class="main-layout">
+      <aside class="sidebar-left">
+        <ul class="menu-list">
+          <li>
+            <a href="/usermanagement"
+              ><i class="ri-list-settings-line"></i>User Management</a
+            >
+          </li>
+          <li class="active">
+            <a href="/mememanagement"
+              ><i class="ri-list-settings-line"></i>Meme Management</a
+            >
+          </li>
+          <li>
+            <a href="/report"><i class="ri-bar-chart-2-line"></i>Report</a>
+          </li>
+          <li>
+            <a href="/"><i class="ri-arrow-left-line"></i>Exit Admin</a>
+          </li>
+        </ul>
+      </aside>
+      <div class="list" id="user">
+        <h2>List Meme</h2>
+        <!-- <div class="header-content">
+          <div class="custom-dropdown">
+            <div class="select-selected" id="displaySelect">
+              <p>Funny</p>
+              <i class="ri-arrow-drop-down-line"></i>
+            </div>
+            <div class="select-items hidden" id="optionList">
+              <div class="option-item" data-value="Funny">Funny</div>
+              <div class="option-item" data-value="Dark">Dark</div>
+              <div class="option-item" data-value="Swiper">Swiper</div>
+            </div>
+            <input type="hidden" name="category" id="realValue" value="user" />
+          </div>
+        </div> -->
+        <br />
+        <form th:action="@{/mememanagement}" method="get">
+          <!-- <div class="search-bar">
+            <i class="ri-search-line"></i>
+            <input
+              type="text"
+              name="filter"
+              placeholder="Search memes..."
+              th:value="${filter}"
+              />
+            </div> -->
+          <br />
+          <select name="categoryId" onchange="this.form.submit()">
+            <option value="">Semua Kategori</option>
+            <option
+              th:each="category : ${categories}"
+              th:value="${category.id}"
+              th:text="${category.name}"
+              th:selected="${category.id == categoryId}"
+            ></option>
+          </select>
+
+          <input type="hidden" name="page" value="1" />
+        </form>
+        <!-- Script Dropdown -->
+        <script>
+          const displaySelect = document.getElementById("displaySelect");
+          const optionList = document.getElementById("optionList");
+          const options = document.querySelectorAll(".option-item");
+          const realValue = document.getElementById("realValue");
+
+          displaySelect.addEventListener("click", () => {
+            optionList.classList.toggle("hidden");
+          });
+
+          options.forEach((option) => {
+            option.addEventListener("click", function () {
+              const text = this.innerText;
+              const value = this.getAttribute("data-value");
+
+              displaySelect.innerText = text;
+              realValue.value = value;
+              optionList.classList.add("hidden");
+              Filter(value);
+            });
+          });
+
+          document.addEventListener("click", (e) => {
+            if (
+              !displaySelect.contains(e.target) &&
+              !optionList.contains(e.target)
+            ) {
+              optionList.classList.add("hidden");
+            }
+          });
+        </script>
+        <div class="table-container">
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Post</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Creator</th>
+                <th>Upvote Count</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="meme : ${memelist}">
+                <td th:text="${meme.id}">1</td>
+                <td>
+                  <img
+                    th:if="${meme.mediaType.name().equals('IMAGE') || meme.mediaType.name().equals('GIF')}"
+                    th:src="${meme.fileUrl}"
+                    alt="Meme"
+                  />
+                  <video
+                    th:if="${meme.mediaType.name().equals('VIDEO')}"
+                    th:src="${meme.fileUrl}"
+                    controls
+                    muted
+                    onmouseover="this.play()"
+                    onmouseout="this.pause(); this.currentTime = 0;"
+                    preload="metadata"
+                    style="max-width: 100%; border-radius: 10px"
+                  ></video>
+                </td>
+                <td th:text="${meme.title}">Meme dengan humor gelap</td>
+                <td th:text="${meme.categoryName}">Dark Jokes</td>
+                <td th:text="${meme.username}">felix</td>
+                <td th:text="${meme.upvoteCount}">
+                  <span class="status-active">100</span>
+                </td>
+                <td>
+                  <!-- BUTTON BUAT KUNCI KOLOM KOMENTAR -->
+                  <button
+                    type="button"
+                    class="icon-btn danger lock-btn"
+                    th:data-id="${meme.id}"
+                  >
+                    <i class="ri-lock-2-line status-active"></i>
+                  </button>
+
+                  <!-- BUTTON BUAT HAPUS MEME -->
+                  <button
+                    type="button"
+                    class="icon-btn danger delete-btn"
+                    th:data-id="${meme.id}"
+                  >
+                    <i class="ri-indeterminate-circle-line verbotten"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- INI POPUP BUAT DELETE -->
+        <div id="deletePopup" class="popup" style="display: none">
+          <main class="container-popup">
+            <h4>Delete meme?</h4>
+            <div class="btn">
+              <button id="cancelDelete" type="button" value="cancel">
+                Cancel
+              </button>
+              <button id="confirmDelete" type="button" value="Accept">
+                Accept
+              </button>
+            </div>
+          </main>
+        </div>
+
+        <!-- INI POPUP BUAT LOCK COMMENT -->
+        <div id="lockPopup" class="popup" style="display: none">
+          <main class="container-popup">
+            <h4>Lock comment section for this meme?</h4>
+            <div class="btn">
+              <button id="cancelLock" type="button" value="cancel">
+                Cancel
+              </button>
+              <button id="confirmLock" type="button" value="Accept">
+                Accept
+              </button>
+            </div>
+          </main>
+        </div>
+        <th:block th:insert="~{/layout/pagination :: pagination}"></th:block>
+      </div>
+    </div>
+  </body>
+</html>

@@ -19,7 +19,7 @@ public interface MemeRepository {
 
   List<MemeDto> findTrending(Integer currentUserId);
 
-  List<MemeDto> findTrendingWeekly();
+  List<MemeDto> findTrendingWeekly(Integer currentUserId);
 
   List<MemeDto> findRandom(Integer currentUserId, int limit);
 
