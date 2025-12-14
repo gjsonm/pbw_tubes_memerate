@@ -128,7 +128,7 @@ video::-webkit-media-controls {
 .left-section .detail-profil {
   display: flex;
   flex-direction: column;
-  width: 20rem;
+  width: 10rem;
   margin-right: 15em;
 }
 
