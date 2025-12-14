@@ -39,7 +39,6 @@ public class PageController {
   @Autowired
   CategoryController categoryController;
 
-  @RequiredRole("*")
   @GetMapping({ "/", "" })
   public String index(HttpSession session, Model model) {
     List<MemeDto> trendweekly = memeService.getTrendingWeekly(1);
@@ -47,19 +46,14 @@ public class PageController {
     return "/home/Homepage";
   }
 
-  @RequiredRole("*")
   @GetMapping("/explore")
   public String explore(HttpSession session) {
-    if (session.getAttribute("email") == null)
-      return "redirect:/login";
     return "explore";
   }
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/profile")
   public String profile(Model model, HttpSession session) {
-    if (session.getAttribute("email") == null)
-      return "redirect:/login";
 
     List<Meme> memelist = memeService.getMemeForUser((int) session.getAttribute("id"));
 
@@ -83,8 +77,6 @@ public class PageController {
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/profile/saved")
   public String profilesaved(Model model, HttpSession session) {
-    if (session.getAttribute("email") == null)
-      return "redirect:/login";
 
     List<MemeDto> memelist = memeService.getSavedMemes((int) session.getAttribute("id"));
 
@@ -108,8 +100,6 @@ public class PageController {
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/profile/liked")
   public String profileliked(Model model, HttpSession session) {
-    if (session.getAttribute("email") == null)
-      return "redirect:/login";
 
     List<MemeDto> memelist = memeService.getLikedMemes((int) session.getAttribute("id"));
 
@@ -133,16 +123,12 @@ public class PageController {
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/setting")
   public String setting(HttpSession session) {
-    if (session.getAttribute("email") == null)
-      return "redirect:/login";
     return "Settings";
   }
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/leaderboard")
   public String leaderboard(HttpSession session, Model model) {
-    if (session.getAttribute("email") == null)
-      return "redirect:/login";
 
     List<MemeDto> trendlist = memeService.getTrending((int) session.getAttribute("id"));
     model.addAttribute("username", session.getAttribute("username"));
@@ -153,24 +139,19 @@ public class PageController {
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/notifikasi")
   public String notifikasi(HttpSession session) {
-    if (session.getAttribute("email") == null)
-      return "redirect:/login";
     return "Notifikasi";
   }
 
   @RequiredRole({ "MEMBER", "MODERATOR" })
   @GetMapping("/create")
   public String create(HttpSession session) {
-    if (session.getAttribute("email") == null)
-      return "redirect:/login";
     return "Create";
   }
 
-  @RequiredRole("MODERATOR")
   @GetMapping("/report")
+  @RequiredRole("MODERATOR")
   public String report(HttpSession session, Model model) {
-    if (session.getAttribute("email") == null)
-      return "redirect:/login";
+
     List<MemeDto> trendweekly = memeService.getFeed(1, null);
     model.addAttribute("trendweekly", trendweekly);
     return "ReportAdmin";
@@ -179,8 +160,6 @@ public class PageController {
   @RequiredRole("MODERATOR")
   @GetMapping("/usermanagement")
   public String userManagement(HttpSession session, Model model) {
-    if (session.getAttribute("email") == null)
-      return "redirect:/login";
 
     List<User> userlist = userService.getAllUser();
     model.addAttribute("userlist", userlist);
@@ -192,8 +171,6 @@ public class PageController {
   @GetMapping({ "/mememanagement", "/mememanagement/" })
   public String memeManagement(HttpSession session, Model model, @RequestParam(required = false) Integer categoryId,
       @RequestParam(required = false, defaultValue = "1") int page) {
-    if (session.getAttribute("email") == null)
-      return "redirect:/login";
 
     List<MemeDto> memelist;
     List<Category> categories = categoryController.getAllCategories();
@@ -211,5 +188,10 @@ public class PageController {
     model.addAttribute("pageCount", pageCount);
     model.addAttribute("currentPage", page);
     return "MemeManagement";
+  }
+
+  @GetMapping("/notauthorized")
+  public String notAuthorized() {
+    return "NotAuthorized";
   }
 }
