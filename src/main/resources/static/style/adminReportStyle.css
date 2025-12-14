@@ -1,5 +1,5 @@
 .main-layout {
-  grid-template-columns: 15vw 1fr 8vw;
+  grid-template-columns: 15vw 1fr;
   margin-right: 2.3rem;
 }
 
@@ -489,8 +489,8 @@
   border-radius: 5px;
   background-color: #ebe6de;
   border: none;
-  width: 5vw;
-  height: 3vh;
+  width: 8vw;
+  height: 5vh;
 }
 
 .export-button:hover {
@@ -659,7 +659,7 @@
   padding: 0.7em 1em;
   text-align: left;
   border-bottom: 1px solid #ddd;
-  max-width: 200px;
+  width: 15em;
   white-space: normal;
   word-wrap: break-word;
   vertical-align: middle;
