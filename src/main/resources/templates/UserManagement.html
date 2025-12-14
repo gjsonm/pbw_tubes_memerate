@@ -72,15 +72,18 @@
           <div class="left-section">
             <img src="/assets/PP.jpg" class="mini-avatar" />
             <div class="detail-profil">
-              <span th:text="${user.full_name}">name</span>
+              <b><span th:text="${user.full_name}">name</span></b>
               <span th:text="${user.username}">username</span>
             </div>
             <div class="detail-profil">
               <p th:text="${user.email}">email</p>
               <small th:text="${user.role}">role</small>
             </div>
-            <p th:text="${user.is_active == true ? 'Active' : 'Disabled'}">
+            <p th:if="${user.is_active == true}" class="status-active">
               Active
+            </p>
+            <p th:if="${user.is_active == false}" class="status-inactive">
+              Disabled
             </p>
           </div>
           <div class="right-section">

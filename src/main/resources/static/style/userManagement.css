@@ -124,6 +124,7 @@
 .left-section .detail-profil {
   display: flex;
   flex-direction: column;
+  width: 20rem;
   margin-right: 15em;
 }
 
@@ -478,6 +479,22 @@ td video {
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 1.5rem;
+  font-weight: bold;
+}
+
+p.status-active {
+  color: green;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+p.status-inactive {
+  color: red;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 1rem;
   font-weight: bold;
 }
 
