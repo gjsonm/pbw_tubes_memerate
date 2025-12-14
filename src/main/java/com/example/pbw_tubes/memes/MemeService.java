@@ -202,4 +202,8 @@ public class MemeService {
     public List<MemeDto> getTop10Memes() {
         return memeRepository.findTop10ByUpvoteCount();
     }
+
+    public List<MemeDto> getLikedMemes(Integer currentUserId) {
+        return memeRepository.findLikedMemesByUserId(currentUserId);
+    }
 }

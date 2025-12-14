@@ -476,6 +476,24 @@ public class JdbcMemeRepository implements MemeRepository {
         return count != null ? count : 0;
     }
 
+    // Meme yang di like sama user
+    @Override
+    public List<MemeDto> findLikedMemesByUserId(Integer userId) {
+        // Reuse DTO Mapper & Query, but modify WHERE clause
+        String sql = """
+                    SELECT m.*, u.username, u.profile_pic, c.name AS category_name,
+                        TRUE AS is_saved, -- Karena di halaman saved, pasti saved=true
+                        (SELECT COUNT(*) > 0 FROM votes v WHERE v.meme_id = m.id AND v.user_id = ?) AS is_liked,
+                        (SELECT STRING_AGG(t.name, ',') FROM tags t JOIN meme_tags mt ON t.id = mt.tag_id WHERE mt.meme_id = m.id) AS tags_agg
+                    FROM memes m
+                    JOIN votes v ON m.id = v.meme_id
+                    JOIN users u ON m.user_id = u.id
+                    LEFT JOIN categories c ON m.category_id = c.id
+                    WHERE v.user_id = ? AND m.is_active = TRUE
+                    ORDER BY v.created_at DESC
+                """;
+        return jdbcTemplate.query(sql, memeDtoMapper, userId, userId);
+
     @Override
     public List<MemeDto> findTop10ByUpvoteCount() {
         final String sql = """
@@ -509,5 +527,6 @@ public class JdbcMemeRepository implements MemeRepository {
                 """;
 
         return jdbcTemplate.query(sql, memeDtoRowMapper);
+
     }
 }
