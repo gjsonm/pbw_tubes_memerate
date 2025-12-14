@@ -31,11 +31,12 @@
 
     window.handleCategoryChange = function (element) {
         currentCategory = element.value;
-        console.log("Kategori :", currentCategory);
-        document.getElementById('searchInput').value = '';
-        loadFeed(); //reload feed dengan kategori yang baru
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) searchInput.value = '';
+        console.log("Filter Category:", currentCategory);
+        loadFeed();
     };
-
+    
     async function handleSearch(keyword) {
         const grid = document.getElementById("feedGrid");
 

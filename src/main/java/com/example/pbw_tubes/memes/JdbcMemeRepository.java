@@ -48,7 +48,6 @@ public class JdbcMemeRepository implements MemeRepository {
         meme.setContentType(rs.getString("content_type"));
         meme.setFileSize(rs.getLong("file_size"));
         meme.setUpvoteCount(rs.getInt("upvote_count"));
-        meme.setDownvoteCount(rs.getInt("downvote_count"));
         meme.setCommentCount(rs.getInt("comment_count"));
         meme.setLocked(rs.getBoolean("is_locked"));
         meme.setActive(rs.getBoolean("is_active")); // soft delete
@@ -58,11 +57,6 @@ public class JdbcMemeRepository implements MemeRepository {
             meme.setCreatedAt(createdAt.toLocalDateTime());
         }
 
-        // updated_at boleh null kalo blm diupdate
-        Timestamp updatedAt = rs.getTimestamp("updated_at");
-        if (updatedAt != null) {
-            meme.setUpdatedAt(updatedAt.toLocalDateTime());
-        }
         return meme;
     };
 
@@ -240,11 +234,9 @@ public class JdbcMemeRepository implements MemeRepository {
     private Meme insert(Meme meme) {
         LocalDateTime now = LocalDateTime.now();
         meme.setCreatedAt(now);
-        meme.setUpdatedAt(now);
 
-        // Tambahkan created_at dan updated_at ke query INSERT
-        String sql = "INSERT INTO memes (user_id, category_id, title, caption, file_path, file_url, media_type, content_type, file_size, is_locked, is_active, created_at, updated_at) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?::media_type, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO memes (user_id, category_id, title, caption, file_path, file_url, media_type, content_type, file_size, is_locked, is_active, created_at) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?::media_type, ?, ?, ?, ?, ?)";
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
         try {
@@ -264,10 +256,7 @@ public class JdbcMemeRepository implements MemeRepository {
                 ps.setLong(9, meme.getFileSize());
                 ps.setBoolean(10, meme.isLocked());
                 ps.setBoolean(11, meme.isActive());
-
-                // Set Timestamp manual agar sinkron
                 ps.setTimestamp(12, Timestamp.valueOf(meme.getCreatedAt()));
-                ps.setTimestamp(13, Timestamp.valueOf(meme.getUpdatedAt()));
 
                 return ps;
             }, keyHolder);
@@ -286,7 +275,7 @@ public class JdbcMemeRepository implements MemeRepository {
 
     // cuma buat update metadata meme (judul/caption/category), update file dll
     private Meme update(Meme meme) {
-        String sql = "UPDATE memes SET category_id=?, title=?, caption=?, is_locked=?, updated_at=CURRENT_TIMESTAMP WHERE id=?";
+        String sql = "UPDATE memes SET category_id=?, title=?, caption=?, is_locked=? WHERE id=?";
         jdbcTemplate.update(sql, meme.getCategoryId(), meme.getTitle(), meme.getCaption(), meme.isLocked(),
                 meme.getId());
         return meme;
