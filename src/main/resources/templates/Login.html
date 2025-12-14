@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -10,10 +10,12 @@
     />
     <link
       href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap"
+      rel="stylesheet"
     />
     <link rel="stylesheet" href="/style/loginStyle.css" />
     <link rel="shortcut icon" href="/assets/LogoPic.png" type="image/x-icon" />
   </head>
+
   <body>
     <main class="content">
       <div class="logo">
@@ -43,9 +45,9 @@
           />
         </div>
         <button type="submit">Log-in</button>
+        <p th:if="${status}==failed">Please check username or password</p>
         <a href="/register" id="create">Create new Account?</a>
       </form>
     </main>
   </body>
 </html>
-

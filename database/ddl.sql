@@ -51,15 +51,13 @@ CREATE TABLE users (
     full_name VARCHAR(100),
     profile_pic VARCHAR(255) DEFAULT '/assets/PP.jpg', 
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     is_active BOOLEAN DEFAULT TRUE
 );
 
 --kategori meme misal 'kucing', 'politik', 'absurb', dll
 CREATE TABLE categories (
     id SERIAL PRIMARY KEY, 
-    name VARCHAR(50) NOT NULL UNIQUE,
-    description TEXT
+    name VARCHAR(50) NOT NULL UNIQUE
 );
 
 CREATE TABLE memes (
@@ -78,16 +76,13 @@ CREATE TABLE memes (
     
     -- statistik video (biar ga banyak query join, buat mempercepat query)
     upvote_count INTEGER DEFAULT 0, 
-    downvote_count INTEGER DEFAULT 0,
     comment_count INTEGER DEFAULT 0,
 
     is_locked BOOLEAN DEFAULT FALSE, --  buat fitur lock komentar oleh admint 
 
     is_active BOOLEAN DEFAULT TRUE, -- buat soft delete 
-
     
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE votes (
@@ -114,7 +109,6 @@ CREATE TABLE comments (
 
     is_active BOOLEAN DEFAULT FALSE, --  buat fitur lock komentar oleh admint 
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE comment_votes (

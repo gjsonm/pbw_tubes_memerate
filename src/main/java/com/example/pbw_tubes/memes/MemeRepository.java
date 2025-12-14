@@ -19,7 +19,7 @@ public interface MemeRepository {
 
   List<MemeDto> findTrending(Integer currentUserId);
 
-  List<MemeDto> findTrendingWeekly();
+  List<MemeDto> findTrendingWeekly(Integer currentUserId);
 
   List<MemeDto> findRandom(Integer currentUserId, int limit);
 
@@ -52,6 +52,8 @@ public interface MemeRepository {
   List<MemeDto> findByTagId(Integer tagId, Integer currentUserId);
 
   List<MemeDto> findByTagIdOrderByUpvote(Integer tagId, Integer currentUserId);
+  
+  List<MemeDto> findTop10ByUpvoteCount();
 
   void addTagsToMeme(Integer memeId, List<String> tags);
 

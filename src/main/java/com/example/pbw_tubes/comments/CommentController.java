@@ -94,16 +94,22 @@ public class CommentController {
         return commentService.hasUserVoted(userId, id);
     }
 
+
     // hapus komen hanya boleh admin atau user yang komen tsb (diatur di service)
     @DeleteMapping("/{id}")
-    public String deleteComment(
-            @PathVariable Integer id,
-            @RequestParam Integer requesterId, // user yg sedang login dan mengajukan untuk hapus komen
-            @RequestParam(defaultValue = "MEMBER") String role) { // role : admin/user biasa
+    public ResponseEntity<?> deleteComment(@PathVariable Integer id, HttpSession session) {
         try {
-            return commentService.deleteComment(id, requesterId, role);
+            Integer requesterId = getUserIdRequired(session);// user yg sedang login dan mengajukan untuk hapus komen
+            // role : admin/user biasa
+            String role = (String) session.getAttribute("role");
+            //ini sih biar ga ngerusak db soalnya tar enumnya null
+            if (role == null)
+                role = "MEMBER";
+
+            String result = commentService.deleteComment(id, requesterId, role);
+            return ResponseEntity.ok(result);
         } catch (RuntimeException e) {
-            return e.getMessage();
+            return ResponseEntity.status(403).body(e.getMessage());
         }
     }
 }

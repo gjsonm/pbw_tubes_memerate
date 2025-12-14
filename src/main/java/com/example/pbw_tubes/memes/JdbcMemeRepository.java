@@ -48,7 +48,6 @@ public class JdbcMemeRepository implements MemeRepository {
         meme.setContentType(rs.getString("content_type"));
         meme.setFileSize(rs.getLong("file_size"));
         meme.setUpvoteCount(rs.getInt("upvote_count"));
-        meme.setDownvoteCount(rs.getInt("downvote_count"));
         meme.setCommentCount(rs.getInt("comment_count"));
         meme.setLocked(rs.getBoolean("is_locked"));
         meme.setActive(rs.getBoolean("is_active")); // soft delete
@@ -58,11 +57,6 @@ public class JdbcMemeRepository implements MemeRepository {
             meme.setCreatedAt(createdAt.toLocalDateTime());
         }
 
-        // updated_at boleh null kalo blm diupdate
-        Timestamp updatedAt = rs.getTimestamp("updated_at");
-        if (updatedAt != null) {
-            meme.setUpdatedAt(updatedAt.toLocalDateTime());
-        }
         return meme;
     };
 
@@ -105,6 +99,60 @@ public class JdbcMemeRepository implements MemeRepository {
             dto.setTags(new ArrayList<>());
         }
         dto.setLocked(rs.getBoolean("is_locked"));
+
+        return dto;
+    };
+
+    private final RowMapper<MemeDto> memeDtoRowMapper = (rs, rowNum) -> {
+        MemeDto dto = new MemeDto();
+        dto.setId(rs.getInt("id"));
+        dto.setUserId(rs.getInt("user_id"));
+        dto.setTitle(rs.getString("title"));
+        dto.setCaption(rs.getString("caption"));
+        dto.setFileUrl(rs.getString("file_url"));
+        dto.setContentType(rs.getString("content_type"));
+
+        // ubah dari string di db ke enum di java
+        String mediaTypeStr = rs.getString("media_type");
+        if (mediaTypeStr != null) {
+            dto.setMediaType(Meme.MediaType.valueOf(mediaTypeStr));
+        }
+
+        // banyak upvote sama komen
+        dto.setUpvoteCount(rs.getInt("upvote_count"));
+        dto.setCommentCount(rs.getInt("comment_count"));
+
+        // siapa yang upload
+        dto.setUsername(rs.getString("username"));
+        dto.setUserProfilePic(rs.getString("profile_pic"));
+
+        // category dari meme
+        dto.setCategoryName(rs.getString("category_name"));
+
+        dto.setLikedByCurrentUser(rs.getBoolean("liked_by_current_user"));
+        dto.setSavedByCurrentUser(rs.getBoolean("saved_by_current_user"));
+        dto.setLocked(rs.getBoolean("locked"));
+
+        Timestamp createdAt = rs.getTimestamp("created_at");
+        if (createdAt != null) {
+            dto.setCreatedAt(createdAt.toLocalDateTime());
+        }
+
+        // mengambil string tag
+        String tagsJson = rs.getString("tags_json");
+        if (tagsJson != null && tagsJson.startsWith("[")) {
+            try {
+                com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+                List<String> tagsList = mapper.readValue(tagsJson,
+                        mapper.getTypeFactory().constructCollectionType(List.class, String.class));
+                dto.setTags(tagsList);
+            } catch (Exception e) {
+                // fallback jika parsing gagal
+                dto.setTags(List.of());
+            }
+        } else {
+            dto.setTags(List.of());
+        }
 
         return dto;
     };
@@ -186,11 +234,9 @@ public class JdbcMemeRepository implements MemeRepository {
     private Meme insert(Meme meme) {
         LocalDateTime now = LocalDateTime.now();
         meme.setCreatedAt(now);
-        meme.setUpdatedAt(now);
 
-        // Tambahkan created_at dan updated_at ke query INSERT
-        String sql = "INSERT INTO memes (user_id, category_id, title, caption, file_path, file_url, media_type, content_type, file_size, is_locked, is_active, created_at, updated_at) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?::media_type, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO memes (user_id, category_id, title, caption, file_path, file_url, media_type, content_type, file_size, is_locked, is_active, created_at) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?::media_type, ?, ?, ?, ?, ?)";
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
         try {
@@ -210,10 +256,7 @@ public class JdbcMemeRepository implements MemeRepository {
                 ps.setLong(9, meme.getFileSize());
                 ps.setBoolean(10, meme.isLocked());
                 ps.setBoolean(11, meme.isActive());
-
-                // Set Timestamp manual agar sinkron
                 ps.setTimestamp(12, Timestamp.valueOf(meme.getCreatedAt()));
-                ps.setTimestamp(13, Timestamp.valueOf(meme.getUpdatedAt()));
 
                 return ps;
             }, keyHolder);
@@ -232,7 +275,7 @@ public class JdbcMemeRepository implements MemeRepository {
 
     // cuma buat update metadata meme (judul/caption/category), update file dll
     private Meme update(Meme meme) {
-        String sql = "UPDATE memes SET category_id=?, title=?, caption=?, is_locked=?, updated_at=CURRENT_TIMESTAMP WHERE id=?";
+        String sql = "UPDATE memes SET category_id=?, title=?, caption=?, is_locked=? WHERE id=?";
         jdbcTemplate.update(sql, meme.getCategoryId(), meme.getTitle(), meme.getCaption(), meme.isLocked(),
                 meme.getId());
         return meme;
@@ -397,17 +440,17 @@ public class JdbcMemeRepository implements MemeRepository {
     }
 
     @Override
-    public List<MemeDto> findTrendingWeekly() {
+    public List<MemeDto> findTrendingWeekly(Integer currentUserId) {
         String sql = getBaseDtoQuery()
                 + " AND m.created_at >= NOW() - INTERVAL '7 days' ORDER BY m.upvote_count DESC LIMIT 10";
-        return jdbcTemplate.query(sql, memeDtoMapper, 1, 1);
+        return jdbcTemplate.query(sql, memeDtoMapper, currentUserId, currentUserId);
     }
 
     @Override
     public List<MemeDto> findAllWithPagination(int limit, int offset) {
         // useridnya diset aja 0 biar ga eror (soalnya base querynya perlu untuk isliked
         // nya itu tapi ga penting soalnya ini buat di admin)
-        String sql = getBaseDtoQuery() + " ORDER BY m.created_at DESC LIMIT ? OFFSET ?";
+        String sql = getBaseDtoQuery() + " ORDER BY m.id ASC LIMIT ? OFFSET ?";
         return jdbcTemplate.query(sql, memeDtoMapper, 0, 0, limit, offset);
     }
 
@@ -415,7 +458,7 @@ public class JdbcMemeRepository implements MemeRepository {
     public List<MemeDto> findByCategoryWithPagination(Integer categoryId, int limit, int offset) {
         // useridnya diset aja 0 biar ga eror (soalnya base querynya perlu untuk isliked
         // nya itu tapi ga penting soalnya ini buat di admin)
-        String sql = getBaseDtoQuery() + " AND m.category_id = ? ORDER BY m.created_at DESC LIMIT ? OFFSET ?";
+        String sql = getBaseDtoQuery() + " AND m.category_id = ? ORDER BY m.id ASC LIMIT ? OFFSET ?";
         return jdbcTemplate.query(sql, memeDtoMapper, 0, 0, categoryId, limit, offset);
     }
 
@@ -450,5 +493,40 @@ public class JdbcMemeRepository implements MemeRepository {
                     ORDER BY v.created_at DESC
                 """;
         return jdbcTemplate.query(sql, memeDtoMapper, userId, userId);
+
+    @Override
+    public List<MemeDto> findTop10ByUpvoteCount() {
+        final String sql = """
+                    SELECT
+                        m.id, m.user_id, m.title, m.caption, m.file_url, m.media_type, m.content_type, m.created_at, m.is_locked AS locked,
+                        u.username, u.profile_pic as profile_pic,
+                        c.name as category_name,
+                        -- hitung total upvote (pake tabel 'votes' dan filter vote_value = 1)
+                        (SELECT COUNT(*) FROM votes v WHERE v.meme_id = m.id AND v.vote_value = 1) AS upvote_count,
+                        -- hitung total komen
+                        (SELECT COUNT(*) FROM comments cm WHERE cm.meme_id = m.id) AS comment_count,
+                        -- Status default untuk laporan
+                        FALSE AS liked_by_current_user,
+                        FALSE AS saved_by_current_user,
+                        -- Aggregasi tags menjadi JSON Array
+                        (
+                            SELECT COALESCE(json_agg(t.name), '[]')
+                            FROM meme_tags mt
+                            JOIN tags t ON mt.tag_id = t.id
+                            WHERE mt.meme_id = m.id
+                        ) AS tags_json
+                    FROM
+                        memes m
+                    LEFT JOIN users u ON m.user_id = u.id
+                    LEFT JOIN categories c ON m.category_id = c.id
+                    WHERE
+                        m.is_active = TRUE
+                    ORDER BY
+                        upvote_count DESC
+                    LIMIT 10
+                """;
+
+        return jdbcTemplate.query(sql, memeDtoRowMapper);
+
     }
 }

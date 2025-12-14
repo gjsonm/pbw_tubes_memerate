@@ -1,0 +1,36 @@
+<div th:fragment="pagination">
+  <nav th:if="${pageCount > 1}">
+    <ul class="pagination-container">
+      <!-- Previous Button -->
+      <li>
+        <a
+          th:href="@{/mememanagement/(page=${currentPage} - 1, categoryId=${categoryId})}"
+          aria-label="Previous"
+          th:class="${currentPage}==1 ? 'disabled' : null"
+        >
+          <span aria-hidden="true">&laquo;</span>
+        </a>
+      </li>
+
+      <!-- Page Numbers -->
+      <li th:each="i : ${#numbers.sequence(1, pageCount)}">
+        <a
+          th:href="@{/mememanagement/(page=${i}, categoryId=${categoryId})}"
+          th:text="${i}"
+          th:class="${currentPage}==${i} ? 'disabled' : null"
+        ></a>
+      </li>
+
+      <!-- Next Button -->
+      <li>
+        <a
+          th:href="@{/mememanagement/(page=${currentPage} + 1, categoryId=${categoryId})}"
+          aria-label="Next"
+          th:class="${currentPage}==${pageCount} ? 'disabled' : null"
+        >
+          <span aria-hidden="true">&raquo;</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+</div>

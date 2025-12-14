@@ -26,6 +26,7 @@ body {
     color: var(--text-primary);
 }
 
+/* --- NAVBAR --- */
 .navbar {
     background-color: var(--bg-body);
     position: sticky;
@@ -91,6 +92,7 @@ body {
     object-fit: cover;
 }
 
+/* --- MAIN LAYOUT --- */
 .main-layout {
     display: grid;
     grid-template-columns: 15vw 1fr 15vw;
@@ -99,10 +101,11 @@ body {
     margin: 0.5rem 1rem;
 }
 
+/* --- LEFT SIDEBAR --- */
 .sidebar-left .menu-list {
     list-style: none;
     position: sticky;
-    top: 10vh;
+    top: 11vh;
 }
 
 .menu-list li {
@@ -117,7 +120,7 @@ body {
     padding: 0.8rem 0.7rem;
     border-radius: var(--radius-md);
     font-weight: 600;
-    transition: background 0.2s;
+    /* transition: background 0.2s; */
 }
 
 .menu-list a i {
@@ -130,6 +133,7 @@ body {
     background-color: #EBE6DE;
 }
 
+/* --- RIGHT SIDEBAR --- */
 .sidebar-right h3 {
     font-size: 1rem;
     color: var(--text-secondary);
