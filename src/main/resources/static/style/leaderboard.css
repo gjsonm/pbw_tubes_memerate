@@ -102,6 +102,15 @@
     object-fit: cover;
 }
 
+.card-top video {
+    width: 32%;
+    aspect-ratio: 1/1;
+    border-radius: 50%;
+    position: absolute;
+    bottom: -25%;
+    object-fit: cover;
+}
+
 
 .rank {
     position: absolute;
@@ -526,6 +535,13 @@
 }
 
 .trend-item img {
+    width: 4vh;
+    height: 4vh;
+    border-radius: 1vh;
+    object-fit: cover;
+}
+
+.trend-item video {
     width: 4vh;
     height: 4vh;
     border-radius: 1vh;

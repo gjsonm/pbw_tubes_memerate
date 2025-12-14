@@ -86,13 +86,16 @@
           </div>
           <div class="profile-info">
             <div class="profile-top">
-              <h2 th:text="${username}">USERNAME</h2>
+              <h2 th:text="${full_name}">FULLNAME</h2>
+              <br />
               <a href="/usermanagement">
                 <button th:if="${role == 'MODERATOR'}" class="btn-edit">
                   Admin Area
                 </button>
               </a>
+              <br />
             </div>
+            <h4 th:text="${username}">USERNAME</h4>
             <div class="profile-stats">
               <span th:text="${post_count} + '  Posts'"
                 ><strong>142</strong> Posts</span
@@ -133,7 +136,8 @@
             th:each="meme : ${memelist}"
             th:id="'meme-' + ${meme.id}"
             th:data-meme-id="${meme.id}"
-            onclick="openMemeModal(this.getAttribute('data-meme-id'))"
+            th:data-meme-username="${username}"
+            onclick="openMemeModal(this.getAttribute('data-meme-id'), this.getAttribute('data-meme-username'))"
           >
             <div class="card-header">
               <a th:href="@{/profile}" th:if="${session.username != null}">
@@ -182,7 +186,8 @@
             th:each="meme : ${memelist}"
             th:id="'meme-' + ${meme.id}"
             th:data-meme-id="${meme.id}"
-            onclick="openMemeModal(this.getAttribute('data-meme-id'))"
+            th:data-meme-username="${username}"
+            onclick="openMemeModal(this.getAttribute('data-meme-id'), this.getAttribute('data-meme-username'))"
           >
             <div class="card-header">
               <a th:href="@{/profile}" th:if="${session.username != null}">
@@ -231,7 +236,8 @@
             th:each="meme : ${memelist}"
             th:id="'meme-' + ${meme.id}"
             th:data-meme-id="${meme.id}"
-            onclick="openMemeModal(this.getAttribute('data-meme-id'))"
+            th:data-meme-username="${username}"
+            onclick="openMemeModal(this.getAttribute('data-meme-id'), this.getAttribute('data-meme-username'))"
           >
             <div class="card-header">
               <a th:href="@{/profile}" th:if="${session.username != null}">
@@ -240,7 +246,7 @@
             </div>
             <div class="card-image">
               <img
-                th:if="${meme.mediaType.name().equals('IMAGE') || meme.mediaType.name().equals('IMAGE')}"
+                th:if="${meme.mediaType.name().equals('IMAGE') || meme.mediaType.name().equals('GIF')}"
                 th:src="${meme.fileUrl}"
                 alt="Meme"
               />
@@ -308,7 +314,7 @@
         <div class="info-container">
           <div class="poster">
             <div class="user">
-              <img th:src="@{/assets/PP.jpg}" alt="User Pic" />
+              <img th:src="${session.profile_pic}" alt="User Pic" />
               <h3 id="modalUsername">username</h3>
             </div>
             <p class="caption" id="modalCaption">...</p>

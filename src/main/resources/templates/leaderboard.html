@@ -91,7 +91,16 @@
             <div class="card bronze" th:if="${trendlist.size() > 2}">
               <div class="card-top">
                 <span class="rank">3</span>
-                <img th:src="${trendlist[2].fileUrl}" alt="Meme" />
+                <img
+                  th:if="${trendlist[2].mediaType.name().equals('IMAGE') || trendlist[2].mediaType.name().equals('GIF')}"
+                  th:src="${trendlist[2].fileUrl}"
+                  alt="Meme"
+                />
+                <video
+                  th:if="${trendlist[2].mediaType.name().equals('VIDEO')}"
+                  th:src="${trendlist[2].fileUrl}"
+                  alt="Meme"
+                ></video>
               </div>
               <div class="card-bottom">
                 <h4 th:text="${trendlist[2].title}">Laughing_Cat</h4>
@@ -118,7 +127,16 @@
             <div class="card gold" th:if="${trendlist.size() > 0}">
               <div class="card-top">
                 <span class="rank">1</span>
-                <img th:src="${trendlist[0].fileUrl}" alt="Logo" />
+                <img
+                  th:if="${trendlist[0].mediaType.name().equals('IMAGE') || trendlist[0].mediaType.name().equals('GIF')}"
+                  th:src="${trendlist[0].fileUrl}"
+                  alt="Meme"
+                />
+                <video
+                  th:if="${trendlist[0].mediaType.name().equals('VIDEO')}"
+                  th:src="${trendlist[0].fileUrl}"
+                  alt="Meme"
+                ></video>
               </div>
               <div class="card-bottom">
                 <h4 th:text="${trendlist[0].title}">Laughing_Cat</h4>
@@ -145,7 +163,16 @@
             <div class="card silver" th:if="${trendlist.size() > 1}">
               <div class="card-top">
                 <span class="rank">2</span>
-                <img th:src="${trendlist[1].fileUrl}" alt="Logo" />
+                <img
+                  th:if="${trendlist[1].mediaType.name().equals('IMAGE') || trendlist[1].mediaType.name().equals('GIF')}"
+                  th:src="${trendlist[1].fileUrl}"
+                  alt="Meme"
+                />
+                <video
+                  th:if="${trendlist[1].mediaType.name().equals('VIDEO')}"
+                  th:src="${trendlist[1].fileUrl}"
+                  alt="Meme"
+                ></video>
               </div>
               <div class="card-bottom">
                 <h4 th:text="${trendlist[1].title}">Laughing_Cat</h4>
@@ -180,7 +207,18 @@
               </div>
 
               <div class="col-user">
-                <img th:src="${meme.fileUrl}" class="avatar" />
+                <img
+                  th:if="${meme.mediaType.name().equals('IMAGE') || meme.mediaType.name().equals('GIF')}"
+                  th:src="${meme.fileUrl}"
+                  class="avatar"
+                  alt="Meme"
+                />
+                <video
+                  th:if="${meme.mediaType.name().equals('VIDEO')}"
+                  th:src="${meme.fileUrl}"
+                  class="avatar"
+                  alt="Meme"
+                ></video>
                 <span class="username" th:text="${meme.title}">Meme_Lord</span>
               </div>
 
