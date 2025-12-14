@@ -35,10 +35,10 @@
           <img src="/assets/LogoMemeText.png" />
         </div>
 
-        <div class="search-bar">
+        <!-- <div class="search-bar">
           <i class="ri-search-line"></i>
           <input type="text" placeholder="Search memes..." />
-        </div>
+        </div> -->
 
         <div class="nav-icons">
           <i class="ri-logout-box-r-line"></i>
@@ -112,6 +112,15 @@
             </table>
           </div>
         </div>
+        <div class="list" id="chart">
+          <h2>Chart</h2>
+          <div class="chart-view">
+            <canvas id="reportChart" width="1500" height="400"></canvas>
+          </div>
+          <button onclick="download_pdf()" class="export-button">
+            Export to PDF
+          </button>
+        </div>
         <div class="popup" style="visibility: hidden">
           <main class="container-popup">
             <h4>Apakah anda yakin akan menghapus?</h4>
@@ -120,15 +129,6 @@
               <button type="button" value="Accept">Accept</button>
             </div>
           </main>
-        </div>
-        <div class="list" id="chart">
-          <h2>Chart</h2>
-          <div class="chart-view">
-            <canvas id="reportChart"></canvas>
-          </div>
-          <button onclick="download_pdf()" class="export-button">
-            Export to PDF
-          </button>
         </div>
       </main>
     </div>

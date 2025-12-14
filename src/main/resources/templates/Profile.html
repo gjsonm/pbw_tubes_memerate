@@ -66,7 +66,7 @@
           </li>
 
           <li>
-            <a href="" onclick="openUploadModal()">
+            <a href="#" onclick="openUploadModal()">
               <i class="ri-add-large-line"></i> Create
             </a>
           </li>
@@ -87,9 +87,11 @@
           <div class="profile-info">
             <div class="profile-top">
               <h2 th:text="${username}">USERNAME</h2>
-              <button th:if="${role == 'MODERATOR'}" class="btn-edit">
-                Admin Area
-              </button>
+              <a href="/usermanagement">
+                <button th:if="${role == 'MODERATOR'}" class="btn-edit">
+                  Admin Area
+                </button>
+              </a>
             </div>
             <div class="profile-stats">
               <span th:text="${post_count} + '  Posts'"
