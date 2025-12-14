@@ -104,7 +104,7 @@
             <a th:href="@{/profile}" th:if="${session.username != null}">
               <img th:src="${session.profile_pic}" class="mini-avatar">
             </a>
-          </div>  
+          </div>
           <div class="card-image">
             <img th:if="${meme.mediaType.name().equals('IMAGE')}" th:src="${meme.fileUrl}" alt="Meme" />
             <video th:if="${meme.mediaType.name().equals('VIDEO')}" th:src="${meme.fileUrl}" controls muted
