@@ -176,7 +176,14 @@
                     class="icon-btn danger lock-btn"
                     th:data-id="${meme.id}"
                   >
-                    <i class="ri-lock-2-line status-active"></i>
+                    <i
+                      th:if="${meme.locked == false}"
+                      class="ri-lock-2-line status-active"
+                    ></i>
+                    <i
+                      th:if="${meme.locked == true}"
+                      class="ri-lock-2-line status-inactive"
+                    ></i>
                   </button>
 
                   <!-- BUTTON BUAT HAPUS MEME -->
@@ -211,7 +218,7 @@
         <!-- INI POPUP BUAT LOCK COMMENT -->
         <div id="lockPopup" class="popup" style="display: none">
           <main class="container-popup">
-            <h4>Lock comment section for this meme?</h4>
+            <h4>Toggle lock comment section for this meme?</h4>
             <div class="btn">
               <button id="cancelLock" type="button" value="cancel">
                 Cancel
