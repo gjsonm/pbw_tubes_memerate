@@ -103,6 +103,60 @@ public class JdbcMemeRepository implements MemeRepository {
         return dto;
     };
 
+    private final RowMapper<MemeDto> memeDtoRowMapper = (rs, rowNum) -> {
+        MemeDto dto = new MemeDto();
+        dto.setId(rs.getInt("id"));
+        dto.setUserId(rs.getInt("user_id"));
+        dto.setTitle(rs.getString("title"));
+        dto.setCaption(rs.getString("caption"));
+        dto.setFileUrl(rs.getString("file_url"));
+        dto.setContentType(rs.getString("content_type"));
+
+        // ubah dari string di db ke enum di java
+        String mediaTypeStr = rs.getString("media_type");
+        if (mediaTypeStr != null) {
+            dto.setMediaType(Meme.MediaType.valueOf(mediaTypeStr));
+        }
+
+        // banyak upvote sama komen
+        dto.setUpvoteCount(rs.getInt("upvote_count"));
+        dto.setCommentCount(rs.getInt("comment_count"));
+
+        // siapa yang upload
+        dto.setUsername(rs.getString("username"));
+        dto.setUserProfilePic(rs.getString("profile_pic"));
+
+        // category dari meme
+        dto.setCategoryName(rs.getString("category_name"));
+
+        dto.setLikedByCurrentUser(rs.getBoolean("liked_by_current_user"));
+        dto.setSavedByCurrentUser(rs.getBoolean("saved_by_current_user"));
+        dto.setLocked(rs.getBoolean("locked"));
+
+        Timestamp createdAt = rs.getTimestamp("created_at");
+        if (createdAt != null) {
+            dto.setCreatedAt(createdAt.toLocalDateTime());
+        }
+
+        // mengambil string tag
+        String tagsJson = rs.getString("tags_json");
+        if (tagsJson != null && tagsJson.startsWith("[")) {
+            try {
+                com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+                List<String> tagsList = mapper.readValue(tagsJson,
+                        mapper.getTypeFactory().constructCollectionType(List.class, String.class));
+                dto.setTags(tagsList);
+            } catch (Exception e) {
+                // fallback jika parsing gagal
+                dto.setTags(List.of());
+            }
+        } else {
+            dto.setTags(List.of());
+        }
+
+        return dto;
+    };
+
     // query yang udah di join biar tar user req api sekali aja udah jebret semua
     // data ada, ini juga jadi base lain buat query lainnya biar sama
     private String getBaseDtoQuery() {
@@ -422,4 +476,38 @@ public class JdbcMemeRepository implements MemeRepository {
         return count != null ? count : 0;
     }
 
+    @Override
+    public List<MemeDto> findTop10ByUpvoteCount() {
+        final String sql = """
+                    SELECT
+                        m.id, m.user_id, m.title, m.caption, m.file_url, m.media_type, m.content_type, m.created_at, m.is_locked AS locked,
+                        u.username, u.profile_pic as profile_pic,
+                        c.name as category_name,
+                        -- hitung total upvote (pake tabel 'votes' dan filter vote_value = 1)
+                        (SELECT COUNT(*) FROM votes v WHERE v.meme_id = m.id AND v.vote_value = 1) AS upvote_count,
+                        -- hitung total komen
+                        (SELECT COUNT(*) FROM comments cm WHERE cm.meme_id = m.id) AS comment_count,
+                        -- Status default untuk laporan
+                        FALSE AS liked_by_current_user,
+                        FALSE AS saved_by_current_user,
+                        -- Aggregasi tags menjadi JSON Array
+                        (
+                            SELECT COALESCE(json_agg(t.name), '[]')
+                            FROM meme_tags mt
+                            JOIN tags t ON mt.tag_id = t.id
+                            WHERE mt.meme_id = m.id
+                        ) AS tags_json
+                    FROM
+                        memes m
+                    LEFT JOIN users u ON m.user_id = u.id
+                    LEFT JOIN categories c ON m.category_id = c.id
+                    WHERE
+                        m.is_active = TRUE
+                    ORDER BY
+                        upvote_count DESC
+                    LIMIT 10
+                """;
+
+        return jdbcTemplate.query(sql, memeDtoRowMapper);
+    }
 }
