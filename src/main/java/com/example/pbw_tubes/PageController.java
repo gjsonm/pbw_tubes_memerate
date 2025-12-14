@@ -52,7 +52,7 @@ public class PageController {
   public String explore(HttpSession session) {
     if (session.getAttribute("email") == null)
       return "redirect:/login";
-    return "Explore";
+    return "explore";
   }
 
   @RequiredRole({ "MEMBER", "MODERATOR" })

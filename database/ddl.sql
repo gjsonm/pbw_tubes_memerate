@@ -1,5 +1,20 @@
 -- pastiin udah ada database 'pbw_tubes' di lokal dan execute query dibawah ini 'pbw_tubes'
 
+DROP TABLE IF EXISTS saved_memes CASCADE;
+DROP TABLE IF EXISTS meme_tags CASCADE;
+DROP TABLE IF EXISTS tags CASCADE;
+DROP TABLE IF EXISTS comment_votes CASCADE;
+DROP TABLE IF EXISTS comments CASCADE;
+DROP TABLE IF EXISTS votes CASCADE;
+DROP TABLE IF EXISTS memes CASCADE;
+DROP TABLE IF EXISTS categories CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
+
+DROP TYPE IF EXISTS comment_media_type CASCADE;
+DROP TYPE IF EXISTS media_type CASCADE;
+DROP TYPE IF EXISTS user_role CASCADE;
+
+
 -- bikin hanya 'member' ato 'moderator' yang valid untuk user_role (gabisa dimasukkin apapun selain itu) 
 -- do, begin, sama exception tuh kaya try catchnya lah soalnya kalo udah pernah dibuat ga bisa dibuat lagi 
 DO $$ BEGIN
@@ -34,18 +49,15 @@ CREATE TABLE users (
     password_hash VARCHAR(255) NOT NULL,-- passwordnya dienkripsi nanti pake bcrypt di backend 
     role user_role NOT NULL DEFAULT 'MEMBER',
     full_name VARCHAR(100),
+    profile_pic VARCHAR(255) DEFAULT '/assets/PP.jpg', 
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     is_active BOOLEAN DEFAULT TRUE
 );
-
-SELECT * from users
 
 --kategori meme misal 'kucing', 'politik', 'absurb', dll
 CREATE TABLE categories (
     id SERIAL PRIMARY KEY, 
-    name VARCHAR(50) NOT NULL UNIQUE,
-    description TEXT
+    name VARCHAR(50) NOT NULL UNIQUE
 );
 
 CREATE TABLE memes (
@@ -64,16 +76,13 @@ CREATE TABLE memes (
     
     -- statistik video (biar ga banyak query join, buat mempercepat query)
     upvote_count INTEGER DEFAULT 0, 
-    downvote_count INTEGER DEFAULT 0,
     comment_count INTEGER DEFAULT 0,
 
     is_locked BOOLEAN DEFAULT FALSE, --  buat fitur lock komentar oleh admint 
 
     is_active BOOLEAN DEFAULT TRUE, -- buat soft delete 
-
     
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE votes (
@@ -98,9 +107,8 @@ CREATE TABLE comments (
     media_file_url VARCHAR(255),    --link url publik yang bisa diakses orang, biar orang ga "ngacak-ngacak" di folder lokal server(security)
     media_type comment_media_type, --gif atau image
 
-    is_active BOOLEAN DEFAULT FALSE, --  buat soft delete
+    is_active BOOLEAN DEFAULT FALSE, --  buat fitur lock komentar oleh admint 
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE comment_votes (
@@ -126,7 +134,11 @@ CREATE TABLE meme_tags (
     PRIMARY KEY (meme_id, tag_id)
 );
 
--- inite buat fitur saved / bookmark jadi tiap user bisa nyimpen bbrp meme yang paling difavoritin (relasinya many to many)
+-- indexing biar mempercepat query trending sama Filter
+CREATE INDEX idx_memes_created_at ON memes(created_at);
+CREATE INDEX idx_memes_stats ON memes(upvote_count DESC); 
+CREATE INDEX idx_votes_meme ON votes(meme_id);
+
 CREATE TABLE saved_memes (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     meme_id INTEGER NOT NULL REFERENCES memes(id) ON DELETE CASCADE,
@@ -135,9 +147,4 @@ CREATE TABLE saved_memes (
     PRIMARY KEY (user_id, meme_id)
 );
 
-
--- indexing biar mempercepat query trending sama Filter
-CREATE INDEX idx_memes_created_at ON memes(created_at);
-CREATE INDEX idx_memes_stats ON memes(upvote_count DESC); 
-CREATE INDEX idx_votes_meme ON votes(meme_id);
 CREATE INDEX idx_saved_memes_user ON saved_memes(user_id);

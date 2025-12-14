@@ -590,7 +590,12 @@ body {
     overflow-x: auto;
     padding-bottom: 0.5vh;
     scrollbar-width: none;
+    flex-wrap: nowrap;       
+    overflow-x: auto;        
+    white-space: nowrap;    
+    max-width: 983px;
 }
+
 
 .category-filter-container::-webkit-scrollbar {
     display: none;

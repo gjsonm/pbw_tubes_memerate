@@ -58,9 +58,7 @@ public class Meme {
 
   // statistik video (biar ga banyak query join, buat mempercepat query
   private Integer upvoteCount = 0;
-  private Integer downvoteCount = 0;
   private Integer commentCount = 0;
 
   private LocalDateTime createdAt;
-  private LocalDateTime updatedAt;
 }

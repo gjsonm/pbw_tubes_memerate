@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
   <meta charset="UTF-8" />
@@ -7,75 +7,96 @@
   <title>MemeRate - Register</title>
   <link href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/style/registerStyle.css" />
-  <link rel="shortcut icon" href="/assets/LogoPic.png" type="image/x-icon" />
-  <script src="/script/register.js"></script>
+  <link rel="stylesheet" th:href="@{/style/registerStyle.css}" />
+  <link rel="shortcut icon" th:href="@{/assets/LogoPic.png}" type="image/x-icon" />
+  <script th:src="@{/script/register.js}" defer></script>
 
 </head>
 
 <body>
   <main class="content">
     <div class="logo">
-      <img src="/assets/LogoMemeText.png" alt="" />
+      <img th:src="@{/assets/LogoMemeText.png}" alt="" />
     </div>
     <div class="text">
       <h1>Hello</h1>
       <h3>Welcome to MemeRate</h3>
     </div>
-    <form action="register" method="POST" th:object="${user}">
+
+    <form th:action="@{/register}" method="POST" th:object="${user}" enctype="multipart/form-data">
+
+      <div class="profile-upload-container">
+
+        <!-- ini biar ceritanya file inputnya  kepencet-->
+        <div class="profile-preview" onclick="document.getElementById('fileInput').click()">
+          <!-- defaultnya pake pp.jpg -->
+          <img id="imagePreview" th:src="@{/assets/PP.jpg}" alt="Profile Preview">
+        </div>
+
+        <input type="file" name="file" id="fileInput" accept="image/*" onchange="previewImage(this)">
+        <!-- ini biar ceritanya file inputnya  kepencet-->
+        <span class="upload-label" onclick="document.getElementById('fileInput').click()">
+          Upload Profile Picture
+        </span>
+      </div>
+
       <div id="email-form">
         <label for="email">Email</label>
-        <input type="email" name="email" id="email" placeholder="masukan email anda" />
-        <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}">
-          Email Error
-        </p>
-      </div>
-      <div id="fullname-form">
-        <label for="full_name">Full Name</label>
-        <input type="text" name="full_name" id="fullname" placeholder="masukan nama lengkap anda" />
-        <p th:if="${#fields.hasErrors('full_name')}" th:errors="*{full_name}">
-          Full Name Error
-        </p>
-      </div>
-      <div id="username-form">
-        <label for="username">Username</label>
-        <input type="text" name="username" id="username" placeholder="masukan username anda" />
-        <p th:if="${#fields.hasErrors('username')}" th:errors="*{username}">
-          username Error
-        </p>
-      </div>
-      <div id="password">
-        <label for="password">Password</label>
-        <input type="password" name="password" id="password" placeholder="masukan password anda" />
-        <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}">
-          Password Error
-        </p>
-      </div>
-      <div id="confirm-password">
-        <label for="confirm-password">Confirm Password</label>
-        <input type="password" name="confirmPassword" id="confirmPassword" placeholder="masukan password anda" />
-        <p th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">
-          Password do not match Error
+        <input type="email" th:field="*{email}" id="email" placeholder="masukan email anda" />
+        <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" style="color:red; font-size:0.8em;">Email Error
         </p>
       </div>
 
-      <div id="upload-profile">
-        <label for="upload-box">Profile Picture</label>
-        <label class="upload-box" id="dropArea">
-          <input type="file" id="fileInput" accept="image/*" hidden onchange="previewFile()" />
-          <div id="uploadPlaceholder">
-            <i class="ri-upload-cloud-2-line"></i>
-          </div>
-          <div id="previewContainer" class="preview-container">
-            <img id="imagePreview" class="preview-media" />
-          </div>
-        </label>
+      <div id="fullname-form">
+        <label for="fullname">Full Name</label>
+        <input type="text" th:field="*{full_name}" id="fullname" placeholder="masukan nama lengkap anda" />
+        <p th:if="${#fields.hasErrors('full_name')}" th:errors="*{full_name}" style="color:red; font-size:0.8em;">Name
+          Error</p>
+      </div>
+
+      <div id="username-form">
+        <label for="username">Username</label>
+        <input type="text" th:field="*{username}" id="username" placeholder="masukan username anda" />
+        <p th:if="${#fields.hasErrors('username')}" th:errors="*{username}" style="color:red; font-size:0.8em;">User
+          Error</p>
+      </div>
+
+      <div id="password">
+        <label for="password">Password</label>
+        <input type="password" th:field="*{password}" id="password" placeholder="masukan password anda" />
+        <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" style="color:red; font-size:0.8em;">Pass
+          Error</p>
+      </div>
+
+      <div id="confirm-password">
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" th:field="*{confirmPassword}" id="confirmPassword" placeholder="ulangi password anda" />
+        <p th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"
+          style="color:red; font-size:0.8em;">Confirm Error</p>
       </div>
 
       <button type="submit">Register</button>
-      <a href="/login" id="have">Already have an account</a>
+      <a th:href="@{/login}" id="have">Already have an account</a>
     </form>
   </main>
+  <!-- pakai inline soanya gatau knp kalo pake external ga bisa -->
+  <script>
+    function previewImage(input) {
+      const preview = document.getElementById('imagePreview');
+      const icon = document.getElementById('uploadIcon');
+
+      // kalo user udah masukin file 
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+
+        reader.onload = function (e) {
+          preview.src = e.target.result;
+        }
+
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+  </script>
 </body>
 
 </html>

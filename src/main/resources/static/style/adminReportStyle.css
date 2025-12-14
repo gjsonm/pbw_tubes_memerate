@@ -485,3 +485,120 @@
 .export-button:hover{
   background-color: #c9c5be;
 }
+
+/* BARU. Styling untuk Top 10 Meme List */
+#meme-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px; /* Spasi antar meme */
+    margin-top: 20px;
+}
+
+.row.meme {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background-color: #fff;
+    position: relative;
+    /* Efek hover untuk interaksi */
+    transition: background-color 0.2s;
+}
+
+.row.meme:hover {
+    background-color: #f9f9f9;
+}
+
+.rank-badge {
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    background-color: var(--primary-color, #ff6384); /* Ganti dengan warna tema Anda */
+    color: white;
+    padding: 5px 10px;
+    border-radius: 50%;
+    font-weight: bold;
+    font-size: 1.1em;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.left-section {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.mini-meme {
+    width: 80px; /* Ukuran gambar meme */
+    height: 80px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.detail-profil {
+    display: flex;
+    flex-direction: column;
+}
+
+.meme-title {
+    font-weight: bold;
+    font-size: 1.1em;
+    color: #333;
+}
+
+.meme-username, .meme-caption, .meme-tags {
+    font-size: 0.85em;
+    color: #666;
+}
+
+.right-section {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.upvote-count {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+    color: var(--primary-color, #ff6384);
+}
+
+.moderation-icon {
+    font-size: 1.5em;
+    color: #cc0000;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.moderation-icon:hover {
+    color: #ff3333;
+}
+
+/* Styling untuk Paginasi */
+.pagination-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin-top: 25px;
+    padding: 10px 0;
+}
+
+.pagination-controls button {
+    background-color: var(--secondary-color, #9E8C7A);
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.pagination-controls button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}

@@ -12,32 +12,42 @@
       href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/style/profileStyle.css" />
-    <link rel="stylesheet" href="/style/styleGlobal.css" />
+    <link rel="stylesheet" th:href="@{/style/profileStyle.css}" />
+
+    <link rel="stylesheet" th:href="@{/style/styleGlobal.css}" />
     <link rel="shortcut icon" href="/assets/LogoPic.png" type="image/x-icon" />
-    <script src="/script/explore.js" defer></script>
+    <script th:src="@{/script/profile.js}"></script>
+    <script th:src="@{/script/createPost.js}"></script>
+    <script th:src="@{/script/navbar.js}"></script>
   </head>
 
   <body>
+    <!-- NAVBAR -->
     <nav class="navbar">
       <div class="nav-container">
         <div class="logo">
-          <img src="/assets/LogoMemeText.png" alt="" />
+          <img src="/assets/LogoMemeText.png" />
         </div>
-        <a href="/explore">
-          <div class="search-bar">
-            <i class="ri-search-line"></i>
-            <input type="text" placeholder="Search memes..." />
-          </div>
-        </a>
+
+        <div class="search-bar">
+          <i class="ri-search-line"></i>
+          <input type="text" placeholder="Search memes..." />
+        </div>
+
         <div class="nav-icons">
-          <i class="ri-notification-2-line"></i>
-          <i class="ri-add-box-line"></i>
-          <img src="/assets/PP.jpg" alt="User" class="nav-avatar" />
+          <i class="ri-logout-box-r-line"></i>
+
+          <!-- klo user udah login -->
+          <a th:href="@{/profile}" th:if="${session.username != null}">
+            <img th:src="${session.profile_pic}" class="nav-avatar" />
+          </a>
+          <!-- klo user blm login -->
+          <a th:href="@{/login}" th:unless="${session.username != null}">
+            <img th:src="@{/assets/PP.jpg}" class="nav-avatar" />
+          </a>
         </div>
       </div>
     </nav>
-
     <div class="main-layout">
       <aside class="sidebar-left">
         <ul class="menu-list">
@@ -74,7 +84,9 @@
       <main class="content">
         <div class="profile-header">
           <div class="profile-pic">
-            <img src="/assets/PP.jpg" alt="Meme King" />
+            <a th:href="@{/profile}" th:if="${session.username != null}">
+              <img th:src="${session.profile_pic}" class="nav-avatar" />
+            </a>
           </div>
           <div class="profile-info">
             <div class="profile-top">
@@ -98,12 +110,14 @@
           <div
             class="meme-card"
             th:each="meme : ${memelist}"
+            th:id="'meme-' + ${meme.id}"
             th:data-meme-id="${meme.id}"
             onclick="openMemeModal(this.getAttribute('data-meme-id'))"
           >
             <div class="card-header">
-              <img src="/assets/PP.jpg" class="mini-avatar" />
-              <span th:text="${username}">Meme_King</span>
+              <a th:href="@{/profile}" th:if="${session.username != null}">
+                <img th:src="${session.profile_pic}" class="mini-avatar" />
+              </a>
             </div>
             <div class="card-image">
               <img
@@ -200,7 +214,7 @@
                   gap: 5px;
                   cursor: pointer;
                 "
-                onclick="upvoteMeme(currentOpenMemeId)"
+                onclick="upvoteMeme()"
               >
                 <i
                   id="modalLikeIcon"
@@ -220,8 +234,10 @@
 
             <div class="actions-right">
               <i
+                id="modalSaveIcon"
                 class="ri-bookmark-line bookmark-icon"
-                style="font-size: 1.4rem"
+                style="font-size: 1.4rem; cursor: pointer"
+                onclick="saveMeme()"
               ></i>
             </div>
           </div>
@@ -313,11 +329,7 @@
           <button class="dropdown-btn">
             Categories <i class="ri-arrow-down-s-line"></i>
           </button>
-          <div class="dropdown-content">
-            <a href="#">Trending</a>
-            <a href="#">School</a>
-            <a href="#">The 90's</a>
-          </div>
+          <div class="dropdown-content"></div>
         </div>
 
         <button class="btn-post" onclick="uploadMeme()">Post</button>

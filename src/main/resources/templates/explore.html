@@ -19,28 +19,31 @@
       th:href="@{/assets/LogoPic.png}"
       type="image/x-icon"
     />
+    <script defer th:src="@{/script/createPost.js}"></script>
+    <script defer th:src="@{/script/explore.js}"></script>
+    <script defer th:src="@{/script/navbar.js}"></script>
   </head>
 
   <body>
+    <!-- NAVBAR -->
     <nav class="navbar">
       <div class="nav-container">
         <div class="logo">
-          <img th:src="@{/assets/LogoMemeText.png}" alt="Logo" />
+          <img src="/assets/LogoMemeText.png" />
         </div>
 
         <div class="search-bar">
           <i class="ri-search-line"></i>
-          <input type="text" id="searchInput" placeholder="Search memes..." />
+          <input type="text" placeholder="Search memes..." />
         </div>
 
         <div class="nav-icons">
-          <i class="ri-notification-2-line"></i>
-          <i
-            class="ri-add-box-line"
-            onclick="openUploadModal()"
-            style="cursor: pointer"
-          ></i>
-          <img th:src="@{/assets/PP.jpg}" class="nav-avatar" />
+          <i class="ri-logout-box-r-line"></i>
+          <img
+            th:src="@{${session.profile_pic}}"
+            class="nav-avatar"
+            style="object-fit: cover"
+          />
         </div>
       </div>
     </nav>
@@ -74,62 +77,8 @@
       </aside>
 
       <main class="content">
-        <div id="category-chips" class="category-filter-container">
-          <label class="radio-chip">
-            <input
-              type="radio"
-              name="category"
-              value="All"
-              checked
-              onchange="handleCategoryChange(this)"
-            />
-            <span>All</span>
-          </label>
-          <label class="radio-chip">
-            <input
-              type="radio"
-              name="category"
-              value="Trending"
-              onchange="handleCategoryChange(this)"
-            />
-            <span>Trending</span>
-          </label>
-          <label class="radio-chip">
-            <input
-              type="radio"
-              name="category"
-              value="Funny"
-              onchange="handleCategoryChange(this)"
-            />
-            <span>Funny</span>
-          </label>
-          <label class="radio-chip">
-            <input
-              type="radio"
-              name="category"
-              value="School"
-              onchange="handleCategoryChange(this)"
-            />
-            <span>School</span>
-          </label>
-          <label class="radio-chip">
-            <input
-              type="radio"
-              name="category"
-              value="Dark Jokes"
-              onchange="handleCategoryChange(this)"
-            />
-            <span>Dark Jokes</span>
-          </label>
-          <label class="radio-chip">
-            <input
-              type="radio"
-              name="category"
-              value="Anime"
-              onchange="handleCategoryChange(this)"
-            />
-            <span>Anime</span>
-          </label>
+        <div class="category-filter-container" style="over">
+          <span id="category-chips"></span>
         </div>
 
         <div class="feed-grid" id="feedGrid">
@@ -213,18 +162,46 @@
 
         <div class="info-container">
           <div class="poster">
-            <div class="user">
-              <img th:src="@{/assets/PP.jpg}" alt="User Pic" />
-              <h3 id="modalUsername">username</h3>
+            <div class="user" style="justify-content: space-between">
+              <div style="display: flex; align-items: center; gap: 10px">
+                <img
+                  th:src="@{/assets/PP.jpg}"
+                  alt="User Pic"
+                  id="modalUserPic"
+                />
+                <h3 id="modalUsername">username</h3>
+              </div>
+
+              <div id="ownerControls" style="display: none">
+                <i
+                  id="lockBtn"
+                  class="ri-lock-unlock-line"
+                  style="cursor: pointer; font-size: 1.2rem"
+                  onclick="toggleLockMeme()"
+                  title="Lock/Unlock Comments"
+                ></i>
+              </div>
             </div>
             <p class="caption" id="modalCaption">...</p>
-            <div class="date">
-              <span id="modalDate">...</span>
-            </div>
+            <div class="date"><span id="modalDate">...</span></div>
           </div>
 
           <div class="comments" id="modalCommentsList">
             <p class="loading-text">Loading comments...</p>
+          </div>
+
+          <div
+            id="lockedMessage"
+            style="
+              display: none;
+              padding: 15px;
+              text-align: center;
+              color: gray;
+              border-top: 1px solid #efefef;
+              font-style: italic;
+            "
+          >
+            <i class="ri-lock-2-fill"></i> Komentar dinonaktifkan.
           </div>
 
           <div class="post-actions">
@@ -232,14 +209,14 @@
               class="actions-left"
               style="display: flex; align-items: center; gap: 15px"
             >
-              <div
+              <span
+                onclick="upvoteMeme(currentOpenMemeId)"
                 style="
+                  cursor: pointer;
                   display: flex;
                   align-items: center;
                   gap: 5px;
-                  cursor: pointer;
                 "
-                onclick="upvoteMeme(currentOpenMemeId)"
               >
                 <i
                   id="modalLikeIcon"
@@ -247,25 +224,25 @@
                   style="font-size: 1.4rem"
                 ></i>
                 <span id="modalLikeCountText" class="action-text">0 likes</span>
-              </div>
-
-              <div style="display: flex; align-items: center; gap: 5px">
+              </span>
+              <span style="display: flex; align-items: center; gap: 5px">
                 <i class="ri-chat-1-line" style="font-size: 1.4rem"></i>
                 <span id="modalCommentCount" class="action-text"
                   >0 comments</span
                 >
-              </div>
+              </span>
             </div>
-
             <div class="actions-right">
               <i
+                id="modalSaveIcon"
                 class="ri-bookmark-line bookmark-icon"
-                style="font-size: 1.4rem"
+                style="font-size: 1.4rem; cursor: pointer"
+                onclick="saveMeme(currentOpenMemeId)"
               ></i>
             </div>
           </div>
 
-          <div class="comment-input-area">
+          <div class="comment-input-area" id="commentInputArea">
             <div id="commentMediaPreview" class="comment-media-preview">
               <img id="previewCommentImg" src="" class="preview-comment-img" />
               <i
@@ -285,7 +262,6 @@
                 class="hidden"
                 onchange="previewCommentMedia(this)"
               />
-
               <input
                 type="text"
                 id="modalCommentInput"
@@ -300,6 +276,12 @@
         </div>
       </div>
     </div>
+
+    <script th:inline="javascript">
+      window.currentUserId = [[${ session.id }]] || 0;
+      window.currentUserRole = [[${ session.role }]] || 'GUEST';
+      console.log("Logged User ID:", window.currentUserId);
+    </script>
 
     <script th:src="@{/script/explore.js}"></script>
   </body>

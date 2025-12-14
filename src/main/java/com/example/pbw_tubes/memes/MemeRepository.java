@@ -52,9 +52,12 @@ public interface MemeRepository {
   List<MemeDto> findByTagId(Integer tagId, Integer currentUserId);
 
   List<MemeDto> findByTagIdOrderByUpvote(Integer tagId, Integer currentUserId);
+  
+  List<MemeDto> findTop10ByUpvoteCount();
 
   void addTagsToMeme(Integer memeId, List<String> tags);
 
+  // pagination dan filtering buat di bagian admin
   List<MemeDto> findAllWithPagination(int limit, int offset);
 
   List<MemeDto> findByCategoryWithPagination(Integer categoryId, int limit, int offset);

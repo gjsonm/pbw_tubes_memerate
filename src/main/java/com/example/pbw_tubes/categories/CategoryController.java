@@ -15,15 +15,13 @@ public class CategoryController {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-    //nampilin semua kateogri untuk dropdown, chips di frontend
+    // nampilin semua kateogri untuk dropdown, chips di frontend
     @GetMapping
     public List<Category> getAllCategories() {
         String sql = "SELECT * FROM categories ORDER BY name ASC";
-        
+
         return jdbcTemplate.query(sql, (rs, rowNum) -> new Category(
-            rs.getInt("id"),
-            rs.getString("name"),
-            rs.getString("description")
-        ));
+                rs.getInt("id"),
+                rs.getString("name")));
     }
 }

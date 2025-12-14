@@ -47,7 +47,7 @@ public class JdbcCommentRepository implements CommentRepository {
 
         dto.setUsername(rs.getString("username"));
         // MASIH BLM FIX BLM ADA DDL
-        dto.setUserProfilePic("/assets/PP.jpg");
+        dto.setUserProfilePic(rs.getString("profile_pic"));
     
         return dto;
     };
@@ -69,16 +69,14 @@ public class JdbcCommentRepository implements CommentRepository {
 
         comment.setActive(rs.getBoolean("is_active"));
         comment.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
-        if (rs.getTimestamp("updated_at") != null) {
-            comment.setUpdatedAt(rs.getTimestamp("updated_at").toLocalDateTime());
-        }
+
         return comment;
     };
 
     @Override
     public List<CommentDto> findByMemeId(Integer memeId, Integer currentUserId) {
         String sql = """
-                    SELECT c.*, u.username,
+                    SELECT c.*, u.username, u.profile_pic,
                         (SELECT COUNT(*) > 0 FROM comment_votes cv WHERE cv.comment_id = c.id AND cv.user_id = ?) AS is_liked
                     FROM comments c
                     JOIN users u ON c.user_id = u.id
@@ -91,7 +89,7 @@ public class JdbcCommentRepository implements CommentRepository {
     @Override
     public List<CommentDto> findByMemeIdTopSorted(Integer memeId, Integer currentUserId) {
         String sql = """
-                    SELECT c.*, u.username,
+                    SELECT c.*, u.username, u.profile_pic,
                         (SELECT COUNT(*) > 0 FROM comment_votes cv WHERE cv.comment_id = c.id AND cv.user_id = ?) AS is_liked
                     FROM comments c
                     JOIN users u ON c.user_id = u.id

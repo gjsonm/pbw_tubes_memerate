@@ -1,6 +1,7 @@
 package com.example.pbw_tubes.user;
 
 import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.boot.autoconfigure.graphql.GraphQlProperties.Http;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -9,8 +10,8 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-
-import com.example.pbw_tubes.aspect.RequiredRole;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -31,27 +32,27 @@ public class UserController {
     return "Register";
   }
 
+  // untuk register user yg ada foto profilenya
   @PostMapping("/register")
-  public String register(@Valid User user, BindingResult bindingResult) throws Exception {
-    System.out.println("INI REGISTER");
-    if (!user.getPassword().equals(user.getConfirmPassword())) {
+  public String register(@Valid User user,
+      BindingResult bindingResult,
+      @RequestParam("file") MultipartFile file) {
+
+    if (user.getPassword() != null && !user.getPassword().equals(user.getConfirmPassword())) {
       bindingResult.rejectValue("confirmPassword", "PasswordMismatch", "Password do not match");
     }
 
     if (bindingResult.hasErrors()) {
-      bindingResult.getFieldErrors().forEach(error -> {
-        System.out.println("Field error: " + error.getField() + " - " + error.getDefaultMessage());
-      });
       return "Register";
     }
 
     try {
-      userService.register(user);
+
+      userService.register(user, file);
     } catch (Exception e) {
-      bindingResult.getFieldErrors().forEach(error -> {
-        System.out.println("Field error: " + error.getField() + " - " + error.getDefaultMessage());
-      });
-      bindingResult.rejectValue("username", "duplicate.username", "Username already exist!");
+      e.printStackTrace();
+      bindingResult.rejectValue("username", "duplicate.username",
+          "Username or Email already exist ");
       return "Register";
     }
 

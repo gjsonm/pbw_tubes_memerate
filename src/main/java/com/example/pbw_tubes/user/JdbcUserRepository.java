@@ -17,9 +17,17 @@ public class JdbcUserRepository implements UserRepository {
   // query dml
   // buat nambahin user ke db aka register
   public void addUser(User user) throws Exception {
-    System.out.println("MASUK KE ADDUSER");
-    String query = "INSERT INTO users (username, email, password_hash, full_name) VALUES(?,?,?,?)";
-    jdbcTemplate.update(query, user.getUsername(), user.getEmail(), user.getPassword(), user.getFull_name());
+    // pake ??:user_role soalnya postgre rewel soal enum
+    String query = "INSERT INTO users (username, email, password_hash, full_name, role, is_active, profile_pic) VALUES(?,?,?,?,?::user_role,?,?)";
+
+    jdbcTemplate.update(query,
+        user.getUsername(),
+        user.getEmail(),
+        user.getPassword(),
+        user.getFull_name(),
+        user.getRole(),
+        user.is_active(),
+        user.getProfilePic());
   }
 
   // sebenernya untuk update user, tapi belum tau apa aja yang bsia di update jadi
@@ -73,6 +81,7 @@ public class JdbcUserRepository implements UserRepository {
         resultSet.getString("password_hash"),
         resultSet.getString("role"),
         resultSet.getString("full_name"),
-        resultSet.getBoolean("is_active"));
+        resultSet.getBoolean("is_active"),
+        resultSet.getString("profile_pic"));
   }
 }
