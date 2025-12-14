@@ -1,85 +1,93 @@
 document.addEventListener("DOMContentLoaded", () => {
-    const ctx = document.getElementById("reportChart");
+  const ctx = document.getElementById("reportChart");
 
-    // ini let biar bisa di ganti kalau ada perubahan
-    let chart = new Chart(ctx, {
-        type: "bar",
-        data: {
-            labels: [], 
-            datasets: [ 
-                {
-                    label: "Upvotes",
-                    data: [], // asalnya kosong
-                    backgroundColor: "#FF6384",
-                },
-                {
-                    label: "Comments",
-                    data: [], // asalnya kosong
-                    backgroundColor: "#36A2EB",
-                }
-            ]
+  // ini let biar bisa di ganti kalau ada perubahan
+  let chart = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: [],
+      datasets: [
+        {
+          label: "Upvotes",
+          data: [], // asalnya kosong
+          backgroundColor: "#FF6384",
         },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    title: {
-                        display: true,
-                        text: 'Total Count'
-                    }
-                }
-            },
-            plugins: {
-                title: {
-                    display: true,
-                    text: 'Top 10 Most Upvoted Memes of All Time'
-                }
-            }
-        }
-    });
-
-
-    fetch("api/report")
-        .then(res => {
-            return res.json();
-        })
-        .then(data => {
-            // cek datanya ada atau engga
-            if (data.length === 0) {
-                console.log("No report data available.");
-                return;
-            }
-
-            // update label (judul meme)
-            chart.data.labels = data.map(d => d.title);
-            
-            // update DATA yang di render
-            chart.data.datasets[0].data = data.map(d => d.upvoteCount);
-            chart.data.datasets[1].data = data.map(d => d.commentCount);
-            
-            chart.update();
-        })
-        .catch(error => {
-            console.error('Error fetching report data:', error);
-            document.getElementById("reportChart").innerText = "Gagal memuat meme report data.";
-        });
-});
-
-fetch("api/report")
-  .then(res => res.json())
-  .then(data => {
-    chart.data.labels = data.map(d => d.title);
-    chart.data.datasets[0].data = data.map(d => d.upvoteCount);
-    chart.update();
-  })
-  .catch(error => {
-    console.error('Error fetching report data:', error);
+        {
+          label: "Comments",
+          data: [], // asalnya kosong
+          backgroundColor: "#36A2EB",
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          title: {
+            display: true,
+            text: "Total Count",
+          },
+        },
+      },
+      plugins: {
+        title: {
+          display: true,
+          text: "Top 10 Most Upvoted Memes of All Time",
+        },
+      },
+    },
   });
 
+  fetch("api/report")
+    .then((res) => {
+      return res.json();
+    })
+    .then((data) => {
+      // cek datanya ada atau engga
+      if (data.length === 0) {
+        console.log("No report data available.");
+        return;
+      }
 
-function download_pdf(){
-  const pdf = document.getElementById("reportChart");
-  html2pdf().from(pdf).save("Report");
+      // update label (judul meme)
+      chart.data.labels = data.map((d) => d.title);
+
+      // update DATA yang di render
+      chart.data.datasets[0].data = data.map((d) => d.upvoteCount);
+      chart.data.datasets[1].data = data.map((d) => d.commentCount);
+
+      chart.update();
+    })
+    .catch((error) => {
+      console.error("Error fetching report data:", error);
+      document.getElementById("reportChart").innerText =
+        "Gagal memuat meme report data.";
+    });
+});
+
+async function download_pdf() {
+  document.querySelector(".export-button").style.visibility = "hidden";
+  const navbar = document.querySelector(".navbar");
+  const sidebar = document.querySelector(".sidebar-left");
+
+  navbar.style.display = "none";
+  sidebar.style.display = "none";
+
+  const pdf = document.getElementById("main-content");
+  await html2pdf()
+    .set({
+      margin: 10,
+      image: { type: "jpeg", quality: 0.98 },
+      html2canvas: { scale: 2, scrollY: 0 },
+      jsPDF: { orientation: "portrait" },
+    })
+    .from(pdf)
+    .save("Report");
+
+  navbar.style.display = "";
+  sidebar.style.display = "";
+
+  document.querySelector(".export-button").style.visibility = "visible";
 }

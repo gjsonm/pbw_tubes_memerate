@@ -116,9 +116,11 @@ public class PageController {
 
   @RequiredRole("MODERATOR")
   @GetMapping("/report")
-  public String report(HttpSession session) {
+  public String report(HttpSession session, Model model) {
     if (session.getAttribute("email") == null)
       return "redirect:/login";
+    List<MemeDto> trendweekly = memeService.getTrendingWeekly(1);
+    model.addAttribute("trendweekly", trendweekly);
     return "ReportAdmin";
   }
 
