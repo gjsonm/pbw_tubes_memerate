@@ -78,7 +78,7 @@ async function download_pdf() {
   const pdf = document.getElementById("main-content");
 
   const options = {
-    filename: "GFG.pdf",
+    filename: "Report.pdf",
     margin: 0,
     image: { type: "jpeg", quality: 0.98 },
     html2canvas: { scale: 2, scrollY: 0 },
