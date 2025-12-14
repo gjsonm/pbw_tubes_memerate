@@ -8,6 +8,7 @@ let currentCategory = "All";
 let selectedCategoryId = null;
 let searchTimeout = null;
 let selectedMeme;
+let username;
 
 document.addEventListener("DOMContentLoaded", () => {
   setupTagInput();
@@ -301,7 +302,8 @@ function renderTags() {
 }
 
 //open pop up yang nampilin sebuah meme yang dipanggil / diklik
-async function openMemeModal(id) {
+async function openMemeModal(id, uname) {
+  username = uname;
   selectedMeme = id;
   currentOpenMemeId = id;
   const modal = document.getElementById("memeModal");
@@ -338,7 +340,9 @@ async function openMemeModal(id) {
     //cek udah pernah di save blm
     const isSaved = m.savedByCurrentUser;
 
-    document.getElementById("modalUsername").innerText = `User #${m.userId}`;
+    console.log(uname);
+    console.log(id);
+    document.getElementById("modalUsername").innerText = uname;
 
     //buat render tags
     let tagsHtml = "";
@@ -429,17 +433,9 @@ async function loadComments(id) {
     return;
   }
 
-  for (const c of comments) {
+  comments.forEach((c) => {
     // tiap komen diliat apakah sudah pernah user ini ngeupvote blm komennya
-    let isLiked = false;
-    try {
-      const likeRes = await fetch(
-        `${API_COMMENT}/${c.id}/hasVoted?userId=${currentUserId}`
-      );
-      isLiked = await likeRes.json();
-    } catch (e) {
-      console.error(e);
-    }
+    const isLiked = c.likedByCurrentUser;
 
     //buat nentuin tampilan upvote dan unvote
     const heartClass = isLiked ? "ri-heart-fill" : "ri-heart-line";
@@ -449,57 +445,59 @@ async function loadComments(id) {
     //ini tampilih gif atau gambar yang ada
     if (c.mediaFileUrl) {
       mediaHtml = `
-                <div style="margin-top: 5px;">
-                    <img src="${c.mediaFileUrl}" style="max-height: 100px; border-radius: 4px; border: 1px solid #eee;">
-                </div>
-            `;
+                    <div style="margin-top: 5px;">
+                        <img src="${c.mediaFileUrl}" style="max-height: 100px; border-radius: 4px; border: 1px solid #eee;">
+                    </div>
+                `;
     }
 
     //ini generate tiap komennya
     list.innerHTML += `
-            <div class="comment" style="display:flex; justify-content: space-between; align-items: flex-start; margin-bottom:15px; width: 100%;" >
-                <!-- ini bagian kiri untuk pp, username, tanggal, gif klo ada-->
-                <div style="display: flex; gap: 10px; flex: 1; cursor: pointer; user-select: none;" ondblclick="upvoteComment(${
-                  c.id
-                })">
-                    <div class="user">
-                        <img src="/assets/PP.jpg" style="width:30px; height:30px; border-radius:50%; object-fit: cover;">
-                    </div>
-                    <div style="word-break: break-word;">
-                        <h4 style="margin:0; font-size:0.9rem;">User #${
-                          c.userId
-                        }</h4>
-                        <p style="margin: 2px 0; font-size: 0.9rem;">${
-                          c.content || ""
-                        }</p>
-                        ${mediaHtml}
-                        <div class="meta" style="font-size: 0.75rem; color: grey; margin-top: 2px;">
-                            ${
-                              c.createdAt
-                                ? new Date(c.createdAt).toLocaleDateString()
-                                : ""
-                            }
+                <div class="comment" style="display:flex; justify-content: space-between; align-items: flex-start; margin-bottom:15px; width: 100%;" >
+                    <!-- ini bagian kiri untuk pp, username, tanggal, gif klo ada-->
+                    <div style="display: flex; gap: 10px; flex: 1; cursor: pointer; user-select: none;" ondblclick="upvoteComment(${
+                      c.id
+                    })">
+                        <div class="user">
+                            <img src="${
+                              c.userProfilePic || "/assets/PP.jpg"
+                            }" style="width:30px; height:30px; border-radius:50%; object-fit: cover;">
+                        </div>
+                        <div style="word-break: break-word;">
+                            <h4 style="margin:0; font-size:0.9rem;">${
+                              c.username
+                            }</h4>
+                            <p style="margin: 2px 0; font-size: 0.9rem;">${
+                              c.content || ""
+                            }</p>
+                            ${mediaHtml}
+                            <div class="meta" style="font-size: 0.75rem; color: grey; margin-top: 2px;">
+                                ${
+                                  c.createdAt
+                                    ? new Date(c.createdAt).toLocaleDateString()
+                                    : ""
+                                }
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- ini bagian kanan untuk bagian upvote dan unvote heart-->
-                <div style="display:flex; flex-direction:column; align-items:center; min-width: 30px; margin-left: 10px;"> 
-                    <i id="heart-icon-${c.id}"  
-                       class="${heartClass}" 
-                       onclick="upvoteComment(${c.id})" 
-                       style="cursor: pointer; font-size: 1.1rem; transition: 0.2s; color: ${heartColor};">
-                    </i>
-                    <span id="like-count-${
-                      c.id
-                    }" style="font-size: 0.7rem; color: #555;">${
+                    <!-- ini bagian kanan untuk bagian upvote dan unvote heart-->
+                    <div style="display:flex; flex-direction:column; align-items:center; min-width: 30px; margin-left: 10px;"> 
+                        <i id="heart-icon-${c.id}"  
+                           class="${heartClass}" 
+                           onclick="upvoteComment(${c.id})" 
+                           style="cursor: pointer; font-size: 1.1rem; transition: 0.2s; color: ${heartColor};">
+                        </i>
+                        <span id="like-count-${
+                          c.id
+                        }" style="font-size: 0.7rem; color: #555;">${
       c.upvoteCount || "0"
     }</span> 
-                </div>
+                    </div>
 
-            </div>
-        `;
-  }
+                </div>
+            `;
+  });
 }
 
 //fungsinya sih ngeupdate tampilan di frontend tapi send data di backend, ga perlu selalu reload page
