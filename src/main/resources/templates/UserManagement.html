@@ -89,15 +89,22 @@
               class="icon-btn danger delete-btn"
               th:data-id="${user.id}"
             >
-              <i class="ri-indeterminate-circle-line verbotten"></i>
+              <i
+                th:if="${user.is_active == true}"
+                class="ri-indeterminate-circle-line status-active"
+              ></i>
+              <i
+                th:if="${user.is_active == false}"
+                class="ri-indeterminate-circle-line status-inactive"
+              ></i>
             </button>
           </div>
         </div>
       </div>
-      <!-- INI POPUP BUAT DELETE -->
+      <!-- INI POPUP BUAT TOGGLE STATUS -->
       <div id="deletePopup" class="popup" style="display: none">
         <main class="container-popup">
-          <h4>Disable user?</h4>
+          <h4>Change user status?</h4>
           <div class="btn">
             <button id="cancelDelete" type="button" value="cancel">
               Cancel

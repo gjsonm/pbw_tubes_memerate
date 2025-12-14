@@ -71,6 +71,7 @@ public class PageController {
       memeCommentsMap.put(meme.getId(), comments);
     }
     model.addAttribute("username", session.getAttribute("username"));
+    model.addAttribute("role", session.getAttribute("role"));
     model.addAttribute("post_count", memeService.getMemeForUser((int) session.getAttribute("id")).size());
     model.addAttribute("memelist", memelist);
     model.addAttribute("memecommentsmap", memeCommentsMap); // Tambahkan data komentar ke model
@@ -95,6 +96,7 @@ public class PageController {
       memeCommentsMap.put(meme.getId(), comments);
     }
     model.addAttribute("username", session.getAttribute("username"));
+    model.addAttribute("role", session.getAttribute("role"));
     model.addAttribute("post_count", memeService.getMemeForUser((int) session.getAttribute("id")).size());
     model.addAttribute("memelist", memelist);
     model.addAttribute("memecommentsmap", memeCommentsMap); // Tambahkan data komentar ke model
@@ -119,6 +121,7 @@ public class PageController {
       memeCommentsMap.put(meme.getId(), comments);
     }
     model.addAttribute("username", session.getAttribute("username"));
+    model.addAttribute("role", session.getAttribute("role"));
     model.addAttribute("post_count", memeService.getMemeForUser((int) session.getAttribute("id")).size());
     model.addAttribute("memelist", memelist);
     model.addAttribute("memecommentsmap", memeCommentsMap); // Tambahkan data komentar ke model

@@ -59,9 +59,15 @@ public class UserController {
     return "redirect:/login";
   }
 
-  @DeleteMapping("/user/{id}")
+  @PostMapping("/user/disable/{id}")
   public ResponseEntity<?> deleteUser(@PathVariable Integer id) {
-    userService.deleteUser(id);
+    userService.disableUser(id);
+    return ResponseEntity.ok("User berhasil dinonaktifkan.");
+  }
+
+  @PostMapping("/user/enable/{id}")
+  public ResponseEntity<?> enableUser(@PathVariable Integer id) {
+    userService.enableUser(id);
     return ResponseEntity.ok("User berhasil dinonaktifkan.");
   }
 }

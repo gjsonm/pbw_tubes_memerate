@@ -127,11 +127,11 @@
   margin-right: 15em;
 }
 
-.row .right-section i {
+/* .row .right-section i {
   font-size: 1.5rem;
   color: red;
   margin-left: 1em;
-}
+} */
 
 .popup {
   position: fixed;
@@ -475,15 +475,6 @@ td video {
 
 .status-inactive {
   color: red;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 1.5rem;
-  font-weight: bold;
-}
-
-.verbotten {
-  color: darkred;
-  padding: 4px 8px;
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 1.5rem;

@@ -1,6 +1,5 @@
 package com.example.pbw_tubes.user;
 
-
 import java.util.List;
 import java.io.IOException;
 import java.nio.file.*;
@@ -100,7 +99,11 @@ public class UserService {
     return userRepository.getAllUser();
   }
 
-  public void deleteUser(Integer userId) {
+  public void disableUser(Integer userId) {
     userRepository.disableUser(userId);
+  }
+
+  public void enableUser(Integer userId) {
+    userRepository.enableUser(userId);
   }
 }

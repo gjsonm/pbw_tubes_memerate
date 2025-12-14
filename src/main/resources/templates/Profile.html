@@ -91,7 +91,9 @@
           <div class="profile-info">
             <div class="profile-top">
               <h2 th:text="${username}">USERNAME</h2>
-              <button class="btn-edit">Edit Profile</button>
+              <button th:if="${role == 'MODERATOR'}" class="btn-edit">
+                Admin Area
+              </button>
             </div>
             <div class="profile-stats">
               <span th:text="${post_count} + '  Posts'"

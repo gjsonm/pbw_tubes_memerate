@@ -30,12 +30,6 @@ public class JdbcUserRepository implements UserRepository {
         user.getProfilePic());
   }
 
-  // sebenernya untuk update user, tapi belum tau apa aja yang bsia di update jadi
-  // blm ada isinya
-  public void updateUser(User user) throws Exception {
-
-  }
-
   // menonaktifkan user
   public void disableUser(Integer userId) {
     String query = "UPDATE users SET is_active = FALSE WHERE id = ?";
@@ -43,9 +37,9 @@ public class JdbcUserRepository implements UserRepository {
   }
 
   // mengaktifkan user
-  public void enableUser(User user) throws Exception {
-    String query = "UPDATE users SET is_active = TRUE WHERE username = ?";
-    jdbcTemplate.update(query, user.getUsername());
+  public void enableUser(Integer userId) {
+    String query = "UPDATE users SET is_active = TRUE WHERE id = ?";
+    jdbcTemplate.update(query, userId);
   }
 
   // query dql (select select)

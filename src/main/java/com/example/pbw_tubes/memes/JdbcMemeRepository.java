@@ -493,6 +493,7 @@ public class JdbcMemeRepository implements MemeRepository {
                     ORDER BY v.created_at DESC
                 """;
         return jdbcTemplate.query(sql, memeDtoMapper, userId, userId);
+    }
 
     @Override
     public List<MemeDto> findTop10ByUpvoteCount() {
@@ -527,6 +528,5 @@ public class JdbcMemeRepository implements MemeRepository {
                 """;
 
         return jdbcTemplate.query(sql, memeDtoRowMapper);
-
     }
 }
