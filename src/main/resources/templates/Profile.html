@@ -103,27 +103,38 @@
         </a>
       </div>
 
-      <!-- INI BUAT YANG POST -->
-      <div class="meme-grid" th:if="${activeTab == 'post'}">
-        <div class="meme-card" th:each="meme : ${memelist}" th:id="'meme-' + ${meme.id}" th:data-meme-id="${meme.id}"
-          onclick="openMemeModal(this.getAttribute('data-meme-id'))">
-          <div class="card-header">
+          <li>
+            <a href="#" onclick="openUploadModal()">
+              <i class="ri-add-large-line"></i> Create
+            </a>
+          </li>
+
+          <li class="active">
+            <a th:href="@{/profile}"><i class="ri-user-3-line"></i> Profile</a>
+          </li>
+        </ul>
+      </aside>
+
+      <main class="content">
+        <div class="profile-header">
+          <div class="profile-pic">
             <a th:href="@{/profile}" th:if="${session.username != null}">
               <img th:src="${session.profile_pic}" class="mini-avatar" />
             </a>
           </div>
-          <div class="card-image">
-            <img th:if="${meme.mediaType.name().equals('IMAGE')||meme.mediaType.name().equals('GIF')}" th:src="${meme.fileUrl}" alt="Meme" />
-            <video th:if="${meme.mediaType.name().equals('VIDEO')}" th:src="${meme.fileUrl}" controls muted
-              onmouseover="this.play()" onmouseout="this.pause(); this.currentTime = 0;" preload="metadata"
-              style="max-width: 100%; border-radius: 10px"></video>
-          </div>
-
-          <div class="card-footer">
-            <div class="rating-badge"><i class="fas fa-star"></i> 8.7</div>
-            <div class="actions">
-              <i class="far fa-comment"></i>
-              <i class="far fa-bookmark"></i>
+          <div class="profile-info">
+            <div class="profile-top">
+              <h2 th:text="${username}">USERNAME</h2>
+              <a href="/usermanagement">
+                <button th:if="${role == 'MODERATOR'}" class="btn-edit">
+                  Admin Area
+                </button>
+              </a>
+            </div>
+            <div class="profile-stats">
+              <span th:text="${post_count} + '  Posts'"
+                ><strong>142</strong> Posts</span
+              >
             </div>
           </div>
           <div class="card-desc">

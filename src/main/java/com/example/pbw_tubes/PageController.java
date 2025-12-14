@@ -171,7 +171,7 @@ public class PageController {
   public String report(HttpSession session, Model model) {
     if (session.getAttribute("email") == null)
       return "redirect:/login";
-    List<MemeDto> trendweekly = memeService.getTrendingWeekly(1);
+    List<MemeDto> trendweekly = memeService.getFeed(1, null);
     model.addAttribute("trendweekly", trendweekly);
     return "ReportAdmin";
   }

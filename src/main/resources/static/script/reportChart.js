@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   const ctx = document.getElementById("reportChart");
 
   // ini let biar bisa di ganti kalau ada perubahan
@@ -40,11 +40,11 @@ document.addEventListener("DOMContentLoaded", () => {
     },
   });
 
-  fetch("api/report")
+  await fetch("api/report")
     .then((res) => {
       return res.json();
     })
-    .then((data) => {
+    .then(async (data) => {
       // cek datanya ada atau engga
       if (data.length === 0) {
         console.log("No report data available.");
@@ -58,7 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
       chart.data.datasets[0].data = data.map((d) => d.upvoteCount);
       chart.data.datasets[1].data = data.map((d) => d.commentCount);
 
-      chart.update();
+      await chart.update();
     })
     .catch((error) => {
       console.error("Error fetching report data:", error);
@@ -76,15 +76,20 @@ async function download_pdf() {
   sidebar.style.display = "none";
 
   const pdf = document.getElementById("main-content");
-  await html2pdf()
-    .set({
-      margin: 10,
-      image: { type: "jpeg", quality: 0.98 },
-      html2canvas: { scale: 2, scrollY: 0 },
-      jsPDF: { orientation: "portrait" },
-    })
-    .from(pdf)
-    .save("Report");
+
+  const options = {
+    filename: "GFG.pdf",
+    margin: 0,
+    image: { type: "jpeg", quality: 0.98 },
+    html2canvas: { scale: 2, scrollY: 0 },
+    jsPDF: {
+      unit: "px",
+      format: [pdf.scrollWidth, pdf.scrollHeight],
+      orientation: "portrait",
+    },
+  };
+
+  await html2pdf().set(options).from(pdf).save("Report");
 
   navbar.style.display = "";
   sidebar.style.display = "";
