@@ -36,7 +36,7 @@
         console.log("Filter Category:", currentCategory);
         loadFeed();
     };
-    
+
     async function handleSearch(keyword) {
         const grid = document.getElementById("feedGrid");
 
@@ -144,6 +144,7 @@
     //load semua meme yang ada
     async function loadFeed() {
         const grid = document.getElementById('feedGrid');
+        if (!grid) return;
 
         try {
             let url = `${API_MEME}`;
@@ -338,6 +339,7 @@
         try {
             const res = await fetch(`${API_MEME}/trending`);
             const memes = await res.json();
+            if (!container) return;
 
             container.innerHTML = '';
             memes.slice(0, 5).forEach(m => {
