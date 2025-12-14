@@ -6,10 +6,10 @@ function previewImage(input) {
         const reader = new FileReader();
 
         reader.onload = function(e) {
-            preview.src = e.target.result; // Ganti src gambar dengan data file
-            if (icon) icon.style.display = 'none';   // Sembunyikan ikon kamera jika ada
+            preview.src = e.target.result; 
+            if (icon) icon.style.display = 'none';   
         }
 
-        reader.readAsDataURL(input.files[0]); // Baca file
+        reader.readAsDataURL(input.files[0]); 
     }
 }

@@ -45,6 +45,10 @@
   font-size: 1rem;
 }
 
+video::-webkit-media-controls {
+  display: none !important;
+}
+
 .profile-bio p {
   color: var(--text-primary);
   line-height: 1.5;

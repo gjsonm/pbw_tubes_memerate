@@ -619,6 +619,22 @@
   cursor: not-allowed;
 }
 
+.chart-view {
+  width: 100%;
+  min-height: 400px;
+  position: relative;
+  background-color: #fff;
+  overflow: visible;
+}
+
+#reportChart,
+.chart-view img {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 500px;
+  object-fit: contain;
+}
+
 .table-container {
   width: 100%;
   margin: 0 0 20px 0;

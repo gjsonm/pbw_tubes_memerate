@@ -590,9 +590,9 @@ body {
     overflow-x: auto;
     padding-bottom: 0.5vh;
     scrollbar-width: none;
-    flex-wrap: nowrap;       
-    overflow-x: auto;        
-    white-space: nowrap;    
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
     max-width: 983px;
 }
 
@@ -640,4 +640,35 @@ body {
 
 .radio-chip input:checked+span:hover {
     background-color: #333;
+}
+
+.nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: rgba(255, 255, 255, 0.2);
+    color: white;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 10001;
+    font-size: 2rem;
+}
+
+.nav-btn:hover {
+    background-color: rgba(255, 255, 255, 0.9);
+    color: #333;
+}
+
+.nav-left {
+    left: 20px;
+}
+
+.nav-right {
+    right: 20px;
 }

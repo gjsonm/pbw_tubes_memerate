@@ -108,7 +108,7 @@ CREATE TABLE comments (
     media_type comment_media_type, --gif atau image
 
     is_active BOOLEAN DEFAULT FALSE, --  buat fitur lock komentar oleh admint 
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE comment_votes (

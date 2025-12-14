@@ -1,5 +1,6 @@
 
 REFERENSI 
+- upload file di server https://www.youtube.com/watch?v=ryRQ6qXLLYM
 - indexing postgre : https://www.postgresql.org/docs/current/indexes-intro.html
 - enum postgre : https://www.postgresql.org/docs/current/datatype-enum.html 
 - tipe mime (buat di browser): https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/MIME_types 

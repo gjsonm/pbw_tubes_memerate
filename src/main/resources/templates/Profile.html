@@ -146,7 +146,7 @@
             </div>
             <div class="card-image">
               <img
-                th:if="${meme.mediaType.name().equals('IMAGE')}"
+                th:if="${meme.mediaType.name().equals('IMAGE')||meme.mediaType.name().equals('GIF')}"
                 th:src="${meme.fileUrl}"
                 alt="Meme"
               />
