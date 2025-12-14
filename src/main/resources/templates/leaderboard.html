@@ -99,7 +99,6 @@
                   Total likes:
                 </p>
                 <p th:text="${'by ' + trendlist[2].username}">Total likes:</p>
-                <i class="ri-heart-line"></i>
               </div>
             </div>
 
@@ -112,7 +111,6 @@
                 <h4>No Rank 3 yet</h4>
                 <p>Upvote Count:</p>
                 <p>by</p>
-                <i class="ri-heart-line"></i>
               </div>
             </div>
 
@@ -128,7 +126,6 @@
                   Total likes:
                 </p>
                 <p th:text="${'by ' + trendlist[0].username}">Total likes:</p>
-                <i class="ri-heart-line"></i>
               </div>
             </div>
 
@@ -141,7 +138,6 @@
                 <h4>No Rank 1 yet</h4>
                 <p>Upvote Count:</p>
                 <p>by</p>
-                <i class="ri-heart-line"></i>
               </div>
             </div>
 
@@ -157,7 +153,6 @@
                   Total likes:
                 </p>
                 <p th:text="${'by ' + trendlist[1].username}">Total likes:</p>
-                <i class="ri-heart-line"></i>
               </div>
             </div>
             <div class="card silver" th:if="${trendlist.size() <= 1}">
@@ -168,7 +163,6 @@
               <div class="card-bottom">
                 <h4>No Rank 2 yet</h4>
                 <p>Upvote Count:</p>
-                <i class="ri-heart-line"></i>
               </div>
             </div>
           </div>
@@ -193,14 +187,18 @@
               <div class="col-rating">
                 <span
                   class="rating"
-                  th:text="${'Upvote Count: ' +     meme.upvoteCount}"
-                  >Total likes: 9.2</span
-                >
+                  th:text="${'Created by: ' +     meme.username}"
+                ></span>
               </div>
 
-              <div class="col-follow">
-                <i class="ri-heart-line"></i>
+              <div class="col-rating">
+                <span
+                  class="rating"
+                  th:text="${'Upvote Count: ' +     meme.upvoteCount}"
+                ></span>
               </div>
+
+              <div class="col-follow"></div>
             </div>
             <!-- kalo gada isinya -->
             <div
