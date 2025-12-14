@@ -1,11 +1,11 @@
 (function () {
-    const API_MEME = '/api/memes';
-    const API_COMMENT = '/api/comments';
-    const API_CATEGORIES = '/api/categories';
-    let currentMemeList = []; //variable global buat scroll up dan down
-    // ambil session id sama role
-    const currentUserId = window.currentUserId || 0;
-    const currentUserRole = window.currentUserRole || 'GUEST';
+  const API_MEME = "/api/memes";
+  const API_COMMENT = "/api/comments";
+  const API_CATEGORIES = "/api/categories";
+  let currentMemeList = []; //variable global buat scroll up dan down
+  // ambil session id sama role
+  const currentUserId = window.currentUserId || 0;
+  const currentUserRole = window.currentUserRole || "GUEST";
 
   let currentOpenMemeId = null;
   let currentCategory = "All";
@@ -29,16 +29,13 @@
     }
   });
 
-    window.handleCategoryChange = function (element) {
-        currentCategory = element.value;
-        const searchInput = document.getElementById('searchInput');
-        if (searchInput) searchInput.value = '';
-        console.log("Filter Category:", currentCategory);
-        loadFeed();
-    };
-
-    async function handleSearch(keyword) {
-        const grid = document.getElementById("feedGrid");
+  window.handleCategoryChange = function (element) {
+    currentCategory = element.value;
+    const searchInput = document.getElementById("searchInput");
+    if (searchInput) searchInput.value = "";
+    console.log("Filter Category:", currentCategory);
+    loadFeed();
+  };
 
   async function handleSearch(keyword) {
     const grid = document.getElementById("feedGrid");
@@ -165,15 +162,19 @@
   //load semua meme yang ada
   async function loadFeed() {
     const grid = document.getElementById("feedGrid");
+    if (!grid) return;
 
     try {
       let url = `${API_MEME}`;
       if (currentCategory && currentCategory !== "All") {
         //encode uri biar karakter non ascii ga dimasukin ke uri atoga spasi tar eibuat jadi %20 biar ga error di pemrorsesan uri/urlnya
         url += `?category=${encodeURIComponent(currentCategory)}`;
+      } else {
+        url += `/random`;
       }
       const res = await fetch(url);
       const memes = await res.json();
+      currentMemeList = memes;
 
       renderMemesToGrid(
         memes,
@@ -186,22 +187,13 @@
     }
   }
 
-    //load semua meme yang ada
-    async function loadFeed() {
-        const grid = document.getElementById('feedGrid');
-        if (!grid) return;
+  async function loadCategories() {
+    try {
+      const res = await fetch(API_CATEGORIES);
+      const categories = await res.json();
 
-        try {
-            let url = `${API_MEME}`;
-            if (currentCategory && currentCategory !== 'All') {
-                //encode uri biar karakter non ascii ga dimasukin ke uri atoga spasi tar eibuat jadi %20 biar ga error di pemrorsesan uri/urlnya
-                url += `?category=${encodeURIComponent(currentCategory)}`;
-            } else {
-                url += `/random`
-            }
-            const res = await fetch(url);
-            const memes = await res.json();
-            currentMemeList = memes;
+      //buat chips categories diatas
+      const categoriesChips = document.getElementById("category-chips");
 
       if (categoriesChips) {
         categoriesChips.innerHTML = `
@@ -375,6 +367,7 @@
     try {
       const res = await fetch(`${API_MEME}/trending`);
       const memes = await res.json();
+      if (!container) return;
 
       container.innerHTML = "";
       memes.slice(0, 5).forEach((m) => {
@@ -385,116 +378,7 @@
           mediaHtml = `<img src="${m.fileUrl}" style="width:40px; height:40px; object-fit:cover; border-radius: 4px;" loading="lazy">`;
         }
 
-        // update icon sama jumlahnya (kalo di modal)
-        if (modalState) {
-            modalIcon.className = newClass;
-            modalIcon.style.color = newColor;
-            if (modalCount) {
-                let curr = parseInt(modalState.count.split(" ")[0]);
-                modalCount.innerText = (curr + countChange) + " likes";
-            }
-        }
-
-        try {
-            //update di backend secara "terpisah"
-            const res = await fetch(`${API_MEME}/${memeId}/upvote`, { method: 'POST' }); // Tidak perlu userId param
-
-            if (res.status === 401) {
-                alert("Silakan login untuk like.");
-                throw new Error("Unauthorized");
-            }
-
-            if (!res.ok) throw new Error("Gagal update di server " + res.status);
-
-            const contentType = res.headers.get("content-type");
-            if (contentType && contentType.includes("application/json")) {
-                const data = await res.json();
-                if (!data.success && data.success !== undefined) {
-                    throw new Error("Gagal update di server");
-                }
-            } else {
-                await res.text();
-            }
-        } catch (err) {
-            //klo ada error revert icon dan jumlah upvote
-            if (feedState) {
-                feedIcon.className = feedState.className;
-                feedIcon.style.color = feedState.color;
-                if (feedCount) feedCount.innerText = feedState.count;
-            }
-
-            if (modalState) {
-                modalIcon.className = modalState.className;
-                modalIcon.style.color = modalState.color;
-                if (modalCount) modalCount.innerText = modalState.count;
-            }
-        }
-    };
-
-    // untuk save meme yang ga ga perlu reload (mirip sama yangn like)
-    window.saveMeme = async function (memeId, event = null) {
-        if (event) event.stopPropagation();
-
-        const userId = currentUserId;
-
-        // simpen state awal saved atau belom
-        const feedSaveIcon = document.getElementById(`feed-save-${memeId}`);
-        const modalSaveIcon = document.getElementById("modalSaveIcon");
-
-        const feedState = feedSaveIcon ? { className: feedSaveIcon.className } : null;
-        const modalState =
-            currentOpenMemeId === memeId && modalSaveIcon
-                ? { className: modalSaveIcon.className }
-                : null;
-
-        const targetIcon = feedSaveIcon || modalSaveIcon;
-        if (!targetIcon) return;
-
-        //cek status nya apakah udah di save blm
-        const isCurrentlySaved = targetIcon.classList.contains("ri-bookmark-fill");
-        const newClass = isCurrentlySaved ? "ri-bookmark-line" : "ri-bookmark-fill";
-
-        // update si logonya misalnya jadi saved atau unsaved
-        if (feedSaveIcon) feedSaveIcon.className = newClass;
-        if (modalState) modalSaveIcon.className = newClass;
-
-        // update di bagian backednnya secara terpisah sehingga ga usah load lagi 
-        try {
-            const res = await fetch(`${API_MEME}/${memeId}/save`, { method: 'POST' }); // Tidak perlu userId param
-
-            if (res.status === 401) {
-                alert("Silakan login untuk menyimpan.");
-                throw new Error("Unauthorized");
-            }
-
-            const data = await res.json();
-            if (!data.success) throw new Error("Gagal");
-        } catch (err) {
-            console.error("Error saving:", err);
-            // kalo gagal baru revert ke state awal
-            if (feedState) feedSaveIcon.className = feedState.className;
-            if (modalState) modalSaveIcon.className = modalState.className;
-            alert("Gagal menyimpan meme");
-        }
-    };
-
-    async function loadTrending() {
-        const container = document.getElementById('trendList');
-        try {
-            const res = await fetch(`${API_MEME}/trending`);
-            const memes = await res.json();
-            if (!container) return;
-
-            container.innerHTML = '';
-            memes.slice(0, 5).forEach(m => {
-                let mediaHtml = '';
-                if (m.mediaType === 'VIDEO') {
-                    mediaHtml = `<video src="${m.fileUrl}" muted onmouseover="this.play()" onmouseout="this.pause()" loop style="width:40px; height:40px; object-fit:cover; border-radius: 4px;"></video>`;
-                } else {
-                    mediaHtml = `<img src="${m.fileUrl}" style="width:40px; height:40px; object-fit:cover; border-radius: 4px;" loading="lazy">`;
-                }
-
-                container.innerHTML += `
+        container.innerHTML += `
                     <div class="trend-item" onclick="openMemeModal(${m.id})" style="cursor:pointer;">
                         ${mediaHtml}
                         <div class="trend-info">
@@ -514,6 +398,16 @@
     currentOpenMemeId = id;
     const modal = document.getElementById("memeModal");
 
+    //dapetin index di meme list dimana skrg idnya
+    const idx = currentMemeList.findIndex((m) => m.id === id);
+    const prevBtn = document.querySelector(".nav-left");
+    const nextBtn = document.querySelector(".nav-right");
+    //ini buat tombol next sama prev
+    if (prevBtn) prevBtn.style.display = idx > 0 ? "flex" : "none";
+    if (nextBtn)
+      nextBtn.style.display =
+        idx < currentMemeList.length - 1 && idx !== -1 ? "flex" : "none";
+
     document.getElementById("modalCommentsList").innerHTML =
       '<p style="text-align:center">Loading...</p>';
     clearCommentFile();
@@ -531,18 +425,11 @@
       modalSaveIcon.className = "ri-bookmark-line";
     }
 
-        //dapetin index di meme list dimana skrg idnya  
-        const idx = currentMemeList.findIndex(m => m.id === id);
-        const prevBtn = document.querySelector('.nav-left');
-        const nextBtn = document.querySelector('.nav-right');
-        //ini buat tombol next sama prev
-        if (prevBtn) prevBtn.style.display = (idx > 0) ? 'flex' : 'none';
-        if (nextBtn) nextBtn.style.display = (idx < currentMemeList.length - 1 && idx !== -1) ? 'flex' : 'none';
-
-        document.getElementById("modalCommentsList").innerHTML =
-            '<p style="text-align:center">Loading...</p>';
-        clearCommentFile();
-        document.getElementById("modalCommentInput").value = "";
+    // untuk fitur lock koom komentar oleh owener atau admin
+    const inputArea = document.getElementById("commentInputArea");
+    const lockedMsg = document.getElementById("lockedMessage");
+    const ownerControls = document.getElementById("ownerControls");
+    const lockBtn = document.getElementById("lockBtn");
 
     //tampilkan popup
     modal.classList.remove("hidden");
@@ -892,79 +779,49 @@
         return;
       }
 
-    //ini cuman ngereset si kontainernya ke kondisi kosong, buat pas mau upload lagi udah berih
-    window.clearCommentFile = function () {
-        const input = document.getElementById("commentFileInput");
-        if (input) input.value = "";
-        const preview = document.getElementById("commentMediaPreview");
-        if (preview) preview.style.display = "none";
-    };
+      if (res.ok) {
+        document.getElementById("modalCommentInput").value = "";
+        clearCommentFile();
+        loadComments(currentOpenMemeId);
+      } else {
+        alert("Gagal mengirim komentar.");
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
-    //komen yang udah nyambung ke api
-    window.postComment = async function () {
-        const text = document.getElementById("modalCommentInput").value;
-        const fileInput = document.getElementById("commentFileInput");
-        const file = fileInput ? fileInput.files[0] : null;
+  window.prevMeme = function (event) {
+    if (event) event.stopPropagation(); //ini tuh biar ga ketutup si pop upnya kan kalo klik dimanapun selain di pop up disetnya close
+    navigateMeme(-1);
+  };
 
-        if (!text && !file) return;
+  window.nextMeme = function (event) {
+    if (event) event.stopPropagation(); //ini tuh biar ga ketutup si pop upnya kan kalo klik dimanapun selain di pop up disetnya close
+    navigateMeme(1);
+  };
 
-        const formData = new FormData();
-        formData.append('memeId', currentOpenMemeId);
-        if (text) formData.append('content', text);
-        if (file) formData.append('file', file);
-        const commentCounter = document.getElementById("commentCounter")
-        if (commentCounter) commentCounter.innerText = (parseInt(commentCounter.innerText) + 1) + " comments";
+  function navigateMeme(direction) {
+    if (!currentOpenMemeId || currentMemeList.length === 0) return;
+    //cari index meme yang sedang dibuka
+    const currentIndex = currentMemeList.findIndex(
+      (m) => m.id === currentOpenMemeId
+    );
 
-        try {
-            const res = await fetch(API_COMMENT, { method: "POST", body: formData });
+    //kalo index ga ditemukan di meme list
+    if (currentIndex === -1) return;
 
-            if (res.status === 401) {
-                alert("Silakan login untuk komentar.");
-                return;
-            }
+    let newIndex = currentIndex + direction;
 
-            if (res.ok) {
-                document.getElementById("modalCommentInput").value = "";
-                clearCommentFile();
-                loadComments(currentOpenMemeId);
-            } else {
-                alert("Gagal mengirim komentar.");
-            }
-        } catch (e) {
-            console.error(e);
-        }
-    };
-
-    window.prevMeme = function (event) {
-        if (event) event.stopPropagation(); //ini tuh biar ga ketutup si pop upnya kan kalo klik dimanapun selain di pop up disetnya close 
-        navigateMeme(-1);
+    //ini biar kalo abis ga balik lagi ke akhir / awal
+    if (newIndex < 0) {
+      return;
+    }
+    if (newIndex >= currentMemeList.length) {
+      return;
     }
 
-    window.nextMeme = function (event) {
-        if (event) event.stopPropagation();  //ini tuh biar ga ketutup si pop upnya kan kalo klik dimanapun selain di pop up disetnya close 
-        navigateMeme(1);
-    }
-
-    function navigateMeme(direction) {
-        if (!currentOpenMemeId || currentMemeList.length === 0) return;
-        //cari index meme yang sedang dibuka
-        const currentIndex = currentMemeList.findIndex(m => m.id === currentOpenMemeId);
-
-        //kalo index ga ditemukan di meme list 
-        if (currentIndex === -1) return;
-
-        let newIndex = currentIndex + direction;
-
-        //ini biar kalo abis ga balik lagi ke akhir / awal
-        if (newIndex < 0) {
-            return; 
-        }
-        if (newIndex >= currentMemeList.length) {
-            return; 
-        }
-
-        const nextMeme = currentMemeList[newIndex];
-        openMemeModal(nextMeme.id);
-    }
-
+    const nextMeme = currentMemeList[newIndex];
+    openMemeModal(nextMeme.id);
+  }
 })();

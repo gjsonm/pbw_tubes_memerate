@@ -158,7 +158,7 @@ public class PageController {
   @RequiredRole("MODERATOR")
   public String report(HttpSession session, Model model) {
 
-    List<MemeDto> trendweekly = memeService.getFeed(1, null);
+    List<MemeDto> trendweekly = memeService.getTrendingWeekly();
     model.addAttribute("trendweekly", trendweekly);
     return "ReportAdmin";
   }
