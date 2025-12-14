@@ -58,7 +58,7 @@ public class MemeController {
     }
 
     @GetMapping("/random")
-    public List<MemeDto> getRandom(@RequestParam(defaultValue = "20") int limit, HttpSession session) {
+    public List<MemeDto> getRandom(@RequestParam(defaultValue = "100") int limit, HttpSession session) {
         Integer userId = getUserIdFromSession(session);
         return memeService.getRandom(userId, limit);
     }
