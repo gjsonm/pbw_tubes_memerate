@@ -1,206 +1,217 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MemeRate - Leaderboard</title>
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MemeRate - Leaderboard</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
 
-  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" th:href="@{/style/leaderboard.css}" />
+    <link rel="stylesheet" th:href="@{/style/styleGlobal.css}" />
 
-  <link rel="stylesheet" th:href="@{/style/leaderboard.css}" />
-  <link rel="stylesheet" th:href="@{/style/styleGlobal.css}" />
+    <link rel="icon" th:href="@{/assets/LogoPic.png}" type="image/png" />
+    <script th:src="@{/script/createPost.js}" defer></script>
+    <script th:src="@{/script/navbar.js}"></script>
+  </head>
 
-  <link rel="icon" th:href="@{/assets/LogoPic.png}" type="image/png" />
-  <script th:src="@{/script/createPost.js}" defer></script>
-  <script th:src="@{/script/navbar.js}"></script>
+  <body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="logo">
+          <img src="/assets/LogoMemeText.png" />
+        </div>
 
-</head>
+        <div class="search-bar">
+          <i class="ri-search-line"></i>
+          <input type="text" placeholder="Search memes..." />
+        </div>
 
-<body>
-  <!-- NAVBAR -->
-  <nav class="navbar">
-    <div class="nav-container">
-      <div class="logo">
-        <img src="/assets/LogoMemeText.png" />
+        <div class="nav-icons">
+          <i class="ri-logout-box-r-line"></i>
+
+          <img
+            th:src="@{${session.profile_pic}}"
+            class="nav-avatar"
+            style="object-fit: cover"
+          />
+        </div>
       </div>
+    </nav>
+    <div class="main-layout">
+      <!-- SIDEBAR KIRI -->
+      <aside class="sidebar-left">
+        <ul class="menu-list">
+          <li>
+            <a href="/"><i class="ri-home-2-line"></i> Home</a>
+          </li>
+          <li>
+            <a href="/explore"><i class="ri-compass-line"></i> Explore</a>
+          </li>
+          <li class="active">
+            <a href="/leaderboard"
+              ><i class="ri-trophy-line"></i> Leaderboard</a
+            >
+          </li>
+          <li>
+            <a href="#" onclick="openUploadModal()"
+              ><i class="ri-add-large-line"></i> Create</a
+            >
+          </li>
 
-      <div class="search-bar">
-        <i class="ri-search-line"></i>
-        <input type="text" placeholder="Search memes..." />
-      </div>
+          <li>
+            <a href="/profile"><i class="ri-user-3-line"></i> Profile</a>
+          </li>
+        </ul>
+      </aside>
 
-      <div class="nav-icons">
-        <i class="ri-logout-box-r-line"></i>
-
-        <img th:src="@{${session.profile_pic}}" class="nav-avatar" style="object-fit: cover;">
-      </div>
-    </div>
-  </nav>
-  <div class="main-layout">
-    <!-- SIDEBAR KIRI -->
-    <aside class="sidebar-left">
-      <ul class="menu-list">
-        <li>
-          <a href="/"><i class="ri-home-2-line"></i> Home</a>
-        </li>
-        <li>
-          <a href="/explore"><i class="ri-compass-line"></i> Explore</a>
-        </li>
-        <li class="active">
-          <a href="#"><i class="ri-trophy-line"></i> Leaderboard</a>
-        </li>
-        <li>
-          <a href="#"><i class="ri-bookmark-line"></i> Saved</a>
-        </li>
-        <li><a href="#" onclick="openUploadModal()"><i class="ri-add-large-line"></i> Create</a></li>
-
-        <li>
-          <a href="/profile"><i class="ri-user-3-line"></i> Profile</a>
-        </li>
-      </ul>
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <main class="main-area">
-      <section class="leaderboard">
-        <div class="title-row">
-          <h1>Leaderboard - All Time Best</h1>
-          <!-- <select>
+      <!-- MAIN CONTENT -->
+      <main class="main-area">
+        <section class="leaderboard">
+          <div class="title-row">
+            <h1>Leaderboard - All Time Best</h1>
+            <!-- <select>
             <option>This Week</option>
             <option>This Month</option>
             <option>All Time</option>
           </select> -->
-        </div>
+          </div>
 
-        <!-- TOP 3 PODIUM -->
-        <div class="top3">
-          <!-- juara 3 -->
-          <div class="card bronze" th:if="${trendlist.size() > 2}">
-            <div class="card-top">
-              <span class="rank">3</span>
-              <img th:src="${trendlist[2].fileUrl}" alt="Meme" />
+          <!-- TOP 3 PODIUM -->
+          <div class="top3">
+            <!-- juara 3 -->
+            <div class="card bronze" th:if="${trendlist.size() > 2}">
+              <div class="card-top">
+                <span class="rank">3</span>
+                <img th:src="${trendlist[2].fileUrl}" alt="Meme" />
+              </div>
+              <div class="card-bottom">
+                <h4 th:text="${trendlist[2].title}">Laughing_Cat</h4>
+                <p th:text="${'Upvote Count: ' + trendlist[2].upvoteCount}">
+                  Total likes:
+                </p>
+                <p th:text="${'by ' + trendlist[2].username}">Total likes:</p>
+              </div>
             </div>
-            <div class="card-bottom">
-              <h4 th:text="${trendlist[2].title}">Laughing_Cat</h4>
-              <p th:text="${'Upvote Count: ' + trendlist[2].upvoteCount}">
-                Total likes:
-              </p>
-              <p th:text="${'by ' + trendlist[2].username}">Total likes:</p>
-              <i class="ri-heart-line"></i>
+
+            <div class="card bronze" th:if="${trendlist.size() <= 2}">
+              <div class="card-top">
+                <span class="rank">3</span>
+                <img src="/assets/PP.jpg" alt="Logo" />
+              </div>
+              <div class="card-bottom">
+                <h4>No Rank 3 yet</h4>
+                <p>Upvote Count:</p>
+                <p>by</p>
+              </div>
+            </div>
+
+            <!-- juara 1 -->
+            <div class="card gold" th:if="${trendlist.size() > 0}">
+              <div class="card-top">
+                <span class="rank">1</span>
+                <img th:src="${trendlist[0].fileUrl}" alt="Logo" />
+              </div>
+              <div class="card-bottom">
+                <h4 th:text="${trendlist[0].title}">Laughing_Cat</h4>
+                <p th:text="${'Upvote Count: ' + trendlist[0].upvoteCount}">
+                  Total likes:
+                </p>
+                <p th:text="${'by ' + trendlist[0].username}">Total likes:</p>
+              </div>
+            </div>
+
+            <div class="card gold" th:if="${trendlist.size() == 0}">
+              <div class="card-top">
+                <span class="rank">1</span>
+                <img src="/assets/PP.jpg" alt="Logo" />
+              </div>
+              <div class="card-bottom">
+                <h4>No Rank 1 yet</h4>
+                <p>Upvote Count:</p>
+                <p>by</p>
+              </div>
+            </div>
+
+            <!-- juara 2 -->
+            <div class="card silver" th:if="${trendlist.size() > 1}">
+              <div class="card-top">
+                <span class="rank">2</span>
+                <img th:src="${trendlist[1].fileUrl}" alt="Logo" />
+              </div>
+              <div class="card-bottom">
+                <h4 th:text="${trendlist[1].title}">Laughing_Cat</h4>
+                <p th:text="${'Upvote Count: ' + trendlist[1].upvoteCount}">
+                  Total likes:
+                </p>
+                <p th:text="${'by ' + trendlist[1].username}">Total likes:</p>
+              </div>
+            </div>
+            <div class="card silver" th:if="${trendlist.size() <= 1}">
+              <div class="card-top">
+                <span class="rank">2</span>
+                <img src="/assets/PP.jpg" alt="Logo" />
+              </div>
+              <div class="card-bottom">
+                <h4>No Rank 2 yet</h4>
+                <p>Upvote Count:</p>
+              </div>
             </div>
           </div>
 
-          <div class="card bronze" th:if="${trendlist.size() <= 2}">
-            <div class="card-top">
-              <span class="rank">3</span>
-              <img src="/assets/PP.jpg" alt="Logo" />
+          <!-- SCROLL LIST -->
+          <div class="list">
+            <!-- kalo ada isinya -->
+            <div
+              class="row"
+              th:each="meme, iter : ${trendlist}"
+              th:if="${iter.index >= 3}"
+            >
+              <div class="col-rank">
+                <span class="rank-number" th:text="${iter.index + 1}">4</span>
+              </div>
 
+              <div class="col-user">
+                <img th:src="${meme.fileUrl}" class="avatar" />
+                <span class="username" th:text="${meme.title}">Meme_Lord</span>
+              </div>
+
+              <div class="col-rating">
+                <span
+                  class="rating"
+                  th:text="${'Created by: ' +     meme.username}"
+                ></span>
+              </div>
+
+              <div class="col-rating">
+                <span
+                  class="rating"
+                  th:text="${'Upvote Count: ' +     meme.upvoteCount}"
+                ></span>
+              </div>
+
+              <div class="col-follow"></div>
             </div>
-            <div class="card-bottom">
-              <h4>No Rank 3 yet</h4>
-              <p>
-                Upvote Count:
-              </p>
-              <p>by</p>
-              <i class="ri-heart-line"></i>
+            <!-- kalo gada isinya -->
+            <div
+              th:if="${trendlist.size() < 4}"
+              class="list placeholdleaderboard"
+            >
+              <p>Not enough memes for ranks 4 to 10.</p>
             </div>
           </div>
+        </section>
+      </main>
 
-          <!-- juara 1 -->
-          <div class="card gold" th:if="${trendlist.size() > 0}">
-            <div class=" card-top">
-              <span class="rank">1</span>
-              <img th:src="${trendlist[0].fileUrl}" alt="Logo" />
-              
-            </div>
-            <div class="card-bottom">
-              <h4 th:text="${trendlist[0].title}">Laughing_Cat</h4>
-              <p th:text="${'Upvote Count: ' + trendlist[0].upvoteCount}">
-                Total likes:
-              </p>
-              <p th:text="${'by ' + trendlist[0].username}">Total likes:</p>
-              <i class="ri-heart-line"></i>
-            </div>
-          </div>
-
-          <div class="card gold" th:if="${trendlist.size() == 0}">
-            <div class="card-top">
-              <span class="rank">1</span>
-              <img src="" alt="Logo" />
-            </div>
-            <div class="card-bottom">
-              <h4>No Rank 1 yet</h4>
-              <p>
-                Upvote Count:
-              </p>
-              <p>by</p>
-              <i class="ri-heart-line"></i>
-            </div>
-          </div>
-
-          <!-- juara 2 -->
-          <div class="card silver" th:if="${trendlist.size() > 1}">
-            <div class="card-top">
-              <span class="rank">2</span>
-              <img th:src="${trendlist[1].fileUrl}" alt="Logo" />
-            </div>
-            <div class="card-bottom">
-              <h4 th:text="${trendlist[1].title}">Laughing_Cat</h4>
-              <p th:text="${'Upvote Count: ' + trendlist[1].upvoteCount}">
-                Total likes:
-              </p>
-              <p th:text="${'by ' + trendlist[1].username}">Total likes:</p>
-              <i class="ri-heart-line"></i>
-            </div>
-          </div>
-          <div class="card silver" th:if="${trendlist.size() <= 1}">
-            <div class="card-top">
-              <span class="rank">2</span>
-              <img src="" alt="Logo" />
-
-            </div>
-            <div class="card-bottom">
-              <h4>No Rank 2 yet</h4>
-              <p>
-                Upvote Count:
-              </p>
-              <i class="ri-heart-line"></i>
-            </div>
-          </div>
-        </div>
-
-        <!-- SCROLL LIST -->
-        <div class="list">
-          <!-- kalo ada isinya -->
-          <div class="row" th:each="meme, iter : ${trendlist}" th:if="${iter.index >= 3}">
-            <div class="col-rank">
-              <span class="rank-number" th:text="${iter.index + 1}">4</span>
-            </div>
-
-            <div class="col-user">
-              <img th:src="${meme.fileUrl}" class="avatar" />
-              <span class="username" th:text="${meme.title}">Meme_Lord</span>
-            </div>
-
-            <div class="col-rating">
-              <span class="rating" th:text="${'Upvote Count: ' +     meme.upvoteCount}">Total likes: 9.2</span>
-            </div>
-
-            <div class="col-follow">
-              <i class="ri-heart-line"></i>
-            </div>
-          </div>
-          <!-- kalo gada isinya -->
-          <div th:if="${trendlist.size() < 4}" class="list placeholdleaderboard">
-            <p>Not enough memes for ranks 4 to 10.</p>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- <aside class="sidebar-right">
+      <!-- <aside class="sidebar-right">
         <h3>Trending Memes</h3>
         <div class="trend-item">
           <img th:src="@{/assets/Grandma.jpg}" alt="Trend Grandma" />
@@ -219,43 +230,64 @@
           </div>
         </div>
       </aside> -->
-  </div>
-
-  <div id="uploadModal" class="modal hidden">
-    <div class="modal-content">
-      <h2>Create Post</h2>
-
-      <label class="upload-box" id="dropArea">
-        <input type="file" id="fileInput" accept="image/*,video/*" hidden onchange="previewFile()">
-        <div id="uploadPlaceholder">
-          <i class="ri-upload-cloud-2-line"></i>
-          <p>Upload Meme (Image/Video)</p>
-        </div>
-        <div id="previewContainer" class="preview-container">
-          <img id="imagePreview" class="preview-media">
-          <video id="videoPreview" class="preview-media" controls></video>
-        </div>
-      </label>
-
-      <input type="text" id="titleInput" placeholder="Title..." class="caption-box title-input">
-      <textarea id="captionInput" placeholder="Write a caption..." class="caption-box"></textarea>
-
-      <div class="tag-input-container">
-        <input type="text" id="tagInput" class="tag-box" placeholder="Add tag...">
-        <button id="addTagBtn" class="tag-add-btn">+</button>
-      </div>
-
-      <div id="tagList" class="tag-list"></div>
-
-      <div class="dropdown">
-        <button class="dropdown-btn">Categories <i class="ri-arrow-down-s-line"></i></button>
-        <div class="dropdown-content" id="categoryDropdownContent"></div>
-      </div>
-
-      <button class="btn-post" onclick="uploadMeme()">Post</button>
-      <span class="closeModal" onclick="closeUploadModal()">&times;</span>
     </div>
-  </div>
-</body>
 
+    <div id="uploadModal" class="modal hidden">
+      <div class="modal-content">
+        <h2>Create Post</h2>
+
+        <label class="upload-box" id="dropArea">
+          <input
+            type="file"
+            id="fileInput"
+            accept="image/*,video/*"
+            hidden
+            onchange="previewFile()"
+          />
+          <div id="uploadPlaceholder">
+            <i class="ri-upload-cloud-2-line"></i>
+            <p>Upload Meme (Image/Video)</p>
+          </div>
+          <div id="previewContainer" class="preview-container">
+            <img id="imagePreview" class="preview-media" />
+            <video id="videoPreview" class="preview-media" controls></video>
+          </div>
+        </label>
+
+        <input
+          type="text"
+          id="titleInput"
+          placeholder="Title..."
+          class="caption-box title-input"
+        />
+        <textarea
+          id="captionInput"
+          placeholder="Write a caption..."
+          class="caption-box"
+        ></textarea>
+
+        <div class="tag-input-container">
+          <input
+            type="text"
+            id="tagInput"
+            class="tag-box"
+            placeholder="Add tag..."
+          />
+          <button id="addTagBtn" class="tag-add-btn">+</button>
+        </div>
+
+        <div id="tagList" class="tag-list"></div>
+
+        <div class="dropdown">
+          <button class="dropdown-btn">
+            Categories <i class="ri-arrow-down-s-line"></i>
+          </button>
+          <div class="dropdown-content" id="categoryDropdownContent"></div>
+        </div>
+
+        <button class="btn-post" onclick="uploadMeme()">Post</button>
+        <span class="closeModal" onclick="closeUploadModal()">&times;</span>
+      </div>
+    </div>
+  </body>
 </html>

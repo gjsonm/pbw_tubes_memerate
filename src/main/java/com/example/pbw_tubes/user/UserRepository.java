@@ -8,9 +8,9 @@ public interface UserRepository {
   // query dml
   void addUser(User user) throws Exception; // register
 
-  void updateUser(User user) throws Exception;
+  void disableUser(Integer userId);
 
-  void disableUser(User user) throws Exception;
+  void enableUser(Integer userId);
 
   // query dql (select select)
   List<User> getAllUser();

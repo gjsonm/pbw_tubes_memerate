@@ -1,120 +1,93 @@
 document.addEventListener("DOMContentLoaded", () => {
-    const ctx = document.getElementById("reportChart");
-    if (!ctx) return;
+  const ctx = document.getElementById("reportChart");
 
-
-    let chart = new Chart(ctx, {
-        type: "bar",
-        data: {
-            labels: [],
-            datasets: [
-                {
-                    label: "Upvotes",
-                    data: [], //awalnya kosong dulu
-                    backgroundColor: "#FF6384",
-                },
-                {
-                    label: "Comments",
-                    data: [],
-                    backgroundColor: "#36A2EB",
-                }
-            ]
+  // ini let biar bisa di ganti kalau ada perubahan
+  let chart = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: [],
+      datasets: [
+        {
+          label: "Upvotes",
+          data: [], // asalnya kosong
+          backgroundColor: "#FF6384",
         },
-        options: {
-            animation: false, //matiin animasi biar kalo mau convert ke pdf kan kek di screenshot trus biar kecapture, tadi gagal disitu 
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                y: { beginAtZero: true }
-            }
-        }
+        {
+          label: "Comments",
+          data: [], // asalnya kosong
+          backgroundColor: "#36A2EB",
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          title: {
+            display: true,
+            text: "Total Count",
+          },
+        },
+      },
+      plugins: {
+        title: {
+          display: true,
+          text: "Top 10 Most Upvoted Memes of All Time",
+        },
+      },
+    },
+  });
+
+  fetch("api/report")
+    .then((res) => {
+      return res.json();
+    })
+    .then((data) => {
+      // cek datanya ada atau engga
+      if (data.length === 0) {
+        console.log("No report data available.");
+        return;
+      }
+
+      // update label (judul meme)
+      chart.data.labels = data.map((d) => d.title);
+
+      // update DATA yang di render
+      chart.data.datasets[0].data = data.map((d) => d.upvoteCount);
+      chart.data.datasets[1].data = data.map((d) => d.commentCount);
+
+      chart.update();
+    })
+    .catch((error) => {
+      console.error("Error fetching report data:", error);
+      document.getElementById("reportChart").innerText =
+        "Gagal memuat meme report data.";
     });
-
-    fetch("/api/report")
-        .then(res => res.json())
-        .then(data => {
-            if (data.length === 0) {
-                console.log("No report data available.");
-                return;
-            }
-
-            //generate chartnya
-            if (chart) {
-                chart.data.labels = data.map(d => d.title); //judul si chartnya
-                chart.data.datasets[0].data = data.map(d => d.upvoteCount); //bar pertama jumlah vote 
-                chart.data.datasets[1].data = data.map(d => d.commentCount); //bar kedua jumlah komennya
-                chart.update();
-            }
-        })
-        .catch(error => {
-            console.error('Error fetching report data:', error);
-        });
 });
 
-function download_pdf() {
-    const chartContainer = document.getElementById("chart");
-    const canvas = document.getElementById("reportChart");
-    const exportBtn = document.querySelector(".export-button");
+async function download_pdf() {
+  document.querySelector(".export-button").style.visibility = "hidden";
+  const navbar = document.querySelector(".navbar");
+  const sidebar = document.querySelector(".sidebar-left");
 
-    if (!canvas) {
-        alert("Chart belum dimuat!");
-        return;
-    }
+  navbar.style.display = "none";
+  sidebar.style.display = "none";
 
-    //hide dulu buttonnya biar ga ikut ke pdf wkkw
-    if (exportBtn) exportBtn.style.display = 'none';
+  const pdf = document.getElementById("main-content");
+  await html2pdf()
+    .set({
+      margin: 10,
+      image: { type: "jpeg", quality: 0.98 },
+      html2canvas: { scale: 2, scrollY: 0 },
+      jsPDF: { orientation: "portrait" },
+    })
+    .from(pdf)
+    .save("Report");
 
-    // ukuran containernya di jadiin fixed kek tadinya misalnya brp vh jadi brp px biar pas di print tetap sama si formatnya
-    const originalHeight = chartContainer.offsetHeight;
-    chartContainer.style.height = originalHeight + "px";
+  navbar.style.display = "";
+  sidebar.style.display = "";
 
-    //convert ccanvasnya ke img png (kalo pake jpeg tar jadi item)
-    const imgData = canvas.toDataURL("image/png", 1.0);
-    const img = document.createElement("img");
-    img.src = imgData;
-
-    //atur img biar ukurannya pas ga kepotong
-    img.style.width = "100%";
-    img.style.maxWidth = "100%";
-    img.style.height = "auto";
-    img.style.display = "block";
-
-    //swap gambar sama canvas
-    canvas.style.display = "none";
-    canvas.parentNode.insertBefore(img, canvas);
-
-    // konfigurasi library html to pdf 
-    const opt = {
-        margin: [15, 15, 15, 15],
-        filename: 'Laporan_Meme.pdf',
-        image: { type: 'png', quality: 0.98 },
-        html2canvas: {
-            scale: 2,  //initeh skala nya 2x ukuran asli jadi lebih tajem
-            useCORS: true, // ini tuh kalo gambar diambil dari web lain, kita ambilnya dari cdn buat generate chart tea 
-            scrollY: 0 // biar pas "screenshot" gambar mulai dari paling atas
-        },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
-    };
-
-    html2pdf()
-        .set(opt)
-        .from(chartContainer)
-        .save() //ini biar nge download langsung pas di pencet 
-        .then(() => {
-            //reset ke kondisi awal (pake canvas, show button, tinggi ga fixed)
-            img.remove();
-            canvas.style.display = "block";
-            if (exportBtn) exportBtn.style.display = "block";
-            chartContainer.style.height = "auto";
-        })
-        .catch(err => {
-            //kalo gagal export
-            console.error("Gagal export:", err);
-            //reset ke kondisi awal (pake canvas, show button, tinggi ga fixed)
-
-            img.remove();
-            canvas.style.display = "block";
-            if (exportBtn) exportBtn.style.display = "block";
-            chartContainer.style.height = "auto";
-        });
+  document.querySelector(".export-button").style.visibility = "visible";
 }

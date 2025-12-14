@@ -1,3 +1,8 @@
+.main-layout {
+  grid-template-columns: 15vw 1fr;
+  margin-right: 2.3rem;
+}
+
 .content {
   width: 100%;
 }
@@ -198,7 +203,7 @@
 }
 
 .hidden {
-  display: none;
+  display: none !important;
 }
 
 .option-item {
@@ -628,4 +633,53 @@
   height: auto !important;
   max-height: 500px;
   object-fit: contain;
+}
+
+.table-container {
+  width: 100%;
+  margin: 0 0 20px 0;
+  font-family: sans-serif;
+}
+
+.custom-table {
+  width: 100%;
+  border-collapse: collapse;
+  /* Menghilangkan garis garis diantara td tr*/
+  background-color: #fff;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+  line-height: 1.2;
+}
+
+.custom-table thead {
+  background-color: #f8f9fa;
+}
+
+.custom-table th,
+.custom-table td {
+  padding: 0.7em 1em;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+  max-width: 200px;
+  white-space: normal;
+  word-wrap: break-word;
+  vertical-align: middle;
+}
+
+td img {
+  width: 5vw;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+td video {
+  width: 5vw;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.custom-table tr {
+  page-break-inside: avoid !important;
+  break-inside: avoid-page !important;
 }

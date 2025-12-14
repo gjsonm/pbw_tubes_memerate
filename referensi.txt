@@ -15,3 +15,4 @@ REFERENSI
 - insert postgre https://www.postgresql.org/docs/current/sql-insert.html
 - thymeleaf utility object https://gist.github.com/jorgeacetozi/443e8f422dfbdf9c78a34c8eb25d5693
 - thymeleaf utility object documentation https://www.thymeleaf.org/apidocs/thymeleaf/3.0.0.BETA02/org/thymeleaf/expression/package-summary.html
+- https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dataset

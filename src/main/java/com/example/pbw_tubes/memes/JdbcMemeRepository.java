@@ -440,17 +440,17 @@ public class JdbcMemeRepository implements MemeRepository {
     }
 
     @Override
-    public List<MemeDto> findTrendingWeekly() {
+    public List<MemeDto> findTrendingWeekly(Integer currentUserId) {
         String sql = getBaseDtoQuery()
                 + " AND m.created_at >= NOW() - INTERVAL '7 days' ORDER BY m.upvote_count DESC LIMIT 10";
-        return jdbcTemplate.query(sql, memeDtoMapper, 1, 1);
+        return jdbcTemplate.query(sql, memeDtoMapper, currentUserId, currentUserId);
     }
 
     @Override
     public List<MemeDto> findAllWithPagination(int limit, int offset) {
         // useridnya diset aja 0 biar ga eror (soalnya base querynya perlu untuk isliked
         // nya itu tapi ga penting soalnya ini buat di admin)
-        String sql = getBaseDtoQuery() + " ORDER BY m.created_at DESC LIMIT ? OFFSET ?";
+        String sql = getBaseDtoQuery() + " ORDER BY m.id ASC LIMIT ? OFFSET ?";
         return jdbcTemplate.query(sql, memeDtoMapper, 0, 0, limit, offset);
     }
 
@@ -458,7 +458,7 @@ public class JdbcMemeRepository implements MemeRepository {
     public List<MemeDto> findByCategoryWithPagination(Integer categoryId, int limit, int offset) {
         // useridnya diset aja 0 biar ga eror (soalnya base querynya perlu untuk isliked
         // nya itu tapi ga penting soalnya ini buat di admin)
-        String sql = getBaseDtoQuery() + " AND m.category_id = ? ORDER BY m.created_at DESC LIMIT ? OFFSET ?";
+        String sql = getBaseDtoQuery() + " AND m.category_id = ? ORDER BY m.id ASC LIMIT ? OFFSET ?";
         return jdbcTemplate.query(sql, memeDtoMapper, 0, 0, categoryId, limit, offset);
     }
 
@@ -474,6 +474,25 @@ public class JdbcMemeRepository implements MemeRepository {
         String sql = "SELECT COUNT(*) FROM memes WHERE is_active = TRUE AND category_id = ?";
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, categoryId);
         return count != null ? count : 0;
+    }
+
+    // Meme yang di like sama user
+    @Override
+    public List<MemeDto> findLikedMemesByUserId(Integer userId) {
+        // Reuse DTO Mapper & Query, but modify WHERE clause
+        String sql = """
+                    SELECT m.*, u.username, u.profile_pic, c.name AS category_name,
+                        TRUE AS is_saved, -- Karena di halaman saved, pasti saved=true
+                        (SELECT COUNT(*) > 0 FROM votes v WHERE v.meme_id = m.id AND v.user_id = ?) AS is_liked,
+                        (SELECT STRING_AGG(t.name, ',') FROM tags t JOIN meme_tags mt ON t.id = mt.tag_id WHERE mt.meme_id = m.id) AS tags_agg
+                    FROM memes m
+                    JOIN votes v ON m.id = v.meme_id
+                    JOIN users u ON m.user_id = u.id
+                    LEFT JOIN categories c ON m.category_id = c.id
+                    WHERE v.user_id = ? AND m.is_active = TRUE
+                    ORDER BY v.created_at DESC
+                """;
+        return jdbcTemplate.query(sql, memeDtoMapper, userId, userId);
     }
 
     @Override

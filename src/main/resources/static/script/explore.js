@@ -2,7 +2,7 @@
     const API_MEME = '/api/memes';
     const API_COMMENT = '/api/comments';
     const API_CATEGORIES = '/api/categories';
-
+    let currentMemeList = []; //variable global buat scroll up dan down
     // ambil session id sama role
     const currentUserId = window.currentUserId || 0;
     const currentUserRole = window.currentUserRole || 'GUEST';
@@ -151,9 +151,12 @@
             if (currentCategory && currentCategory !== 'All') {
                 //encode uri biar karakter non ascii ga dimasukin ke uri atoga spasi tar eibuat jadi %20 biar ga error di pemrorsesan uri/urlnya
                 url += `?category=${encodeURIComponent(currentCategory)}`;
+            } else {
+                url += `/random`
             }
             const res = await fetch(url);
             const memes = await res.json();
+            currentMemeList = memes;
 
             renderMemesToGrid(memes, `Tidak ada meme di kategori <strong>${currentCategory}</strong>.`);
 
@@ -369,6 +372,14 @@
     window.openMemeModal = async function (id) {
         currentOpenMemeId = id;
         const modal = document.getElementById("memeModal");
+
+        //dapetin index di meme list dimana skrg idnya  
+        const idx = currentMemeList.findIndex(m => m.id === id);
+        const prevBtn = document.querySelector('.nav-left');
+        const nextBtn = document.querySelector('.nav-right');
+        //ini buat tombol next sama prev
+        if (prevBtn) prevBtn.style.display = (idx > 0) ? 'flex' : 'none';
+        if (nextBtn) nextBtn.style.display = (idx < currentMemeList.length - 1 && idx !== -1) ? 'flex' : 'none';
 
         document.getElementById("modalCommentsList").innerHTML =
             '<p style="text-align:center">Loading...</p>';
@@ -723,5 +734,37 @@
             console.error(e);
         }
     };
+
+    window.prevMeme = function (event) {
+        if (event) event.stopPropagation(); //ini tuh biar ga ketutup si pop upnya kan kalo klik dimanapun selain di pop up disetnya close 
+        navigateMeme(-1);
+    }
+
+    window.nextMeme = function (event) {
+        if (event) event.stopPropagation();  //ini tuh biar ga ketutup si pop upnya kan kalo klik dimanapun selain di pop up disetnya close 
+        navigateMeme(1);
+    }
+
+    function navigateMeme(direction) {
+        if (!currentOpenMemeId || currentMemeList.length === 0) return;
+        //cari index meme yang sedang dibuka
+        const currentIndex = currentMemeList.findIndex(m => m.id === currentOpenMemeId);
+
+        //kalo index ga ditemukan di meme list 
+        if (currentIndex === -1) return;
+
+        let newIndex = currentIndex + direction;
+
+        //ini biar kalo abis ga balik lagi ke akhir / awal
+        if (newIndex < 0) {
+            return; 
+        }
+        if (newIndex >= currentMemeList.length) {
+            return; 
+        }
+
+        const nextMeme = currentMemeList[newIndex];
+        openMemeModal(nextMeme.id);
+    }
 
 })();
