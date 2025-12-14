@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meme Arena - Backend API Test</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 10px;
+        }
+
+        .card {
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+
+        .media-container {
+            margin-top: 10px;
+        }
+
+        img,
+        video {
+            max-width: 100%;
+            height: auto;
+            max-height: 400px;
+            border-radius: 4px;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        label {
+            display: inline-block;
+            width: 100px;
+        }
+
+        input[type="text"],
+        input[type="file"] {
+            padding: 5px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .refresh-btn {
+            background-color: #28a745;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Meme Voting Arena (Test Page)</h1>
+
+    <div class="card">
+        <h3>Upload Meme Baru</h3>
+        <form id="uploadForm">
+            <div class="form-group">
+                <label>Judul:</label>
+                <input type="text" id="title" name="title" required placeholder="Judul Meme...">
+            </div>
+            <div class="form-group">
+                <label>Caption:</label>
+                <input type="text" id="caption" name="caption" placeholder="Deskripsi singkat...">
+            </div>
+            <div class="form-group">
+                <label>User ID:</label>
+                <input type="number" id="userId" name="userId" value="1" required style="width: 50px;">
+            </div>
+            <div class="form-group">
+                <label>File:</label>
+                <input type="file" id="file" name="file" accept="image/*,video/*" required>
+            </div>
+            <button type="submit">Upload Meme</button>
+        </form>
+    </div>
+
+    <hr>
+
+    <button onclick="loadMemes()" class="refresh-btn">Refresh List</button>
+    <div id="memeContainer">
+        <p>Loading...</p>
+    </div>
+
+    <script>
+        const API_URL = '/api/memes';
+
+        async function loadMemes() {
+            const container = document.getElementById('memeContainer');
+            container.innerHTML = 'Loading data...';
+
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error("Gagal mengambil data");
+
+                const memes = await response.json();
+                container.innerHTML = '';
+
+                if (memes.length === 0) {
+                    container.innerHTML = '<p>Belum ada meme. Silakan upload dulu!</p>';
+                    return;
+                }
+
+                memes.forEach(meme => {
+                    let mediaElement = '';
+
+                    // Cek mediaType dari response JSON Backend (IMAGE, GIF, VIDEO)
+                    if (meme.mediaType === 'VIDEO') {
+                        // Tag <video> HTML5 standard
+                        mediaElement = `
+                            <video controls preload="metadata">
+                                <source src="${meme.fileUrl}" type="${meme.contentType || 'video/mp4'}">
+                                Browser Anda tidak mendukung tag video.
+                            </video>
+                        `;
+                    } else {
+                        mediaElement = `<img src="${meme.fileUrl}" alt="${meme.title}">`;
+                    }
+
+                    const html = `
+                        <div class="card">
+                            <h3>${meme.title} <small>(ID: ${meme.id})</small></h3>
+                            <p>${meme.caption || ''}</p>
+                            <div class="media-container">
+                                ${mediaElement}
+                            </div>
+                            <p style="font-size: 12px; color: grey;">
+                                Uploaded by User: ${meme.userId} | Type: ${meme.mediaType}
+                            </p>
+                            <button onclick="deleteMeme(${meme.id})" style="background-color: #dc3545; padding: 5px 10px; font-size: 12px;">Hapus</button>
+                        </div>
+                    `;
+                    container.innerHTML += html;
+                });
+
+            } catch (error) {
+                console.error(error);
+                container.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+            }
+        }
+
+        document.getElementById('uploadForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const formData = new FormData();
+            formData.append('title', document.getElementById('title').value);
+            formData.append('caption', document.getElementById('caption').value);
+            formData.append('userId', document.getElementById('userId').value);
+            formData.append('file', document.getElementById('file').files[0]);
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    alert('Upload Berhasil!');
+                    document.getElementById('uploadForm').reset();
+                    loadMemes();
+                } else {
+                    const errorText = await response.text();
+                    alert('Upload Gagal: ' + errorText);
+                }
+            } catch (error) {
+                alert('Error koneksi: ' + error.message);
+            }
+        });
+
+        async function deleteMeme(id) {
+            if (!confirm('Yakin ingin menghapus meme ini?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    loadMemes();
+                } else {
+                    alert('Gagal menghapus meme');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        loadMemes();
+    </script>
+</body>
+
+</html>

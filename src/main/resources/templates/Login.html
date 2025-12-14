@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MemeRate - Login</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style/loginStyle.css" />
+    <link rel="shortcut icon" href="/assets/LogoPic.png" type="image/x-icon" />
+  </head>
+
+  <body>
+    <main class="content">
+      <div class="logo">
+        <img src="/assets/LogoMemeText.png" alt="" />
+      </div>
+      <div class="text">
+        <h1>Hello</h1>
+        <h3>Welcome to MemeRate</h3>
+      </div>
+      <form action="login" method="POST" th:object="${user}">
+        <div id="email-form">
+          <label for="email">Email</label>
+          <input
+            type="email"
+            name="email"
+            id="name"
+            placeholder="masukan email anda"
+          />
+        </div>
+        <div id="password">
+          <label for="password">Password</label>
+          <input
+            type="password"
+            name="password"
+            id="pass"
+            placeholder="masukan password anda"
+          />
+        </div>
+        <button type="submit">Log-in</button>
+        <p th:if="${status}==failed">Please check username or password</p>
+        <a href="/register" id="create">Create new Account?</a>
+      </form>
+    </main>
+  </body>
+</html>

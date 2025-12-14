@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meme Voting Arena - Home</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <link rel="stylesheet" th:href="@{/css/popupMeme.css}">
+    <link rel="stylesheet" th:href="@{/css/home/homepage.css}">
+    
+    <link rel="shortcut icon" th:href="@{/assets/LogoPic.png}" type="image/x-icon">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <img th:src="@{/assets/LogoMemeText.png}" alt="MemeArena">
+            </div>
+            <div class="search-bar">
+                <i class="ri-search-line"></i>
+                <input type="text" id="searchInput" placeholder="Search memes..." onkeyup="handleSearch()">
+            </div>
+            <div class="nav-icons">
+                <i class="ri-notification-2-line"></i>
+                <a th:href="@{/create}"><i class="ri-add-box-line"></i></a>
+                <img th:src="@{/assets/PP.jpg}" alt="User" class="nav-avatar">
+            </div>
+        </div>
+    </nav>
+
+    <div class="container main-layout">
+        
+        <aside class="sidebar-left">
+            <ul class="menu-list">
+                <li class="active"><a href="/"><i class="ri-home-fill"></i> Home</a></li>
+                <li><a href="#"><i class="ri-compass-line"></i> Explore</a></li>
+                <li><a href="/leaderboard"><i class="ri-trophy-line"></i> Leaderboard</a></li>
+                <li><a href="/saved"><i class="ri-bookmark-line"></i> Saved</a></li>
+            </ul>
+        </aside>
+
+        <main class="content-feed">
+            <div class="category-chips">
+                <button class="chip active">All</button>
+                <button class="chip">Funny</button>
+                <button class="chip">Relatable</button>
+            </div>
+
+            <div id="memeGrid" class="meme-grid">
+                <p style="text-align:center; width:100%;">Loading...</p>
+            </div>
+        </main>
+
+        <aside class="sidebar-right">
+            <h3>Trending Memes</h3>
+            <div id="trendList">Loading...</div>
+        </aside>
+    </div>
+
+
+    <div id="memeModal" class="meme-overlay" style="display: none;">
+        
+        <div class="close-btn-wrapper" onclick="closeModal()">
+            <i class="ri-close-line"></i>
+        </div>
+
+        <div class="main-container">
+
+            <div class="meme-container" id="modalMediaBox">
+                <!-- JS akan mengganti src ini -->
+                <img id="modalImage" th:src="@{/assets/ingfokan.jpg}" alt="Meme Image">
+            </div>
+
+            <div class="info-container">
+
+                <div class="poster">
+                    <div class="user">
+                        <img th:src="@{/assets/PP.jpg}" alt="User Pic">
+                        <h3 id="modalUsername">username</h3>
+                    </div>
+                    <p class="caption" id="modalCaption">
+                        Lorem ipsum dolor sit amet...
+                    </p>
+                    <div style="font-size: 0.8rem; color: gray; margin-bottom: 5px;">
+                        <span id="modalDate">10 days ago</span>
+                    </div>
+                    <hr>
+                </div>
+
+                <div class="comments" id="modalCommentsList">
+                    <!-- JS akan inject komentar disini -->
+                    <p style="text-align: center; color: grey;">Loading comments...</p>
+                </div>
+
+                <div class="post-actions">
+                    <div class="actions-left">
+                        <div onclick="toggleLike()" style="cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                            <img th:src="@{/assets/liked.svg}" alt="Like">
+                            <span id="modalLikeCount">0 likes</span>
+                        </div>
+                        
+                        <div style="display: flex; align-items: center; gap: 5px;">
+                            <img th:src="@{/assets/comment.svg}" alt="Comment">
+                            <span id="modalCommentCount">0 comments</span>
+                        </div>
+                    </div>
+                    
+                    <div class="actions-right" onclick="saveMeme()">
+                        <i class="ri-bookmark-line" style="font-size: 1.5rem; cursor: pointer;"></i>
+                    </div>
+                </div>
+
+                <div class="comment-input-area">
+                    <input type="text" id="modalCommentInput" placeholder="Add a comment...">
+                    <button onclick="postComment()">Post</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/home/homepage.js}"></script>
+</body>
+</html>

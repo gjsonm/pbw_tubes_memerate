@@ -2,12 +2,15 @@ package com.example.pbw_tubes;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
+import org.springframework.context.annotation.EnableAspectJAutoProxy;
 
-@SpringBootApplication
+@EnableAspectJAutoProxy
+@SpringBootApplication(exclude = { SecurityAutoConfiguration.class })
 public class PbwTubesApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(PbwTubesApplication.class, args);
-	}
+  public static void main(String[] args) {
+    SpringApplication.run(PbwTubesApplication.class, args);
+  }
 
 }

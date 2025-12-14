@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style/settings.css">
+    <link rel="stylesheet" href="/static/style/styleGlobal.css">
+    <script src="../../resources/static/script/settings.js" defer></script>
+    <script src="/script/explore.js" defer></script>
+    <script th:src="@{/script/createPost.js}"></script>
+    <script th:src="@{/script/navbar.js}"></script>
+</head>
+
+<body>
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="logo">
+            <img src="/assets/LogoMemeText.png"/>
+        </div>
+
+        <div class="search-bar">
+            <i class="ri-search-line"></i>
+            <input type="text" placeholder="Search memes..."/>
+        </div>
+
+        <div class="nav-icons">
+            <i class="ri-logout-box-r-line"></i>
+
+            <img src="/PP.jpg" class="nav-avatar"/>
+        </div>
+    </div>
+</nav>
+
+    <div class="main-layout">
+        <aside class="sidebar-left">
+            <ul class="menu-list">
+                <li><a href="#"><i class="ri-home-2-line"></i> Home</a></li>
+                <li><a href="#"><i class="ri-compass-line"></i> Explore</a></li>
+                <li><a href="#"><i class="ri-trophy-line"></i> Leaderboard</a></li>
+                <li><a href="#"><i class="ri-bookmark-line"></i> Saved</a></li>
+                <li><a href="#"><i class="ri-add-large-line" id =></i> Create</a></li>
+                <li class="active"><a href="#"><i class="ri-user-3-line"></i> Profile</a></li>
+            </ul>
+        </aside>
+
+        <main class="content">
+            <h1 class="page-title">Settings</h1>
+            <form class="settings-form" action="/settings" method="POST" enctype="multipart/form-data">
+                <div class="section">
+                    <label class="section-title">Account Preferences</label>
+                    <div class="profile-box">
+                        <label class="label">Profile Picture</label>
+                        <div class="profile-upload">
+                            <label class="btn-upload">
+                                <i class="ri-upload-line"></i> Upload
+                                <input type="file" name="profilePicture" accept="image/*" hidden>
+                            </label>
+                            <img id="profilePreview" src="https://via.placeholder.com/64" class="profile-img">
+                        </div>
+                    </div>
+                </div>
+                <div class="section">
+                    <label class="label">Username</label>
+                    <input type="text" name="username" th:value="${user.username}">
+                </div>
+                <div class="section">
+                    <label class="label">Name</label>
+                    <input type="text" name="name"  th:value="${user.name}">
+                </div>
+                <div class="section">
+                    <label class="label">Reset Password</label>
+                    <input type="password" required name="currentPassword" placeholder="Current password">
+                    <input type="password" required name="newPassword" placeholder="New password">
+                </div>
+                <div class="section">
+                    <label class="label">Change Email</label>
+                    <input type="email" name="newEmail" th:value="${user.email}">
+                    <input type="password" required name="confirmPassword" placeholder="Confirm password">
+                </div>
+                <div class="section">
+                    <button type="submit" class="btn-save">Save Changes</button>
+                </div>
+                <div class="section delete-section">
+                    <label class="label">Delete Account</label>
+                    <button type="button" class="btn-delete">Delete Account</button>
+                </div>
+            </form>
+        </main>
+
+        <aside class="sidebar-right">
+            <h3>Trending Memes</h3>
+            <div class="trend-item">
+                <img src="/static/assets/Grandma.jpg" alt="Trend Grandma">
+                <div class="trend-info">
+                    <span>Grandma</span>
+                    <small>12k posts</small>
+                </div>
+            </div>
+            <div class="trend-item">
+                <img src="/static/assets/Bahlil.jpg" alt="Trend Bahlil">
+                <div class="trend-info">
+                    <span>Bahlil</span>
+                    <small>8k posts</small>
+                </div>
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- ===================  POPUP CREATE POST  =================== -->
+<div id="uploadModal" class="modal">
+    <div class="modal-content">
+
+        <h2>Create Post</h2>
+
+
+        <label class="upload-box" id="dropArea">
+            <input type="file" id="fileInput" accept="image/*,video/*" hidden>
+            <i class="ri-upload-cloud-2-line"></i>
+            <p>Upload Meme (Image/Video)</p>
+        </label>
+
+
+        <div id="preview"></div>
+
+
+        <textarea placeholder="Write a caption..." class="caption-box"></textarea>
+        <div class="tag-input-container">
+            <input type="text" id="tagInput" class="tag-box" placeholder="Add tag...">
+            <button id="addTagBtn" class="tag-add-btn">+</button>
+        </div>
+
+        <div id="tagList" class="tag-list"></div>
+
+        <div class="dropdown">
+            <button class="dropdown-btn">Categories <i class="ri-arrow-down-s-line"></i></button>
+
+            <div class="dropdown-content">
+                <a href="#">Trending</a>
+                <a href="#">School</a>
+                <a href="#">The 90's</a>
+
+            </div>
+        </div>
+
+        <button class="btn-post">Post</button>
+        <span class="closeModal">&times;</span>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MemeRate - Report</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style/styleGlobal.css" />
+    <link rel="stylesheet" href="/style/adminReportStyle.css" />
+    <link rel="shortcut icon" href="/assets/LogoPic.png" type="image/x-icon" />
+    <!-- line 14 script buat export. ya memeang panjang -->
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
+      integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/script/reportChart.js" defer></script>
+    <!-- <script src="/script/headerReport.js" defer></script> -->
+  </head>
+
+  <body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="logo">
+          <img src="/assets/LogoMemeText.png" />
+        </div>
+
+        <!-- <div class="search-bar">
+          <i class="ri-search-line"></i>
+          <input type="text" placeholder="Search memes..." />
+        </div> -->
+      </div>
+    </nav>
+
+    <div class="main-layout">
+      <aside class="sidebar-left">
+        <ul class="menu-list">
+          <li>
+            <a href="/usermanagement"
+              ><i class="ri-group-line"></i>User Management</a
+            >
+          </li>
+          <li>
+            <a href="/mememanagement"
+              ><i class="ri-list-settings-line"></i>Meme Management</a
+            >
+          </li>
+          <li class="active">
+            <a href="/report"><i class="ri-bar-chart-2-line"></i>Report</a>
+          </li>
+          <li>
+            <a href="/"><i class="ri-arrow-left-line"></i>Exit Admin</a>
+          </li>
+        </ul>
+      </aside>
+      <main id="main-content" class="content">
+        <div class="list" id="meme">
+          <h2>Top 10 Meme List</h2>
+          <div class="table-container">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Post</th>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Creator</th>
+                  <th>Upvote Count</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="meme : ${trendweekly}">
+                  <td>
+                    <img
+                      th:if="${meme.mediaType.name().equals('IMAGE') || meme.mediaType.name().equals('GIF')}"
+                      th:src="${meme.fileUrl}"
+                      alt="Meme"
+                    />
+                    <video
+                      th:if="${meme.mediaType.name().equals('VIDEO')}"
+                      th:src="${meme.fileUrl}"
+                      class="avatar"
+                      alt="Meme"
+                    ></video>
+                  </td>
+                  <td th:text="${meme.title}">Meme dengan humor gelap</td>
+                  <td th:text="${meme.categoryName}">Dark Jokes</td>
+                  <td th:text="${meme.username}">felix</td>
+                  <td th:text="${meme.upvoteCount}">
+                    <span class="status-active">100</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="list" id="chart">
+          <h2>Chart</h2>
+          <div class="chart-view">
+            <canvas id="reportChart" width="2000" height="400"></canvas>
+          </div>
+          <button onclick="download_pdf()" class="export-button">
+            Export to PDF
+          </button>
+        </div>
+        <div class="popup" style="visibility: hidden">
+          <main class="container-popup">
+            <h4>Apakah anda yakin akan menghapus?</h4>
+            <div class="btn">
+              <button type="button" value="cancel">Cancel</button>
+              <button type="button" value="Accept">Accept</button>
+            </div>
+          </main>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
