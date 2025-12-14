@@ -181,4 +181,8 @@ public class MemeService {
     public List<MemeDto> getTrendingWeekly() {
         return memeRepository.findTrendingWeekly();
     }
+
+    public List<MemeDto> getTop10Memes() {
+        return memeRepository.findTop10ByUpvoteCount();
+    }
 }
